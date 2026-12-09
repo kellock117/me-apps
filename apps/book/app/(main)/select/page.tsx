@@ -14,7 +14,6 @@ export default async function SelectPage() {
   const reading = data.books.find((b) => b.status === 'reading');
 
   if (reading) {
-    const meeting = data.meetings.filter((m) => m.book_id === reading.id).sort((a, b) => b.date.localeCompare(a.date))[0];
     return (
       <div className="space-y-6">
         <h1 className="font-serif text-2xl font-bold">이번 달 책 정하기</h1>
@@ -23,11 +22,6 @@ export default async function SelectPage() {
           <p className="text-muted">
             지금 읽는 책은 <Link href={`/books/${reading.id}`} className="font-medium text-ink underline underline-offset-2">{reading.title}</Link>이에요. 모임이 끝나면 다음 책을 정할 수 있어요.
           </p>
-          {meeting && (
-            <Link href={`/meetings/${meeting.id}/edit`} className="flex min-h-12 items-center justify-center rounded-xl bg-accent px-4 font-semibold text-accent-ink">
-              모임 기록하기
-            </Link>
-          )}
         </Card>
       </div>
     );
