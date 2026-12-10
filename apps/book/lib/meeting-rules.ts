@@ -16,3 +16,35 @@ export function canRecordMeeting(today: string, meetingDate: string): boolean {
 export function canFinishMeeting(bookStatus: string | null | undefined): boolean {
   return bookStatus === 'reading';
 }
+
+/** 현재 모임 = 읽는 중인 책의 모임. */
+export function isCurrentMeeting(bookStatus: string | null | undefined): boolean {
+  return bookStatus === 'reading';
+}
+
+/** 현재 모임은 지울 수 없다(읽는 책과 다음 모임이 항상 있어야 해서). 지난 모임만 지울 수 있다. */
+export function canDeleteMeeting(bookStatus: string | null | undefined): boolean {
+  return !isCurrentMeeting(bookStatus);
+}
+
+/** 회차 번호 기준으로 앞 모임과 뒤 모임의 날짜. 없으면 null. */
+export function neighborDates(meetings: { id: string; number: number; date: string }[], id: string): { prev: string | null; next: string | null } {
+  const me = meetings.find((m) => m.id === id);
+  if (!me) return { prev: null, next: null };
+  const before = meetings.filter((m) => m.number < me.number).sort((a, b) => b.number - a.number)[0];
+  const after = meetings.filter((m) => m.number > me.number).sort((a, b) => a.number - b.number)[0];
+  return { prev: before?.date ?? null, next: after?.date ?? null };
+}
+
+/**
+ * 일정 바꾸기의 날짜 규칙. 어긋나면 이유(한국어 문장)를, 괜찮으면 null을 돌려준다.
+ * - 현재 모임: 오늘 이후(오늘 포함)이고 앞 모임보다 늦어야 한다.
+ * - 지난 모임: 앞 모임보다 늦고 뒤 모임보다 이르면 된다(오늘과 비교하지 않는다).
+ */
+export function meetingDateError(input: { today: string; date: string; isCurrent: boolean; prev: string | null; next: string | null }): string | null {
+  const { today, date, isCurrent, prev, next } = input;
+  if (isCurrent && date < today) return '지금 모임은 오늘 이후 날짜로만 바꿀 수 있어요';
+  if (prev !== null && date <= prev) return '앞 모임보다 늦은 날짜여야 해요';
+  if (!isCurrent && next !== null && date >= next) return '뒤 모임보다 이른 날짜여야 해요';
+  return null;
+}

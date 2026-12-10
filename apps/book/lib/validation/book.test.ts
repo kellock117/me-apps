@@ -70,7 +70,6 @@ describe('meetingSchema', () => {
     expect(meetingSchema.parse({ ...base, place: '디스코드' })).not.toHaveProperty('place');
   });
   it('날짜·의도·참석자 id 검증', () => {
-    expect(meetingSchema.safeParse({ ...base, date: '' }).success).toBe(false);
     expect(meetingSchema.safeParse({ ...base, intent: 'x' }).success).toBe(false);
     expect(meetingSchema.safeParse({ ...base, attendees: ['x'] }).success).toBe(false);
   });
