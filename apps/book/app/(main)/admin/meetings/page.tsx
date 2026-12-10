@@ -3,9 +3,11 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Avatar } from '@/components/avatar';
 import { Cover } from '@/components/cover';
+import { RecordButton } from '@/components/record-button';
 import { Card } from '@me/ui/section';
 import { isAdmin } from '@/lib/auth/admin';
 import { fmtDate, fmtDday, fmtScore } from '@/lib/format';
+import { canRecordMeeting } from '@/lib/meeting-rules';
 import { bookAverage, daysBetween } from '@/lib/stats';
 import { getView } from '@/lib/view';
 import { deleteMeeting } from '../actions';
@@ -78,9 +80,7 @@ export default async function AdminMeetingsPage({ searchParams }: { searchParams
                       <Link href={`/admin/meetings/${m.id}/schedule`} className={button}>
                         일정 바꾸기
                       </Link>
-                      <Link href={`/admin/meetings/${m.id}/edit`} className={button}>
-                        기록하기
-                      </Link>
+                      <RecordButton href={`/admin/meetings/${m.id}/edit`} allowed={canRecordMeeting(today, m.date)} />
                       <DeleteButton action={deleteMeeting} id={m.id} what={`제${m.number}회 모임 기록을 삭제합니다.`} />
                     </div>
                   </div>
