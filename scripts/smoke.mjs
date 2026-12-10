@@ -27,6 +27,8 @@ const APPS = {
       { path: '/sw.js', status: 200, text: 'push' },
       { path: '/api/cron/daily', status: 401 },
       { path: '/admin', status: 307, location: '/login' },
+      { path: '/admin/meetings', status: 307, location: '/login' },
+      { path: '/admin/books', status: 307, location: '/login' },
     ],
   },
   workout: {

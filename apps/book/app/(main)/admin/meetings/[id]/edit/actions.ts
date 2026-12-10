@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { getCurrentMember } from '@/lib/auth/member';
+import { isAdmin } from '@/lib/auth/admin';
 import { notifyMeetingChange } from '@/lib/push/notify';
 import { createAdminClient } from '@me/core/server/supabase';
 import { meetingSchema } from '@/lib/validation/book';
@@ -16,6 +16,8 @@ export type MeetingState = {
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v : '');
 
 export async function saveMeeting(_prev: MeetingState, formData: FormData): Promise<MeetingState> {
+  // 첫 줄: 관리자만. 멤버 로그인 여부와 무관하다.
+  if (!(await isAdmin())) redirect('/admin');
   const raw = {
     id: str(formData.get('id')),
     date: str(formData.get('date')),
@@ -24,9 +26,6 @@ export async function saveMeeting(_prev: MeetingState, formData: FormData): Prom
     intent: str(formData.get('intent')),
   };
   const values = { date: raw.date, questions: raw.questions, attendees: raw.attendees };
-
-  const me = await getCurrentMember();
-  if (!me) redirect('/who');
 
   const parsed = meetingSchema.safeParse(raw);
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, values };
@@ -71,5 +70,5 @@ export async function saveMeeting(_prev: MeetingState, formData: FormData): Prom
 
   await notifyDateChange();
   revalidatePath('/', 'layout');
-  redirect('/meetings?toast=saved');
+  redirect('/admin/meetings?toast=saved');
 }

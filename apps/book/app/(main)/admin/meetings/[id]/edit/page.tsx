@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { isAdmin } from '@/lib/auth/admin';
 import { fmtDate } from '@/lib/format';
 import { getView } from '@/lib/view';
 import { MeetingForm } from './meeting-form';
 
-export const metadata: Metadata = { title: '모임 기록하기 · 독서 모임' };
+export const metadata: Metadata = { title: '모임 기록하기 · 독서 모임', robots: { index: false } };
 
 export default async function EditMeetingPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!(await isAdmin())) redirect('/admin');
   const { id } = await params;
   const { data, bookById } = await getView();
   const meeting = data.meetings.find((m) => m.id === id);

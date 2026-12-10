@@ -89,27 +89,27 @@ const BLOCKED: Record<string, string> = {
   book_books: '이 책에 연결된 모임이 있어서 지울 수 없어요. 모임을 먼저 지워 주세요',
 };
 
-async function remove(table: Target, formData: FormData): Promise<void> {
+async function remove(table: Target, formData: FormData, back: string): Promise<void> {
   await requireAdmin();
   const parsed = idSchema.safeParse(formData.get('id'));
-  if (!parsed.success) redirect('/admin?error=대상을 찾을 수 없어요');
+  if (!parsed.success) redirect(`${back}?error=대상을 찾을 수 없어요`);
   const { error } = await createAdminClient().from(table).delete().eq('id', parsed.data);
   if (error) {
     const fk = error.code === '23503';
-    redirect(`/admin?error=${encodeURIComponent(fk ? (BLOCKED[table] ?? '다른 데이터가 연결되어 있어요') : '지우지 못했어요')}`);
+    redirect(`${back}?error=${encodeURIComponent(fk ? (BLOCKED[table] ?? '다른 데이터가 연결되어 있어요') : '지우지 못했어요')}`);
   }
   done();
-  redirect('/admin?toast=deleted');
+  redirect(`${back}?toast=deleted`);
 }
 
 export async function deleteBook(formData: FormData) {
-  return remove('book_books', formData);
+  return remove('book_books', formData, '/admin/books');
 }
 export async function deleteMeeting(formData: FormData) {
-  return remove('book_meetings', formData);
+  return remove('book_meetings', formData, '/admin/meetings');
 }
 export async function deleteRating(formData: FormData) {
-  return remove('book_ratings', formData);
+  return remove('book_ratings', formData, '/admin');
 }
 
 /**

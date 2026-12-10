@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Card, Section } from '@me/ui/section';
 import { isAdmin } from '@/lib/auth/admin';
 import { getClubData } from '@/lib/data';
-import { GENRES } from '@/lib/validation/admin';
-import { deleteBook, deleteMeeting, deleteRating } from './actions';
-import { AdminLoginForm, BookForm, DeleteButton, LogoutButton, DevGuideToggle, MemberForm, TestPushButton } from './forms';
+import { deleteRating } from './actions';
+import { AdminLoginForm, DeleteButton, LogoutButton, DevGuideToggle, MemberForm, TestPushButton } from './forms';
 
 export const metadata: Metadata = { title: '관리 · 독서 모임', robots: { index: false } };
 
@@ -23,7 +23,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const { members, books, meetings, ratings } = await getClubData();
   const bookTitle = new Map(books.map((b) => [b.id, b.title]));
   const memberName = new Map(members.map((m) => [m.id, m.name]));
-  const sortedMeetings = [...meetings].sort((a, b) => b.number - a.number);
 
   return (
     <div className="space-y-8">
@@ -78,35 +77,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </div>
       </Section>
 
-      <Section title={`책 (${books.length})`}>
-        <div className="space-y-3">
-          {books.map((b) => (
-            <Card key={b.id}>
-              <details>
-                <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 font-medium">
-                  <span>{b.title}</span>
-                  <span className="text-xs text-muted">{b.status}</span>
-                </summary>
-                <div className="mt-3 space-y-4">
-                  <BookForm book={b} genres={GENRES} />
-                  <DeleteButton action={deleteBook} id={b.id} what={`책 「${b.title}」을(를) 삭제합니다. 이 책의 평점과 관심 표시도 함께 지워져요.`} />
-                </div>
-              </details>
-            </Card>
-          ))}
-        </div>
-      </Section>
-
-      <Section title={`모임 (${meetings.length})`}>
-        <div className="space-y-2">
-          {sortedMeetings.map((m) => (
-            <Card key={m.id} className="flex items-center justify-between gap-3">
-              <span className="text-sm">
-                제{m.number}회 · {m.date} · {m.book_id ? (bookTitle.get(m.book_id) ?? '?') : '책 없음'}
-              </span>
-              <DeleteButton action={deleteMeeting} id={m.id} what={`제${m.number}회 모임 기록을 삭제합니다.`} />
-            </Card>
-          ))}
+      <Section title="책과 모임">
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/books" className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 font-medium">
+            책 ({books.length})
+          </Link>
+          <Link href="/admin/meetings" className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 font-medium">
+            모임 ({meetings.length})
+          </Link>
         </div>
       </Section>
 
