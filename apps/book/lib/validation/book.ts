@@ -50,6 +50,10 @@ export const selectExistingSchema = z.object({ bookId: z.uuid('책을 골라 주
 /** 이번 달 책 정하기: 새로 검색한 책 */
 export const selectNewSchema = bookFieldsSchema.extend(selectCommon);
 
+/** 모임 완료 → 다음 책 선정(관리자). 끝나는 모임 id를 함께 받는다. */
+export const finishExistingSchema = selectExistingSchema.extend({ meetingId: z.uuid('모임을 찾을 수 없어요') });
+export const finishNewSchema = selectNewSchema.extend({ meetingId: z.uuid('모임을 찾을 수 없어요') });
+
 /** 모임 기록하기 */
 export const meetingSchema = z.object({
   id: z.uuid('모임을 찾을 수 없어요'),

@@ -48,3 +48,11 @@ export function meetingDateError(input: { today: string; date: string; isCurrent
   if (!isCurrent && next !== null && date >= next) return '뒤 모임보다 이른 날짜여야 해요';
   return null;
 }
+
+/**
+ * 모임 완료 뒤 정하는 새 모임(= 새 현재 모임)의 날짜 규칙. 오늘 이후이고 끝나는 모임보다 늦어야 한다.
+ * 일정 바꾸기의 현재 모임 규칙과 같다(뒤 모임은 아직 없다).
+ */
+export function nextMeetingDateError(input: { today: string; date: string; finishingDate: string }): string | null {
+  return meetingDateError({ today: input.today, date: input.date, isCurrent: true, prev: input.finishingDate, next: null });
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canDeleteMeeting, canFinishMeeting, canRecordMeeting, meetingDateError, neighborDates, RECORD_NOT_YET_MESSAGE } from './meeting-rules';
+import { canDeleteMeeting, canFinishMeeting, canRecordMeeting, meetingDateError, nextMeetingDateError, neighborDates, RECORD_NOT_YET_MESSAGE } from './meeting-rules';
 
 describe('canRecordMeeting: 기록하기는 모임 날짜 당일부터', () => {
   it('오늘이 모임 날짜보다 이르면 못 한다(하루 전도)', () => {
@@ -126,5 +126,22 @@ describe('canDeleteMeeting: 현재 모임은 지울 수 없다', () => {
     expect(canDeleteMeeting('done')).toBe(true);
     expect(canDeleteMeeting(undefined)).toBe(true);
     expect(canDeleteMeeting(null)).toBe(true);
+  });
+});
+
+describe('nextMeetingDateError: 완료 뒤 새 모임 날짜', () => {
+  const base = { today: '2026-12-10', finishingDate: '2026-12-05' };
+
+  it('오늘 이후이고 끝나는 모임보다 늦으면 통과', () => {
+    expect(nextMeetingDateError({ ...base, date: '2027-01-14' })).toBeNull();
+    expect(nextMeetingDateError({ ...base, date: '2026-12-10' })).toBeNull();
+  });
+
+  it('오늘보다 이르면 거절', () => {
+    expect(nextMeetingDateError({ ...base, date: '2026-12-09' })).toBe('지금 모임은 오늘 이후 날짜로만 바꿀 수 있어요');
+  });
+
+  it('끝나는 모임과 같거나 이르면 거절(모임 날짜가 오늘보다 늦은 경우)', () => {
+    expect(nextMeetingDateError({ today: '2026-12-10', finishingDate: '2026-12-10', date: '2026-12-10' })).toBe('앞 모임보다 늦은 날짜여야 해요');
   });
 });

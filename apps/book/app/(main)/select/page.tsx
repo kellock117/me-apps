@@ -4,7 +4,8 @@ import { Avatar } from '@/components/avatar';
 import { Card } from '@me/ui/section';
 import { nextSelector } from '@/lib/stats';
 import { getView } from '@/lib/view';
-import { SelectForm } from './select-form';
+import { SelectForm } from '@/components/select-form';
+import { selectBook } from './actions';
 
 export const metadata: Metadata = { title: '이번 달 책 정하기 · 독서 모임' };
 
@@ -49,7 +50,7 @@ export default async function SelectPage() {
           )}
         </p>
       </Card>
-      <SelectForm members={active.map((m) => ({ id: m.id, name: m.name }))} defaultSelectedBy={selector?.id ?? active[0]?.id ?? ''} wishlist={wishlist} />
+      <SelectForm action={selectBook} submitLabel="이번 달 책으로 정하기" members={active.map((m) => ({ id: m.id, name: m.name }))} defaultSelectedBy={selector?.id ?? active[0]?.id ?? ''} wishlist={wishlist} />
     </div>
   );
 }

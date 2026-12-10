@@ -4,9 +4,15 @@ import Link from 'next/link';
 import { useActionState, useState } from 'react';
 import { BookFields } from '@/components/book-fields';
 import type { BookFormState } from '@/lib/books/form-state';
-import { selectBook } from './actions';
 
+type Action = (prev: BookFormState, formData: FormData) => Promise<BookFormState>;
+
+/** 멤버용 `/select`와 관리자용 모임 완료 화면이 같이 쓰는 선정 폼. 저장 동작과 버튼 글자만 다르다. */
 type Props = {
+  action: Action;
+  /** 있으면 숨은 칸으로 함께 보낸다(모임 완료 화면: 끝나는 모임 id) */
+  meetingId?: string;
+  submitLabel: string;
   members: { id: string; name: string }[];
   defaultSelectedBy: string;
   wishlist: { id: string; title: string; authors: string; interest: number }[];
@@ -20,8 +26,8 @@ const Err = ({ msgs }: { msgs?: string[] }) =>
     </p>
   ) : null;
 
-export function SelectForm({ members, defaultSelectedBy, wishlist }: Props) {
-  const [state, action, pending] = useActionState<BookFormState, FormData>(selectBook, {});
+export function SelectForm({ action: serverAction, meetingId, submitLabel, members, defaultSelectedBy, wishlist }: Props) {
+  const [state, action, pending] = useActionState<BookFormState, FormData>(serverAction, {});
   const e = state.errors ?? {};
   const [mode, setMode] = useState<'wishlist' | 'new'>(wishlist.length > 0 ? 'wishlist' : 'new');
   const v = state.values ?? {};
@@ -30,6 +36,7 @@ export function SelectForm({ members, defaultSelectedBy, wishlist }: Props) {
   return (
     <form action={action} className="space-y-6" noValidate>
       <input type="hidden" name="mode" value={mode} />
+      {meetingId && <input type="hidden" name="meetingId" value={meetingId} />}
 
       <div role="tablist" aria-label="책 고르는 방법" className="grid grid-cols-2 gap-2">
         {(
@@ -121,7 +128,7 @@ export function SelectForm({ members, defaultSelectedBy, wishlist }: Props) {
       )}
 
       <button type="submit" disabled={pending} className="min-h-12 w-full rounded-xl bg-accent px-4 text-base font-semibold text-accent-ink disabled:opacity-60">
-        {pending ? '저장 중…' : '이번 달 책으로 정하기'}
+        {pending ? '저장 중…' : submitLabel}
       </button>
     </form>
   );
