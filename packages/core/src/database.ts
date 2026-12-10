@@ -209,7 +209,6 @@ export type Database = {
           date: string;
           id: string;
           number: number;
-          questions: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -218,7 +217,6 @@ export type Database = {
           date: string;
           id?: string;
           number: number;
-          questions?: string | null;
         };
         Update: {
           book_id?: string | null;
@@ -226,7 +224,6 @@ export type Database = {
           date?: string;
           id?: string;
           number?: number;
-          questions?: string | null;
         };
         Relationships: [
           {

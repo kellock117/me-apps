@@ -4,7 +4,7 @@ import { useActionState } from 'react';
 import { saveMeeting, type MeetingState } from './actions';
 
 type Props = {
-  meeting: { id: string; questions: string };
+  meeting: { id: string };
   members: { id: string; name: string }[];
   attendeeIds: string[];
   /** 책이 아직 읽는 중일 때만 "모임 끝" 버튼을 보인다 */
@@ -35,18 +35,6 @@ export function MeetingForm({ meeting, members, attendeeIds, canFinish }: Props)
           ))}
         </ul>
       </fieldset>
-
-      <div>
-        <label htmlFor="questions" className="mb-2 block text-sm font-medium">
-          발제 질문
-        </label>
-        <textarea id="questions" name="questions" rows={6} defaultValue={v?.questions ?? meeting.questions} className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-base" />
-        {e.questions && (
-          <p role="alert" className="mt-2 text-sm font-medium text-danger">
-            {e.questions[0]}
-          </p>
-        )}
-      </div>
 
       {e.form && (
         <p role="alert" className="text-sm font-medium text-danger">
