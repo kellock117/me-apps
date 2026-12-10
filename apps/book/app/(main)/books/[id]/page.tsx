@@ -151,12 +151,6 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           </div>
         </Section>
       )}
-
-      {meeting?.questions && (
-        <Section title="발제 질문">
-          <Card className="whitespace-pre-line leading-relaxed">{meeting.questions}</Card>
-        </Section>
-      )}
     </article>
   );
 }

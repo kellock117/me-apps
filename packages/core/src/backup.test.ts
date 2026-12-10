@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dropLegacyMeetingPlace, splitLegacyQuotes } from './backup-tables';
+import { dropLegacyMeetingPlace, dropLegacyMeetingQuestions, splitLegacyQuotes } from './backup-tables';
 import { backupFileName, fetchAllRows, expiredBackups, latestBackup, parseBackup } from './backup';
 
 describe('backupFileName', () => {
@@ -170,5 +170,27 @@ describe('dropLegacyMeetingPlace (옛 백업의 모임 장소 열 버리기)', (
     expect(dropLegacyMeetingPlace(a)).toBe(a);
     const b = wrap({});
     expect(dropLegacyMeetingPlace(b)).toBe(b);
+  });
+});
+
+describe('dropLegacyMeetingQuestions (옛 백업의 발제 질문 열 버리기)', () => {
+  const wrap = (tables: Record<string, Record<string, unknown>[]>) => ({ version: 1 as const, createdAt: 'x', tables });
+  it('book_meetings 행의 questions 열을 지우고 나머지는 그대로 둔다', () => {
+    const out = dropLegacyMeetingQuestions(wrap({ book_meetings: [{ id: 'm1', number: 1, questions: '질문' }, { id: 'm2', number: 2, questions: null }] }));
+    expect(out.tables.book_meetings).toEqual([{ id: 'm1', number: 1 }, { id: 'm2', number: 2 }]);
+  });
+  it('place와 questions가 둘 다 있던 아주 옛 백업도 questions만 이 함수가 지운다', () => {
+    const out = dropLegacyMeetingQuestions(wrap({ book_meetings: [{ id: 'm1', place: 'x', questions: 'q' }] }));
+    expect(out.tables.book_meetings).toEqual([{ id: 'm1', place: 'x' }]);
+  });
+  it('다른 테이블의 questions 열은 건드리지 않는다', () => {
+    const t = wrap({ book_meetings: [{ id: 'm1' }], other: [{ questions: 'x' }] });
+    expect(dropLegacyMeetingQuestions(t).tables.other).toEqual([{ questions: 'x' }]);
+  });
+  it('questions 열이 없는 새 백업·book_meetings가 없는 백업은 그대로 둔다', () => {
+    const a = wrap({ book_meetings: [{ id: 'm1' }] });
+    expect(dropLegacyMeetingQuestions(a)).toBe(a);
+    const b = wrap({});
+    expect(dropLegacyMeetingQuestions(b)).toBe(b);
   });
 });

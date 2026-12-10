@@ -11,7 +11,7 @@ import { meetingSchema } from '@/lib/validation/book';
 
 export type MeetingState = {
   errors?: Record<string, string[]>;
-  values?: { questions: string; attendees: string[] };
+  values?: { attendees: string[] };
 };
 
 const str = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v : '');
@@ -21,11 +21,10 @@ export async function saveMeeting(_prev: MeetingState, formData: FormData): Prom
   if (!(await isAdmin())) redirect('/admin');
   const raw = {
     id: str(formData.get('id')),
-    questions: str(formData.get('questions')),
     attendees: formData.getAll('attendees').filter((v): v is string => typeof v === 'string'),
     intent: str(formData.get('intent')),
   };
-  const values = { questions: raw.questions, attendees: raw.attendees };
+  const values = { attendees: raw.attendees };
 
   const parsed = meetingSchema.safeParse(raw);
   if (!parsed.success) return { errors: z.flattenError(parsed.error).fieldErrors, values };
@@ -48,9 +47,6 @@ export async function saveMeeting(_prev: MeetingState, formData: FormData): Prom
   const { data: active } = await db.from('book_members').select('id').eq('status', 'active');
   const activeIds = new Set((active ?? []).map((m) => m.id));
   const attendees = [...new Set(input.attendees)].filter((id) => activeIds.has(id));
-
-  const { error } = await db.from('book_meetings').update({ questions: input.questions }).eq('id', input.id);
-  if (error) return { errors: { form: ['저장하지 못했어요. 잠시 뒤에 다시 해 주세요'] }, values };
 
   // 참석자: 비교해서 빠진 사람은 지우고 새로 온 사람은 넣는다
   const { data: current } = await db.from('book_meeting_attendees').select('member_id').eq('meeting_id', input.id);

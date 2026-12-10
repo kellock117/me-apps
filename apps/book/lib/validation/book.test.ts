@@ -62,9 +62,9 @@ describe('recommendSchema / selectExistingSchema', () => {
 });
 
 describe('meetingSchema', () => {
-  const base = { id: ID, date: '2026-12-08', questions: '', attendees: [ID], intent: 'save' };
-  it('빈 질문은 null', () => {
-    expect(meetingSchema.parse(base)).toMatchObject({ questions: null });
+  const base = { id: ID, date: '2026-12-08', attendees: [ID], intent: 'save' };
+  it('발제 질문 칸은 없다(옛 폼이 questions를 보내도 결과에 남지 않는다)', () => {
+    expect(meetingSchema.parse({ ...base, questions: '질문' })).not.toHaveProperty('questions');
   });
   it('장소 칸은 없다(옛 폼이 place를 보내도 결과에 남지 않는다)', () => {
     expect(meetingSchema.parse({ ...base, place: '디스코드' })).not.toHaveProperty('place');
