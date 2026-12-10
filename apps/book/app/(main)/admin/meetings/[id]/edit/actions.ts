@@ -63,11 +63,10 @@ export async function saveMeeting(_prev: MeetingState, formData: FormData): Prom
     if (addError) return { errors: { form: ['참석자를 저장하지 못했어요. 다시 해 주세요'] }, values };
   }
 
+  // 완료는 여기서 책 상태를 바꾸지 않는다. 다음 책을 정하는 화면으로 보내고, 저장은 거기서 DB 함수 한 번으로 한다.
   if (input.intent === 'finish') {
-    const { error: doneError } = await db.from('book_books').update({ status: 'done' }).eq('id', meeting.book_id as string);
-    if (doneError) return { errors: { form: ['책 상태를 바꾸지 못했어요. 다시 해 주세요'] }, values };
     revalidatePath('/', 'layout');
-    redirect(`/rate?book=${meeting.book_id}`);
+    redirect(`/admin/meetings/${input.id}/finish`);
   }
 
   revalidatePath('/', 'layout');

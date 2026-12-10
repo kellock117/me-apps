@@ -66,7 +66,7 @@ export function MeetingForm({ meeting, members, attendeeIds, canFinish }: Props)
             disabled={pending}
             className="min-h-12 w-full rounded-xl border border-accent px-4 text-base font-semibold disabled:opacity-60"
           >
-            모임 끝 · 평점 남기러 가기
+            모임 완료 · 다음 책 정하기
           </button>
         )}
       </div>
