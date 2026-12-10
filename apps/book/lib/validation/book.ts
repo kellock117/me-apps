@@ -53,7 +53,6 @@ export const selectNewSchema = bookFieldsSchema.extend(selectCommon);
 /** 모임 기록하기 */
 export const meetingSchema = z.object({
   id: z.uuid('모임을 찾을 수 없어요'),
-  date: z.iso.date('날짜를 골라 주세요'),
   questions: optional(3000),
   attendees: z.array(z.uuid()),
   intent: z.enum(['save', 'finish']),

@@ -4,14 +4,13 @@ import { useActionState } from 'react';
 import { saveMeeting, type MeetingState } from './actions';
 
 type Props = {
-  meeting: { id: string; date: string; questions: string };
+  meeting: { id: string; questions: string };
   members: { id: string; name: string }[];
   attendeeIds: string[];
   /** 책이 아직 읽는 중일 때만 "모임 끝" 버튼을 보인다 */
   canFinish: boolean;
 };
 
-const input = 'min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-base';
 
 export function MeetingForm({ meeting, members, attendeeIds, canFinish }: Props) {
   const [state, action, pending] = useActionState<MeetingState, FormData>(saveMeeting, {});
@@ -22,18 +21,6 @@ export function MeetingForm({ meeting, members, attendeeIds, canFinish }: Props)
   return (
     <form action={action} className="space-y-6" noValidate>
       <input type="hidden" name="id" value={meeting.id} />
-
-      <div>
-        <label htmlFor="date" className="mb-2 block text-sm font-medium">
-          날짜
-        </label>
-        <input id="date" name="date" type="date" defaultValue={v?.date ?? meeting.date} className={input} aria-invalid={e.date ? true : undefined} />
-        {e.date && (
-          <p role="alert" className="mt-2 text-sm font-medium text-danger">
-            {e.date[0]}
-          </p>
-        )}
-      </div>
 
       <fieldset>
         <legend className="mb-2 text-sm font-medium">참석자</legend>

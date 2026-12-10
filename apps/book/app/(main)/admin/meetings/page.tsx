@@ -10,8 +10,6 @@ import { fmtDate, fmtDday, fmtScore } from '@/lib/format';
 import { canRecordMeeting } from '@/lib/meeting-rules';
 import { bookAverage, daysBetween } from '@/lib/stats';
 import { getView } from '@/lib/view';
-import { deleteMeeting } from '../actions';
-import { DeleteButton } from '../forms';
 
 export const metadata: Metadata = { title: '관리 · 모임 · 독서 모임', robots: { index: false } };
 
@@ -81,7 +79,6 @@ export default async function AdminMeetingsPage({ searchParams }: { searchParams
                         일정 바꾸기
                       </Link>
                       <RecordButton href={`/admin/meetings/${m.id}/edit`} allowed={canRecordMeeting(today, m.date)} />
-                      <DeleteButton action={deleteMeeting} id={m.id} what={`제${m.number}회 모임 기록을 삭제합니다.`} />
                     </div>
                   </div>
                 </div>

@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { ADMIN_COOKIE, ADMIN_MAX_AGE_SEC, createAdminToken, isAdmin } from '@/lib/auth/admin';
 import { COOKIE_BASE } from '@me/core/auth/cookie';
+import { canDeleteMeeting } from '@/lib/meeting-rules';
 import { todayInSeoul } from '@me/core/date';
 import { checkRateLimit } from '@me/core/auth/rate-limit';
 import { safeEqual } from '@me/core/auth/session';
@@ -106,6 +107,15 @@ export async function deleteBook(formData: FormData) {
   return remove('book_books', formData, '/admin/books');
 }
 export async function deleteMeeting(formData: FormData) {
+  // 현재(읽는 책의) 모임은 지울 수 없다. 화면에서 버튼을 숨기는 것과 별개로 서버도 거절한다.
+  await requireAdmin();
+  const id = idSchema.safeParse(formData.get('id'));
+  if (id.success) {
+    const db = createAdminClient();
+    const { data: meeting } = await db.from('book_meetings').select('book_id').eq('id', id.data).maybeSingle();
+    const { data: book } = meeting?.book_id ? await db.from('book_books').select('status').eq('id', meeting.book_id).maybeSingle() : { data: null };
+    if (!canDeleteMeeting(book?.status)) redirect(`/admin/meetings?error=${encodeURIComponent('지금 읽는 책의 모임은 지울 수 없어요')}`);
+  }
   return remove('book_meetings', formData, '/admin/meetings');
 }
 export async function deleteRating(formData: FormData) {
