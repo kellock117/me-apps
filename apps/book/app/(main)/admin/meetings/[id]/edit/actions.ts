@@ -4,7 +4,9 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { isAdmin } from '@/lib/auth/admin';
+import { canFinishMeeting, canRecordMeeting, RECORD_NOT_YET_MESSAGE } from '@/lib/meeting-rules';
 import { notifyMeetingChange } from '@/lib/push/notify';
+import { todayInSeoul } from '@me/core/date';
 import { createAdminClient } from '@me/core/server/supabase';
 import { meetingSchema } from '@/lib/validation/book';
 
@@ -34,6 +36,15 @@ export async function saveMeeting(_prev: MeetingState, formData: FormData): Prom
   const db = createAdminClient();
   const { data: meeting } = await db.from('book_meetings').select('id,book_id,date').eq('id', input.id).maybeSingle();
   if (!meeting) return { errors: { form: ['없는 모임이에요'] }, values };
+  // 모임 날짜 전의 기록(참석자 저장·완료)은 화면을 거치지 않아도 거절한다. 날짜는 저장된 모임 날짜로 판단한다.
+  if (!canRecordMeeting(todayInSeoul(new Date()), meeting.date)) return { errors: { form: [RECORD_NOT_YET_MESSAGE] }, values };
+
+  // 완료는 저장(날짜·참석자)보다 먼저 확인한다. 거절됐는데 일부만 저장되는 일이 없게 한다.
+  if (input.intent === 'finish') {
+    if (!meeting.book_id) return { errors: { form: ['이 모임에는 책이 정해져 있지 않아요'] }, values };
+    const { data: book } = await db.from('book_books').select('status').eq('id', meeting.book_id).maybeSingle();
+    if (!canFinishMeeting(book?.status)) return { errors: { form: ['읽는 중인 책의 모임에서만 완료할 수 있어요'] }, values };
+  }
 
   // 활동 중인 멤버만 참석자로 받는다
   const { data: active } = await db.from('book_members').select('id').eq('status', 'active');
@@ -60,8 +71,7 @@ export async function saveMeeting(_prev: MeetingState, formData: FormData): Prom
   };
 
   if (input.intent === 'finish') {
-    if (!meeting.book_id) return { errors: { form: ['이 모임에는 책이 정해져 있지 않아요'] }, values };
-    const { error: doneError } = await db.from('book_books').update({ status: 'done' }).eq('id', meeting.book_id);
+    const { error: doneError } = await db.from('book_books').update({ status: 'done' }).eq('id', meeting.book_id as string);
     if (doneError) return { errors: { form: ['책 상태를 바꾸지 못했어요. 다시 해 주세요'] }, values };
     await notifyDateChange();
     revalidatePath('/', 'layout');

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { isAdmin } from '@/lib/auth/admin';
 import { fmtDate } from '@/lib/format';
+import { canFinishMeeting, canRecordMeeting, RECORD_NOT_YET_MESSAGE } from '@/lib/meeting-rules';
 import { getView } from '@/lib/view';
 import { MeetingForm } from './meeting-form';
 
@@ -10,9 +11,11 @@ export const metadata: Metadata = { title: '모임 기록하기 · 독서 모임
 export default async function EditMeetingPage({ params }: { params: Promise<{ id: string }> }) {
   if (!(await isAdmin())) redirect('/admin');
   const { id } = await params;
-  const { data, bookById } = await getView();
+  const { data, bookById, today } = await getView();
   const meeting = data.meetings.find((m) => m.id === id);
   if (!meeting) notFound();
+  // 주소를 직접 열어도 모임 날짜 전에는 기록 화면을 열지 않는다
+  if (!canRecordMeeting(today, meeting.date)) redirect(`/admin/meetings?error=${encodeURIComponent(RECORD_NOT_YET_MESSAGE)}`);
 
   const book = meeting.book_id ? bookById.get(meeting.book_id) : undefined;
   const members = data.members.filter((m) => m.status === 'active').sort((a, b) => a.rotation_order - b.rotation_order);
@@ -33,7 +36,7 @@ export default async function EditMeetingPage({ params }: { params: Promise<{ id
         meeting={{ id: meeting.id, date: meeting.date, questions: meeting.questions ?? '' }}
         members={members.map((m) => ({ id: m.id, name: m.name }))}
         attendeeIds={attendeeIds}
-        canFinish={book?.status === 'reading'}
+        canFinish={canFinishMeeting(book?.status)}
       />
     </div>
   );
