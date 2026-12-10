@@ -689,7 +689,16 @@ export type Database = {
       };
     };
     Functions: {
-      [_ in never]: never;
+      book_finish_and_select: {
+        Args: {
+          p_book_id: string;
+          p_date: string;
+          p_prev_book_id: string;
+          p_selected_by: string;
+          p_selection_reason: string;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       [_ in never]: never;

@@ -44,3 +44,6 @@
 - `books`가 `book_books`가 된 것은 어색하지만 "예외 없음" 규칙이 더 중요하다고 정했다(접두사만 보고 앱을 가르기 위해). 규칙은 CLAUDE.md "테이블 이름".
 - 이름을 바꾸지 않은 것: 외래 키·check·unique 제약의 자동 이름(`books_selected_by_fkey` 등). 앱이 이름으로 쓰지 않는다. 기본 키와 인덱스, 트리거는 바꿨다.
 - 옛 이름 백업의 복원 방법은 [백업](features/backup.md).
+
+## 이 레포 첫 rpc 사용 (2026-12-09)
+- `book_finish_and_select`가 이 레포에서 `db.rpc`를 쓰는 첫 Postgres 함수다(supabase-js에는 다중 문 트랜잭션이 없어서). 함수는 service 키만 실행하게 `revoke`한다(새 함수는 기본으로 anon에도 열려 있다). 결정은 [ADR 0005](book/adr/0005-finish-select-in-db-function.md), 로컬 확인은 `pnpm --filter book verify:finish-select`.
