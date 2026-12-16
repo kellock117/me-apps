@@ -13,17 +13,23 @@ PR마다 GitHub Actions 러너에서 로컬 Supabase(Docker)를 띄우고, 마�
 - 앱이 안 쓰는 서비스(studio, imgproxy, mailpit, edge-runtime, logflare, vector, realtime)는 띄우지 않아 시간을 줄인다(`exclude` 입력).
 
 ## 측정값
+PR #106의 CI 실행 1회(2026-12-16, ubuntu-latest, 이미지 받기 포함). `[추정]`("몇 분일지")이 해소됐다: **약 1분**이다.
 | 항목 | 값 |
 |---|---|
-| 의존성 설치 | [미확인] 실제 PR 실행 후 기입 |
-| `supabase start` (이미지 받기 포함) | [미확인] |
-| `seed:dev` | [미확인] |
-| 전체(checkout 제외) | [미확인] |
+| 의존성 설치 (pnpm 캐시 적중) | 1초 |
+| `supabase start` (이미지 받기, 마이그레이션 15개, seed.sql 포함) | 53초 |
+| `seed:dev` + 확인 | 약 1초 |
+| 단계 합계(checkout 제외) | 약 64초 |
+| job 전체 | 약 71초 (08:44:46 → 08:45:57) |
 
-스펙의 `[추정]`("부팅이 몇 분일지")은 위 표가 채워지면 해소된다. 측정은 job 요약(Step Summary)에 자동으로 찍힌다.
+한계: 실행 1회뿐이라 편차를 모른다. 이미지 캐시가 없는 러너였으니 느린 쪽에 가깝다고 `[추정]`한다. 같은 job의 시간은 Step Summary 표에 매번 찍힌다.
 
 ## verify에 넣을지, 별도 job으로 둘지
-[미확인] 측정 후 결정한다. 잠정(`[가정]`): 별도 job. 이유 — `verify`는 main 보호의 필수 검사이고 `deploy.yml`의 `supabase`·`vercel`이 `needs: verify`로 기다린다. Docker 이미지 받기가 들어가면 verify가 길어지고, 그 시간이 모든 배포에 더해진다. 별도 job이면 verify는 그대로 빠르고, 이 job은 E2E(#103)가 필수 검사로 올릴 때 함께 판단한다.
+**별도 job으로 둔다.** 이유:
+1. 1분은 `verify`(약 1분 20초)에 더해도 감당할 수준이라 시간 때문에 못 넣는 건 아니다.
+2. 그래도 `verify`는 main 보호의 필수 검사이고 `deploy.yml`의 `supabase`·`vercel`이 `needs: verify`로 기다린다. Docker 이미지 받기는 네트워크에 따라 흔들리는데, 그 실패가 곧 모든 배포 차단이 된다.
+3. 이 단계의 주 사용처는 E2E(#103)와 복원 리허설(#102)이다. 각자 job이 이 단계를 부르므로, `verify`에도 넣으면 같은 부팅을 두 번 하게 된다.
+4. 지금은 필수 검사가 아니다(보호 규칙의 필수 목록에 `verify`만 있다). E2E를 필수로 올릴 때(#103) 이 단계를 쓰는 job을 필수로 올릴지 함께 정한다.
 
 ## 특이사항
 - 러너에서 `docker`가 이미 깔려 있어야 한다(ubuntu-latest는 있음).
