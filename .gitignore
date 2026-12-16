@@ -21,4 +21,5 @@ supabase/seed.sql
 
 # 우선순위 mod: `claude plugin validate`가 다시 만드는 파일
 tools/*/tsconfig.json
+!tools/repo-checks/tsconfig.json
 tools/*/.claude-plugin/types/
