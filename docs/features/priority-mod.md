@@ -17,7 +17,7 @@
 
 ## 특이사항
 - **검사**: `claude plugin test tools/priority-mod`(25개), `claude plugin validate tools/priority-mod`. validate는 `Engine` 미내보내기 같은 기존 타입 경고를 늘 출력하고 통과하니 무시해도 됩니다. 이 명령이 `tsconfig.json`을 만드는데 `.gitignore`가 막습니다.
-- **`pnpm check`와 CI가 이 폴더를 검사하지 않습니다**: `tools/`는 pnpm 워크스페이스 밖입니다. 고친 뒤에는 위 두 명령을 직접 돌립니다.
+- **`pnpm check`와 CI가 이 폴더를 검사하지 않습니다**: 이 폴더에는 `package.json`이 없어 워크스페이스(`tools/*`)에 잡히지 않습니다. 고친 뒤에는 위 두 명령을 직접 돌립니다.
 - **패널은 데스크톱 앱에서만 그려집니다**: 터미널 세션의 `--plugin-dir`은 불러오기만 하고 패널은 그리지 않습니다. 앱 세션에서 보려면 `~/.claude/dev-mods/<세션 id>/priority-mod`에서 `tools/priority-mod`로 심볼릭 링크를 만듭니다. 모든 세션에 상시 설치하는 방법은 정하지 않았습니다.
 - **mod API 함정**
   - 화면 크기는 `e.viewport.columns`와 `rows`입니다(`cols` 아님).

@@ -13,7 +13,8 @@
     "test": "turbo run test",
     "check": "turbo run typecheck test build",
     "smoke": "node scripts/smoke.mjs",
-    "docs:check": "node scripts/check-docs.mjs"
+    "docs:check": "node scripts/check-docs.mjs",
+    "repo:check": "pnpm --filter @me/repo-checks check"
   },
   "devDependencies": {
     "playwright-core": "^1.65.1",

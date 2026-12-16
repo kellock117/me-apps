@@ -1,0 +1,19 @@
+{
+  "name": "@me/repo-checks",
+  "version": "0.0.0",
+  "private": true,
+  "description": "저장소 검사 모음: 파일 텍스트를 넣으면 위반 목록이 나오는 순수 함수 규칙과, 파일을 읽어 종료 코드를 내는 얇은 실행기.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "tsx src/run.ts"
+  },
+  "devDependencies": {
+    "@me/config": "workspace:*",
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

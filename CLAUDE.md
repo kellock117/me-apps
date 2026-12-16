@@ -61,7 +61,7 @@
 
 ## 읽기 전용 공개(게스트 모드)
 - 로그인 안 한 사람(게스트)에게는 읽는 화면만 열어 준다. 스위치는 없고 항상 이렇게 동작한다.
-- **새 쓰기 액션이나 쓰기 API 라우트를 만들면 첫 줄에서 로그인을 확인한다**(book은 `getCurrentMember()`, workout은 `requireSite()`). proxy의 허용 목록만으로는 쓰기가 막히지 않는다. 화면 버튼을 숨기는 것은 편의일 뿐이다.
+- **새 쓰기 액션이나 쓰기 API 라우트를 만들면 첫 줄에서 로그인을 확인한다**(book은 `getCurrentMember()`, workout은 `requireSite()`). proxy의 허용 목록만으로는 쓰기가 막히지 않는다. 빠뜨리면 CI `verify`의 `pnpm repo:check`가 실패한다(허용 목록 `tools/repo-checks`, `docs/features/repo-checks.md`). 화면 버튼을 숨기는 것은 편의일 뿐이다.
 - 게스트가 볼 새 읽기 화면은 각 앱 `proxy.ts`의 허용 목록(book `GUEST_PAGES`, workout `/`)에 넣어야 보인다. 기본은 잠김이다.
 - 멤버 실명은 `getClubData()`에서 한 번에 가린다. 새 데이터 읽기 경로를 그 밖에 만들지 않는다. 파일로 된 글(`apps/book/content/*.md`)은 가릴 수 없으므로 실명을 쓰지 않는다.
 - 구조·한계·함정은 `docs/features/guest-mode.md`.
