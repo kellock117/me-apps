@@ -11,6 +11,7 @@
 - zsh에서 `grep --include=*.ts`는 glob 오류가 난다. 따옴표로 감싸거나 `--exclude-dir=node_modules`로 거른다. macOS `sed -i`는 `sed -i ''`다(여러 줄 편집은 python이 안전).
 - 로컬 Supabase나 Docker가 꺼져 있으면 앱이 "fetch failed" 500만 보여 준다. 먼저 Docker와 `npx supabase status`를 본다.
 - `.claude/launch.json`(개발 서버 설정: book 3000, workout 3001)은 gitignore라서 새 체크아웃에는 없다.
+- `.gitignore`의 `tools/*/tsconfig.json`(priority-mod validate가 만드는 파일용)이 `tools/` 아래 새 패키지의 `tsconfig.json`도 막는다. `git add`가 경고만 내고 나머지는 올라가서, 모르고 push하면 CI `typecheck`가 `tsc` 도움말만 출력하며 실패한다. 새 `tools/<이름>`을 만들면 `.gitignore`에 `!tools/<이름>/tsconfig.json` 예외를 더하고, 커밋 뒤 `git ls-files tools/<이름>`으로 빠진 파일이 없는지 본다(#94에서 겪음, `tools/repo-checks`는 예외 처리됨).
 - `noUnusedLocals`가 켜져 있어 안 쓰는 변수·import는 `typecheck`에서 실패한다. `.next/dev/types/validator.ts`는 Next가 만드는 파일이라 workout tsconfig에서 제외했다.
 
 ## 이동·호환

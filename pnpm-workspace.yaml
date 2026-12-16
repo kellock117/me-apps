@@ -1,4 +1,5 @@
-# pnpm 워크스페이스: apps/* 는 배포되는 사이트, packages/* 는 사이트들이 함께 쓰는 공용 코드.
+# pnpm 워크스페이스: apps/* 는 배포되는 사이트, packages/* 는 사이트들이 함께 쓰는 공용 코드, tools/* 는 저장소 도구(검사 등).
 packages:
   - apps/*
   - packages/*
+  - tools/*
