@@ -1,0 +1,29 @@
+# 로컬 Supabase 부팅 확인·시간 측정: PR마다 러너에서 로컬 Supabase를 띄우고 마이그레이션·시험 데이터까지 들어가는지 본다.
+# 재사용 단계는 .github/actions/local-supabase/action.yml. E2E·백업 복원 리허설 job은 그 단계를 가져다 쓴다.
+# 측정값과 필수 검사(verify)에 넣을지 판단한 이유: docs/features/ci-local-supabase.md
+# deploy.yml(verify → supabase → vercel)과는 독립이다. 비밀 값을 쓰지 않는다.
+name: local-supabase
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: local-supabase-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 전체 시간 시작
+        run: echo "T_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/local-supabase
+      - name: 전체 시간
+        run: |
+          echo "- 단계 합계: $(( $(date +%s) - T_JOB_START ))초 (checkout 제외)" >> "$GITHUB_STEP_SUMMARY"
