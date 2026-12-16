@@ -25,4 +25,5 @@ jobs:
         run: echo "T_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
       - uses: ./.github/actions/local-supabase
       - name: 전체 시간
-        run: echo "- 단계 합계: $(( $(date +%s) - T_JOB_START ))초 (checkout 제외)" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "- 단계 합계: $(( $(date +%s) - T_JOB_START ))초 (checkout 제외)" >> "$GITHUB_STEP_SUMMARY"
