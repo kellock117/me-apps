@@ -33,4 +33,6 @@ PR #106의 CI 실행 1회(2026-12-16, ubuntu-latest, 이미지 받기 포함). `
 
 ## 특이사항
 - 러너에서 `docker`가 이미 깔려 있어야 한다(ubuntu-latest는 있음).
-- 로컬 환경에서는 Docker가 켜져 있어야 같은 단계를 흉내 낼 수 있다(`npx supabase start`). 이 작업 중에는 Docker가 꺼져 있어 로컬 재현은 못 했다.
+- 로컬에서 같은 흐름을 흉내 내려면 Docker를 켜고 `npx supabase start` 뒤 `pnpm --filter book seed:dev`. 이 작업 중에는 Docker가 꺼져 있어 로컬 재현은 못 했고 CI로만 확인했다.
+- **Supabase CLI 버전은 3.6.0으로 고정**(`action.yml`의 `setup-cli`). 첫 성공 실행(run 49756363560)이 `latest`로 받아 실제 쓴 버전이다. `latest`는 최신 릴리스를 GitHub API로 조회하는데, 마지막 커밋의 실행(run 49757112276)에서 "rate limit exceeded"로 실패했다.
+- 버전 올리는 법: `action.yml`의 숫자를 바꾸고 PR의 `local-supabase` 실행이 통과하는지 본다. 자동 갱신은 스펙 #92의 공급망 티켓(#97)이 Dependabot 등으로 이어받는다. 그 전에는 손으로 올린다.

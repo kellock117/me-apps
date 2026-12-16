@@ -34,9 +34,11 @@ runs:
         t0=$(date +%s)
         pnpm install --frozen-lockfile
         echo "T_INSTALL=$(( $(date +%s) - t0 ))" >> "$GITHUB_ENV"
+    # CLI 버전은 고정한다. `latest`는 릴리스 조회가 GitHub API rate limit에 걸려 실패한 적이 있다(PR #106).
+    # 올릴 때: 이 숫자를 바꾸고 PR의 local-supabase 실행이 통과하는지 본다(docs/features/ci-local-supabase.md).
     - uses: supabase/setup-cli@v1
       with:
-        version: latest
+        version: 3.6.0
     - name: 로컬 Supabase 시작 (마이그레이션 적용 포함)
       shell: bash
       run: |
