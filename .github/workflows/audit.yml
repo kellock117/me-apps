@@ -1,0 +1,41 @@
+# 의존성 취약점 경고용 job: `pnpm audit`로 알려진 취약점을 본다. 머지를 막지 않는다.
+# - 필수 검사(deploy.yml의 verify)에 넣지 않는다. 외부 DB(npm 보안 권고)가 바뀌면 코드가 그대로여도 결과가 바뀌어,
+#   "어제까지 되던 PR이 오늘 막히는" 일이 생기기 때문이다(스펙 #92 D16). main의 ruleset 필수 검사에도 등록하지 않는다.
+# - 취약점이 있으면 job 요약(Step Summary)에 경고로 남기고, 실행 자체는 성공으로 끝낸다.
+# - 주 1회도 돈다: PR이 없어도 새로 공개된 취약점을 본다. 설명: docs/features/supply-chain.md
+name: audit
+
+on:
+  pull_request:
+  schedule:
+    - cron: "0 21 * * 0" # 일요일 21:00 UTC = 월요일 06:00 KST
+  workflow_dispatch:
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # pnpm 버전은 루트 package.json의 "packageManager"를 따른다
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - name: pnpm audit (경고만, 실패해도 통과)
+        run: |
+          set +e
+          pnpm audit --audit-level=moderate > "$RUNNER_TEMP/audit.txt" 2>&1
+          code=$?
+          cat "$RUNNER_TEMP/audit.txt"
+          if [ "$code" -ne 0 ]; then
+            echo "::warning title=pnpm audit::취약점 또는 조회 오류가 있다(종료 코드 $code). 머지는 막지 않는다. 요약 참고."
+            { echo "### pnpm audit 경고 (종료 코드 $code)"; echo '```'; cat "$RUNNER_TEMP/audit.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "취약점 없음" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit 0
