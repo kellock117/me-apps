@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { securityHeaders } from '@me/core/security-headers';
 
 // iPhone에서 로컬 서버를 열어 볼 때 쓰는 터널(cloudflared) 주소. 개발 중에만 허용한다.
 const DEV_TUNNEL_HOSTS = ['*.trycloudflare.com'];
@@ -17,6 +18,8 @@ const nextConfig: NextConfig = {
   }),
   async headers() {
     return [
+      // 모든 경로(페이지·정적 파일)에 보안 헤더를 붙인다
+      { source: '/:path*', headers: securityHeaders(isDev) },
       {
         // 서비스 워커는 브라우저가 늘 최신본을 받아야 갱신된다
         source: '/sw.js',

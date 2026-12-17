@@ -25,5 +25,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|robots.txt|manifest.webmanifest|icon.*|apple-icon.*).*)'],
+  // /api/health는 로그인 없이 여는 헬스체크라 제외한다(데이터 없이 ok 여부만 응답)
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|robots.txt|manifest.webmanifest|icon.*|apple-icon.*|api/health).*)'],
 };
