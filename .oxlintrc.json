@@ -1,0 +1,25 @@
+{
+  // 린터 설정(oxlint). 루트 `pnpm lint`와 CI verify가 쓴다. 자세한 것은 docs/features/lint.md.
+  // 최소 규칙: 정확성(correctness) 계열 + React 훅 규칙 + await 누락(no-floating-promises, 타입 인식).
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "oxc"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "react-hooks/rules-of-hooks": "error",
+    "react-hooks/exhaustive-deps": "error",
+    "typescript/no-floating-promises": "error",
+
+    // 아래는 correctness 계열이지만 이번 범위(동작을 바꾸지 않는 최소 규칙) 밖이라 끈다.
+    // React Compiler식 규칙: 고치려면 컴포넌트 동작을 바꿔야 한다(effect 안 setState 11곳, 렌더 중 ref 1곳).
+    "react/set-state-in-effect": "off",
+    "react/refs": "off",
+    // 타입 스타일 성격의 타입 인식 규칙
+    "typescript/no-redundant-type-constituents": "off",
+    "typescript/no-base-to-string": "off",
+    "typescript/restrict-template-expressions": "off",
+    "typescript/no-unsafe-unary-minus": "off",
+    // 코드 포인트 단위로 자르려고 문자열 펼치기를 일부러 쓴다(plan-meeting.ts)
+    "typescript/no-misused-spread": "off"
+  },
+  "ignorePatterns": [".next", ".turbo", "node_modules", "**/next-env.d.ts", "supabase"]
+}

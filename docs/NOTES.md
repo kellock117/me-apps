@@ -14,6 +14,8 @@
 - `.gitignore`의 `tools/*/tsconfig.json`(priority-mod validate가 만드는 파일용)이 `tools/` 아래 새 패키지의 `tsconfig.json`도 막는다. `git add`가 경고만 내고 나머지는 올라가서, 모르고 push하면 CI `typecheck`가 `tsc` 도움말만 출력하며 실패한다. 새 `tools/<이름>`을 만들면 `.gitignore`에 `!tools/<이름>/tsconfig.json` 예외를 더하고, 커밋 뒤 `git ls-files tools/<이름>`으로 빠진 파일이 없는지 본다(#94에서 겪음, `tools/repo-checks`는 예외 처리됨).
 - `noUnusedLocals`가 켜져 있어 안 쓰는 변수·import는 `typecheck`에서 실패한다. `.next/dev/types/validator.ts`는 Next가 만드는 파일이라 workout tsconfig에서 제외했다.
 
+- oxlint의 await 누락 규칙(`no-floating-promises`)은 타입 인식이라 `--type-aware`가 있어야 돈다. 이 레포에서 잡는 것을 임시 파일로 확인했다. 자세한 것은 `docs/features/lint.md`.
+
 ## 이동·호환
 - 독서 전용이던 쿠키 이름은 `apps/book/lib/auth/cookies.ts`, 토스트 문구는 `apps/book/lib/toast-messages.ts`.
 - `apps/book/lib/stats.ts`가 `todayInSeoul`, `daysBetween`을 core에서 다시 내보낸다(기존 import 호환용, 나중에 정리 가능).

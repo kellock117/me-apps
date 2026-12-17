@@ -30,6 +30,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # 린트(oxlint): 정확성·React 훅·await 누락(.oxlintrc.json, docs/features/lint.md)
+      - run: pnpm lint
       - run: pnpm turbo typecheck test build
         env:
           # 빌드만 통과시키는 자리표시 값. 실제 값은 Vercel 프로젝트 환경 변수에 둔다.
