@@ -22,10 +22,10 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       # pnpm 버전은 루트 package.json의 "packageManager"를 따른다
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
@@ -59,10 +59,11 @@ jobs:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # CLI 버전은 로컬 Supabase 재사용 단계(.github/actions/local-supabase)와 같은 값으로 고정한다.
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with:
-          version: latest
+          version: 3.6.0
       - run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: 적용될 마이그레이션 미리보기
         run: supabase db push --remote --dry-run
@@ -88,11 +89,11 @@ jobs:
       # 프로젝트 id는 앱마다 다른 시크릿을 읽는다. 각 프로젝트의 Root Directory는 apps/<앱>으로 설정해 둔다.
       VERCEL_PROJECT_ID: ${{ secrets[matrix.project_secret] }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 2 # turbo-ignore가 직전 커밋과 비교한다
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
@@ -102,7 +103,8 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           if npx --yes turbo-ignore ${{ matrix.app }} --fallback=HEAD^1; then echo "yes=false" >> "$GITHUB_OUTPUT"; else echo "yes=true" >> "$GITHUB_OUTPUT"; fi
       - if: steps.changed.outputs.yes == 'true'
-        run: npm i -g vercel@latest
+        # CLI 버전은 고정한다(최근 성공 배포가 쓴 버전). 올릴 때: 숫자를 바꾸고 배포 로그로 확인한다 (docs/features/supply-chain.md).
+        run: npm i -g vercel@68.9.0
       - if: steps.changed.outputs.yes == 'true'
         run: vercel pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
       - if: steps.changed.outputs.yes == 'true'
