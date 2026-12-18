@@ -61,6 +61,7 @@ export function FirstRunGuide({ publicKey, savedEndpoints }: { publicKey: string
       alive = false;
     };
   // 레이아웃이 다시 그려질 때마다 savedEndpoints는 내용이 같아도 새 배열이라, 값(문자열)으로 비교해 내용이 바뀔 때만 다시 판정한다
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- savedEndpoints는 위 이유로 일부러 뺀다(endpointsKey가 그 내용)
   }, [endpointsKey]);
 
   useEffect(() => {
