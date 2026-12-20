@@ -61,7 +61,7 @@ test.each([
   expect(write(p, 'Edit')).not.toBeNull();
 });
 
-test.each(['/repo/.env.example', '/repo/apps/book/app/page.tsx', '/repo/docs/environment.md', '/repo/.privately/a.md', '/repo/CLAUDE.md'])(
+test.each(['/repo/.env.example', '/repo/apps/book/app/page.tsx', '/repo/README.md', '/repo/.privately/a.md', '/repo/CLAUDE.md'])(
   '일반 파일 쓰기는 통과한다: %s',
   (p) => {
     expect(write(p)).toBeNull();
