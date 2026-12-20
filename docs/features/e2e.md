@@ -8,6 +8,7 @@
 |---|---|
 | `guest.spec.ts` | 게스트에게 읽는 화면(홈·책장·모임·위시리스트·문장·규칙·책 상세)이 열리고 시험 데이터(책 제목·리뷰·문장)가 뜬다. 멤버 실명은 "멤버 A"로 가려진다. 쓰는·관리하는 화면(`/rate`, `/select`, `/admin…`, `/who`, `/wishlist/new`)과 책 검색 API는 로그인으로 보낸다(401·307). **게스트가 열려 있는 화면 주소로 쓰기 액션을 직접 보내도** 액션이 로그인 확인에서 돌려보내고 DB가 그대로다(book `saveProgress`, workout `finishWorkout`). workout은 홈만 열리고 나머지는 로그인으로 간다. |
 | `headers-health.spec.ts` | 두 앱의 화면(200)·리다이렉트(307)·API·정적 파일 응답에 보안 헤더 4개가 값까지 맞게 붙고 report-only CSP도 있다(막는 CSP는 없다). `/api/health`는 로그인 없이 `200 {"ok":true}`, `no-store`. |
+| `meeting-finish.spec.ts` | 관리자 로그인(사이트 로그인 → "나는 누구" → `/admin` 비밀번호) 후 현재 모임(회차 91)의 `기록하기` → `모임 완료 · 다음 책 정하기` → 위시리스트 책·날짜·이유로 저장하면, 홈에 완료 토스트가 뜨고 관리자 모임 목록에 새 회차(92)가 새 책으로 생기며 DB에서 이전 책 `done`·고른 책 `reading`·새 모임이 확인된다. 이전 책은 저장 전까지 `reading`이다. 끝난 모임의 완료 화면은 다시 열리지 않는다. |
 | `login-helper.spec.ts` | 헬퍼 `login()`이 두 앱에서 실제로 로그인된다(뒤따르는 시나리오가 믿고 쓰는 바닥 확인). |
 
 ## 로컬에서 돌리기 (한 명령)
@@ -28,10 +29,12 @@ pnpm e2e
 
 ## 새 시나리오를 더하는 법 (#104, #105)
 - `tools/e2e/tests/<이름>.spec.ts`를 만들면 로컬·CI가 그대로 돌린다(설정·job을 안 건드린다).
-- 헬퍼는 `tools/e2e/src/helpers.ts`: `login(page, app)`(로그인; **IP당 10분 10회 제한**이라 시나리오마다 새로 하지 말고 재사용), `postAction(...)`(화면 없이 서버 액션 직접 호출), `serverActionId`, `dbRows(table, query)`(DB 읽기 전용), `expectSecurityHeaders`, `SEED_BOOKS`(시험 데이터 고정 id). 주소·포트·비밀번호는 `src/env.ts`.
+- 헬퍼는 `tools/e2e/src/helpers.ts`: `loginAdmin(page)`(book 관리자 로그인; 먼저 `login`과 "나는 누구" 선택이 필요, 관리자도 10분 10회 제한), `dbPatch`·`dbDelete`(DB를 바꾸는 시나리오의 준비·정리 전용), `login(page, app)`(로그인; **IP당 10분 10회 제한**이라 시나리오마다 새로 하지 말고 재사용), `postAction(...)`(화면 없이 서버 액션 직접 호출), `serverActionId`, `dbRows(table, query)`(DB 읽기 전용), `expectSecurityHeaders`, `SEED_BOOKS`(시험 데이터 고정 id). 주소·포트·비밀번호는 `src/env.ts`.
 - 테스트는 한 번에 하나씩 돈다(`workers: 1`). 같은 DB를 쓰므로, DB를 바꾸는 시나리오(#104)는 시작 전에 시험 데이터를 되돌리거나(`seed:dev`는 고정 id를 upsert하는 멱등) 자기가 만든 행만 만든다.
 
 ## 특이사항
+- **DB를 바꾸는 시나리오는 끝나면 되돌린다**(`meeting-finish.spec.ts`의 `afterAll`). 모임 완료는 모임 날짜가 되어야 열려서, 시작 전에 시험 데이터의 현재 모임(91회) 날짜를 오늘로 당기고, 끝나면 새 모임(92회)을 지우고 책 상태·날짜를 시험 데이터대로 돌린다. 읽는 책은 한 권만 가능(`book_books_one_reading_idx`)이라 새 책을 먼저 위시로 내리고 원래 책을 올린다. 같은 DB를 다른 앱·세션이 동시에 쓰면 서로 섞이니 한 번에 하나만 돌린다.
+- 관리자 비밀번호는 `src/env.ts`의 `ADMIN_PASSWORD`(시험용)를 설정이 `ADMIN_PASSWORD` 환경 변수로 앱에 넣는다.
 - **쓰기 막힘 테스트는 액션이 실제로 돌았는지도 본다.** 서버 액션은 그 액션을 가진 화면의 주소로만 호출된다(다른 주소로 보내면 409/400 "없는 액션"). 그래서 `postAction`은 액션을 가진 화면 주소로 보내고, 303 + `Location`(book `/who`, workout `/login`)을 확인한다. 가드를 일부러 빼면 두 테스트가 실패하는 것을 확인했다(변이 시험, 아래의 한계 참고).
 - 서버 액션 id는 빌드마다 바뀐다. `serverActionId`가 `apps/<앱>/.next/server/server-reference-manifest.json`에서 이름으로 찾는다. 그래서 **빌드 뒤에** 돌려야 한다.
 - 로그인 직후 book은 `/`로 갔다가 `/who`로 한 번 더 간다. `login()`은 화면이 가라앉을 때까지(`networkidle`) 기다린다.
@@ -41,6 +44,7 @@ pnpm e2e
 - `tools/e2e`의 스크립트 이름은 `test`가 아니라 `e2e`다. `turbo test`(필수 검사 `verify`)가 이 패키지를 집어 DB 없이 돌리다 실패하는 것을 막으려는 것이다.
 
 ## 확인 기록
+- (2026-12-20) #104 모임 완료→선정: 로컬 통과. 일부러 흐름을 깨뜨리는 변이 시험(되돌림): `finishAndSelect`가 DB 함수에 끝나는 책 대신 새 책 id를 넘기게 하면(`p_prev_book_id: bookId`) 저장이 거절되어 홈으로 못 가고 시나리오가 실패했다(30초 시간 초과). 원래대로 되돌리면 통과한다.
 - (2026-12-20) 로컬: `pnpm e2e` 12개 통과, 같은 시나리오를 5번 반복해도(50개) 전부 통과. 가드 변이 시험(되돌림): workout `finishWorkout`의 `requireSite()`를 빼면 응답이 303이 아닌 200이 되어 workout 쓰기 테스트가 실패했다. book `saveProgress`는 로그인 확인을 완전히 빼면 타입 오류로 빌드가 안 돼서, 가짜 멤버를 끼워 넣어 확인했고 응답이 303이 아닌 500(TypeError)이 되어 실패했다. 즉 book은 "가드가 없으면 쓰기가 성공하는 것"까지 보인 것이 아니라 "가드의 303 응답이 달라지면 잡는다"까지만 확인했다.
 - (2026-12-20) CI: PR #120에서 `e2e` job이 통과했다(1분 47초, 로컬 Supabase 준비·빌드·Chromium 설치·12개 시나리오 포함). main 보호 규칙의 필수 검사에 `e2e`를 `verify`와 함께 등록했다.
 - 문서만 바뀐 PR 건너뛰기: (2026-12-20) 이 문서만 고친 PR #122에서 확인했다: `e2e` job은 6초에 성공으로 끝났고(뒤 단계 건너뜀), 필수 검사 `verify`·`e2e`가 모두 통과해 머지 가능(CLEAN) 상태가 됐다.
