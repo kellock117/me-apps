@@ -11,7 +11,6 @@ type Props = {
   canFinish: boolean;
 };
 
-
 export function MeetingForm({ meeting, members, attendeeIds, canFinish }: Props) {
   const [state, action, pending] = useActionState<MeetingState, FormData>(saveMeeting, {});
   const e = state.errors ?? {};
@@ -43,7 +42,13 @@ export function MeetingForm({ meeting, members, attendeeIds, canFinish }: Props)
       )}
 
       <div className="space-y-3">
-        <button type="submit" name="intent" value="save" disabled={pending} className="min-h-12 w-full rounded-xl bg-accent px-4 text-base font-semibold text-accent-ink disabled:opacity-60">
+        <button
+          type="submit"
+          name="intent"
+          value="save"
+          disabled={pending}
+          className="min-h-12 w-full rounded-xl bg-accent px-4 text-base font-semibold text-accent-ink disabled:opacity-60"
+        >
           {pending ? '저장 중…' : '저장'}
         </button>
         {canFinish && (

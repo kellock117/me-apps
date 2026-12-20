@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { checkProgress, currentWeek, hasNoProgress, isWeekOpen, previousMeetingDate, previousPages, progressPoints, projectionPoints, readingSpeed, seriesRows, weekSchedule } from './reading-progress';
+import {
+  checkProgress,
+  currentWeek,
+  hasNoProgress,
+  isWeekOpen,
+  previousMeetingDate,
+  previousPages,
+  progressPoints,
+  projectionPoints,
+  readingSpeed,
+  seriesRows,
+  weekSchedule,
+} from './reading-progress';
 
 describe('weekSchedule: 전 모임일부터 7일씩 센 주차와 기준일', () => {
   it('모임 요일마다 한 주차, 마지막 주차의 기준일은 모임 전날', () => {
@@ -123,7 +135,14 @@ describe('checkProgress: 입력값 검증', () => {
 describe('progressPoints: 일정 안의 입력만 주차 순으로, 퍼센트 포함', () => {
   const schedule = weekSchedule('2026-11-07', '2026-12-05'); // 1~4주차
   it('값이 있는 주차만 주차 순으로 나온다(입력 없는 주는 점 없음)', () => {
-    const pts = progressPoints(schedule, [{ week: 3, pages: 150 }, { week: 1, pages: 30 }], 300);
+    const pts = progressPoints(
+      schedule,
+      [
+        { week: 3, pages: 150 },
+        { week: 1, pages: 30 },
+      ],
+      300,
+    );
     expect(pts).toEqual([
       { week: 1, pages: 30, percent: 10 },
       { week: 3, pages: 150, percent: 50 },
@@ -131,7 +150,16 @@ describe('progressPoints: 일정 안의 입력만 주차 순으로, 퍼센트 �
   });
   it('모임을 당겨 기간 밖이 된 주차의 기록은 숨긴다(지우지는 않는다)', () => {
     const short = weekSchedule('2026-11-07', '2026-11-28'); // 1~3주차
-    expect(progressPoints(short, [{ week: 2, pages: 60 }, { week: 4, pages: 200 }], 300).map((p) => p.week)).toEqual([2]);
+    expect(
+      progressPoints(
+        short,
+        [
+          { week: 2, pages: 60 },
+          { week: 4, pages: 200 },
+        ],
+        300,
+      ).map((p) => p.week),
+    ).toEqual([2]);
   });
   it('총 쪽수가 없으면 퍼센트는 null', () => {
     expect(progressPoints(schedule, [{ week: 1, pages: 30 }], null)).toEqual([{ week: 1, pages: 30, percent: null }]);
@@ -162,12 +190,26 @@ describe('readingSpeed: 하루 몇 쪽', () => {
     expect(s.recent).toBe(s.average);
   });
   it('최근 주: 가장 최근 두 입력 사이 증가분 ÷ 기준일 간격(비어 있는 주를 건너뛰어도 일수로 센다)', () => {
-    const s = readingSpeed({ ...base, rows: [{ week: 1, pages: 70 }, { week: 3, pages: 210 }], today: '2026-11-29' });
+    const s = readingSpeed({
+      ...base,
+      rows: [
+        { week: 1, pages: 70 },
+        { week: 3, pages: 210 },
+      ],
+      today: '2026-11-29',
+    });
     expect(s.recent).toBe(10); // 140쪽 / 14일
     expect(s.average).toBeCloseTo(210 / 21);
   });
   it('앞보다 줄어든 입력이면 최근 주는 0으로 둔다', () => {
-    const s = readingSpeed({ ...base, rows: [{ week: 1, pages: 100 }, { week: 2, pages: 80 }], today: '2026-11-22' });
+    const s = readingSpeed({
+      ...base,
+      rows: [
+        { week: 1, pages: 100 },
+        { week: 2, pages: 80 },
+      ],
+      today: '2026-11-22',
+    });
     expect(s.recent).toBe(0);
   });
   it('필요한 속도: (총 쪽수 − 가장 최근 쪽수) ÷ (모임일 − 오늘)', () => {
@@ -191,17 +233,32 @@ describe('readingSpeed: 하루 몇 쪽', () => {
 });
 
 describe('seriesRows: 그래프에 넣을 주차별 줄', () => {
-  const s1 = [{ week: 1, pages: 30, percent: 10 }, { week: 3, pages: 150, percent: 50 }];
+  const s1 = [
+    { week: 1, pages: 30, percent: 10 },
+    { week: 3, pages: 150, percent: 50 },
+  ];
   const s2 = [{ week: 2, pages: 60, percent: 20 }];
   it('주차마다 한 줄, 시리즈 값이 없으면 키가 없다(점 없음)', () => {
-    expect(seriesRows([1, 2, 3], [{ id: 'a', points: s1 }, { id: 'b', points: s2 }], 'pages')).toEqual([
+    expect(
+      seriesRows(
+        [1, 2, 3],
+        [
+          { id: 'a', points: s1 },
+          { id: 'b', points: s2 },
+        ],
+        'pages',
+      ),
+    ).toEqual([
       { week: 1, a: 30 },
       { week: 2, b: 60 },
       { week: 3, a: 150 },
     ]);
   });
   it('퍼센트 모드는 percent를 쓰고, 퍼센트가 null인 점은 뺀다', () => {
-    expect(seriesRows([1, 3], [{ id: 'a', points: s1 }], 'percent')).toEqual([{ week: 1, a: 10 }, { week: 3, a: 50 }]);
+    expect(seriesRows([1, 3], [{ id: 'a', points: s1 }], 'percent')).toEqual([
+      { week: 1, a: 10 },
+      { week: 3, a: 50 },
+    ]);
     expect(seriesRows([1], [{ id: 'a', points: [{ week: 1, pages: 30, percent: null }] }], 'percent')).toEqual([{ week: 1 }]);
   });
 });
@@ -251,14 +308,32 @@ describe('projectionPoints: 하루 평균으로 본 예상선', () => {
   });
 
   it('여러 기록 중 가장 늦은 주차에서 시작하고, 일정 밖 기록은 쓰지 않는다', () => {
-    const rows = [{ week: 2, pages: 100 }, { week: 1, pages: 40 }, { week: 9, pages: 999 }];
-    expect(projectionPoints(schedule, rows, 5, null).map((p) => [p.week, p.pages])).toEqual([[2, 100], [3, 135], [4, 165]]);
+    const rows = [
+      { week: 2, pages: 100 },
+      { week: 1, pages: 40 },
+      { week: 9, pages: 999 },
+    ];
+    expect(projectionPoints(schedule, rows, 5, null).map((p) => [p.week, p.pages])).toEqual([
+      [2, 100],
+      [3, 135],
+      [4, 165],
+    ]);
   });
 
   it('기록이 없거나, 하루 평균이 없거나, 마지막 주차에 이미 기록이 있으면 빈 결과', () => {
     expect(projectionPoints(schedule, [], 10, 300)).toEqual([]);
     expect(projectionPoints(schedule, [{ week: 9, pages: 10 }], 10, 300)).toEqual([]);
     expect(projectionPoints(schedule, [{ week: 1, pages: 70 }], null, 300)).toEqual([]);
-    expect(projectionPoints(schedule, [{ week: 1, pages: 70 }, { week: 4, pages: 250 }], 10, 300)).toEqual([]);
+    expect(
+      projectionPoints(
+        schedule,
+        [
+          { week: 1, pages: 70 },
+          { week: 4, pages: 250 },
+        ],
+        10,
+        300,
+      ),
+    ).toEqual([]);
   });
 });

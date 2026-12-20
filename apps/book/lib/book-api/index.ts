@@ -15,7 +15,5 @@ export async function searchBooks(query: string): Promise<BookCandidate[]> {
 
   const libraryKey = process.env.LIBRARY_API_KEY;
   if (!libraryKey) return books;
-  return Promise.all(
-    books.map(async (b) => (b.isbn13 ? { ...b, pages: await fetchNlkPages(libraryKey, b.isbn13) } : b)),
-  );
+  return Promise.all(books.map(async (b) => (b.isbn13 ? { ...b, pages: await fetchNlkPages(libraryKey, b.isbn13) } : b)));
 }

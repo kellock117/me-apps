@@ -11,7 +11,11 @@ export function NoMeetingDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <button type="button" onClick={() => dialog.current?.showModal()} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-4 font-semibold text-accent-ink">
+      <button
+        type="button"
+        onClick={() => dialog.current?.showModal()}
+        className="flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-4 font-semibold text-accent-ink"
+      >
         진도 입력하기
       </button>
       <dialog
@@ -21,7 +25,12 @@ export function NoMeetingDialog() {
         className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/50"
       >
         <div className="relative space-y-4 p-5">
-          <button type="button" onClick={() => dialog.current?.close()} aria-label="닫기" className="absolute right-2 top-2 inline-flex size-11 items-center justify-center rounded-full text-muted">
+          <button
+            type="button"
+            onClick={() => dialog.current?.close()}
+            aria-label="닫기"
+            className="absolute right-2 top-2 inline-flex size-11 items-center justify-center rounded-full text-muted"
+          >
             ✕
           </button>
           <h2 id="no-meeting-title" className="pr-10 font-serif text-lg font-bold">

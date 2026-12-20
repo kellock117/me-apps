@@ -6,18 +6,16 @@ export const contentType = 'image/png';
 
 export default function Icon() {
   return new ImageResponse(
-    (
-      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#c2410c' }}>
-        {/* 덤벨: 가운데 막대 + 양쪽 두 겹 원판 */}
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          <div style={{ width: 53, height: 209, background: '#fff', borderRadius: 15 }} />
-          <div style={{ width: 68, height: 285, background: '#fff', borderRadius: 19, marginLeft: 15 }} />
-          <div style={{ width: 228, height: 57, background: '#fff', margin: '0 15px' }} />
-          <div style={{ width: 68, height: 285, background: '#fff', borderRadius: 19, marginRight: 15 }} />
-          <div style={{ width: 53, height: 209, background: '#fff', borderRadius: 15 }} />
-        </div>
+    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#c2410c' }}>
+      {/* 덤벨: 가운데 막대 + 양쪽 두 겹 원판 */}
+      <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div style={{ width: 53, height: 209, background: '#fff', borderRadius: 15 }} />
+        <div style={{ width: 68, height: 285, background: '#fff', borderRadius: 19, marginLeft: 15 }} />
+        <div style={{ width: 228, height: 57, background: '#fff', margin: '0 15px' }} />
+        <div style={{ width: 68, height: 285, background: '#fff', borderRadius: 19, marginRight: 15 }} />
+        <div style={{ width: 53, height: 209, background: '#fff', borderRadius: 15 }} />
       </div>
-    ),
+    </div>,
     size,
   );
 }

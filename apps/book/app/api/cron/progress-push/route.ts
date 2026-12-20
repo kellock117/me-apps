@@ -23,7 +23,14 @@ export async function GET(request: Request) {
     const pushes = planPushes({ kind: { type: 'daily' }, today, ...(await loadPlanData()) });
     const results = await deliverPushes(pushes);
     const total = (k: 'sent' | 'removed' | 'failed') => results.reduce((n, r) => n + r[k], 0);
-    return Response.json({ ok: true, today, planned: pushes.length, sent: total('sent'), removed: total('removed'), failed: total('failed') });
+    return Response.json({
+      ok: true,
+      today,
+      planned: pushes.length,
+      sent: total('sent'),
+      removed: total('removed'),
+      failed: total('failed'),
+    });
   } catch (e) {
     return Response.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }

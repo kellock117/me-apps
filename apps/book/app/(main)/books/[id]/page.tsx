@@ -33,7 +33,8 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
   const ratings = data.ratings.filter((r) => r.book_id === book.id);
   const quotes = data.quotes.filter((q) => q.book_id === book.id);
   const myRating = me ? ratings.find((r) => r.member_id === me.id) : undefined;
-  const missing = book.status === 'done' ? (pendingRatings(s.books, s.members, s.ratings).find((p) => p.bookId === book.id)?.missingMemberIds ?? []) : [];
+  const missing =
+    book.status === 'done' ? (pendingRatings(s.books, s.members, s.ratings).find((p) => p.bookId === book.id)?.missingMemberIds ?? []) : [];
   const interested = data.interests.filter((i) => i.book_id === book.id).length;
   const members = data.members.filter((m) => m.status === 'active');
   const scores = bookMemberScores(book.id, s.members, s.ratings).map((x) => ({ ...x, color: memberById.get(x.memberId)?.color ?? '#888' }));
@@ -55,10 +56,16 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           {book.status === 'done' && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
               <p className="text-lg font-bold tabular-nums">
-                <span aria-hidden className="text-star">★</span> {fmtScore(avg)} <span className="text-sm font-normal text-muted">{n > 0 ? `(${n}명)` : '평점 없음'}</span>
+                <span aria-hidden className="text-star">
+                  ★
+                </span>{' '}
+                {fmtScore(avg)} <span className="text-sm font-normal text-muted">{n > 0 ? `(${n}명)` : '평점 없음'}</span>
               </p>
               {me && (
-                <Link href={`/rate?book=${book.id}`} className="inline-flex min-h-11 items-center rounded-xl border border-line px-3 text-sm font-medium text-accent">
+                <Link
+                  href={`/rate?book=${book.id}`}
+                  className="inline-flex min-h-11 items-center rounded-xl border border-line px-3 text-sm font-medium text-accent"
+                >
                   {myRating ? '평점 고치기' : '평점 추가하기'}
                 </Link>
               )}
@@ -76,7 +83,8 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           {book.selection_reason && <p className="whitespace-pre-line">{book.selection_reason}</p>}
           {book.recommend_reason && <p className="whitespace-pre-line text-muted">추천 이유: {book.recommend_reason}</p>}
           <p>
-            <span className="text-muted">모임</span> {meeting ? `${meeting.number}회 · ${fmtDate(meeting.date)}` : '아직 모임 기록이 없어요'}
+            <span className="text-muted">모임</span>{' '}
+            {meeting ? `${meeting.number}회 · ${fmtDate(meeting.date)}` : '아직 모임 기록이 없어요'}
           </p>
           {book.status === 'wishlist' && <p className="text-muted">관심 있는 멤버 {interested}명</p>}
         </Card>
@@ -103,9 +111,7 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
           <Card>
             <BookScoreBars rows={[{ bookId: book.id, title: book.title, avg, scores }]} members={members} linkTitles={false} />
             {missing.length > 0 && (
-              <p className="mt-3 text-sm text-muted">
-                평점 대기: {missing.map((mid) => memberById.get(mid)?.name).join(', ')}
-              </p>
+              <p className="mt-3 text-sm text-muted">평점 대기: {missing.map((mid) => memberById.get(mid)?.name).join(', ')}</p>
             )}
           </Card>
         </Section>
@@ -141,7 +147,10 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
               .map(({ m, list }) => (
                 <div key={m.id} className="space-y-3">
                   {list.map((q) => (
-                    <blockquote key={q.id} className="whitespace-pre-wrap break-words border-l-4 border-accent pl-4 font-serif leading-relaxed">
+                    <blockquote
+                      key={q.id}
+                      className="whitespace-pre-wrap break-words border-l-4 border-accent pl-4 font-serif leading-relaxed"
+                    >
                       {q.text}
                     </blockquote>
                   ))}

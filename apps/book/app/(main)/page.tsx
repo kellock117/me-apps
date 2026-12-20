@@ -11,9 +11,17 @@ import { Card, Section } from '@me/ui/section';
 import { getCurrentMember } from '@/lib/auth/member';
 import { generosityRows, genreShare, heatmapRows, meetingTrend } from '@/lib/chart-data';
 import { fmtDate, fmtDday, fmtScore } from '@/lib/format';
-import { bookAverage, meetingCount, monthsTogether, nextMeetingDday, nextSelector, overallAverage, readBookCount, totalPages } from '@/lib/stats';
+import {
+  bookAverage,
+  meetingCount,
+  monthsTogether,
+  nextMeetingDday,
+  nextSelector,
+  overallAverage,
+  readBookCount,
+  totalPages,
+} from '@/lib/stats';
 import { getMyNotices, getView } from '@/lib/view';
-
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ todo?: string }> }) {
   const { todo } = await searchParams; // ?todo=1: 푸시를 눌러 들어왔을 때 할 일 모달을 오늘 이미 닫았어도 띄운다
@@ -63,11 +71,15 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 {reading.title}
               </Link>
               <p className="text-sm text-muted">{reading.authors.join(', ') || '저자 정보 없음'}</p>
-              <p className="text-sm text-muted">{reading.pages ? `${reading.pages}쪽` : '쪽수 미입력'} · 선정 {reading.selected_by ? memberById.get(reading.selected_by)?.name : '미지정'}</p>
+              <p className="text-sm text-muted">
+                {reading.pages ? `${reading.pages}쪽` : '쪽수 미입력'} · 선정{' '}
+                {reading.selected_by ? memberById.get(reading.selected_by)?.name : '미지정'}
+              </p>
               <p className="pt-1 text-sm">
                 {upcoming ? (
                   <>
-                    다음 모임 <strong>{fmtDate(upcoming.date)}</strong> <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">{fmtDday(dday)}</span>
+                    다음 모임 <strong>{fmtDate(upcoming.date)}</strong>{' '}
+                    <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">{fmtDday(dday)}</span>
                   </>
                 ) : (
                   <span className="text-muted">다음 모임 날짜가 아직 없어요</span>
@@ -98,7 +110,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       <Section title="우리 모임 숫자">
         <dl className="grid grid-cols-2 gap-3">
-          <Stat label="읽은 책" value={`${readBookCount(s.books)}권`} sub={`총 ${pages.pages.toLocaleString()}쪽${pages.missingCount ? ` · ${pages.missingCount}권 미입력` : ''}`} />
+          <Stat
+            label="읽은 책"
+            value={`${readBookCount(s.books)}권`}
+            sub={`총 ${pages.pages.toLocaleString()}쪽${pages.missingCount ? ` · ${pages.missingCount}권 미입력` : ''}`}
+          />
           <Stat label="모임 횟수" value={`${meetingCount(s.meetings, today)}회`} />
           <Stat label="함께한 기간" value={`${monthsTogether(s.meetings, today)}개월`} />
           <Stat label="전체 평균 별점" value={fmtScore(overallAverage(s.ratings))} sub={`평점 ${s.ratings.length}개`} />
@@ -118,8 +134,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <ol className="flex flex-wrap items-center gap-2 text-sm" aria-label="선정 순서">
             {activeMembers.map((m, i) => (
               <li key={m.id} className="inline-flex items-center gap-1.5">
-                {i > 0 && <span aria-hidden className="text-muted">→</span>}
-                <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${m.id === selector?.id ? 'border-accent font-bold' : 'border-line text-muted'}`}>
+                {i > 0 && (
+                  <span aria-hidden className="text-muted">
+                    →
+                  </span>
+                )}
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${m.id === selector?.id ? 'border-accent font-bold' : 'border-line text-muted'}`}
+                >
                   <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: m.color }} />
                   {m.name}
                 </span>
@@ -160,7 +182,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <ol className="space-y-2">
             {fame.map(({ b, avg, n }, i) => (
               <li key={b.id}>
-                <Link href={`/books/${b.id}`} className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2">
+                <Link
+                  href={`/books/${b.id}`}
+                  className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2"
+                >
                   <span className="font-serif text-xl font-bold text-accent" aria-label={`${i + 1}위`}>
                     {i + 1}
                   </span>

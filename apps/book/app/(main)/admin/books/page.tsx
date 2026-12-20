@@ -42,14 +42,17 @@ export default async function AdminBooksPage({ searchParams }: { searchParams: P
                 </summary>
                 <div className="mt-3 space-y-4">
                   <BookForm book={b} genres={GENRES} />
-                  <DeleteButton action={deleteBook} id={b.id} what={`책 「${b.title}」을(를) 삭제합니다. 이 책의 평점과 관심 표시도 함께 지워져요.`} />
+                  <DeleteButton
+                    action={deleteBook}
+                    id={b.id}
+                    what={`책 「${b.title}」을(를) 삭제합니다. 이 책의 평점과 관심 표시도 함께 지워져요.`}
+                  />
                 </div>
               </details>
             </Card>
           ))}
         </div>
       </Section>
-
     </div>
   );
 }

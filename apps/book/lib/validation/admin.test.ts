@@ -20,7 +20,16 @@ describe('memberSchema', () => {
 });
 
 describe('bookEditSchema', () => {
-  const ok = { id: ID, title: '데미안', authors: '헤르만 헤세, 공저자', translators: '', publisher: '', pages: '', genre: '', description: '' };
+  const ok = {
+    id: ID,
+    title: '데미안',
+    authors: '헤르만 헤세, 공저자',
+    translators: '',
+    publisher: '',
+    pages: '',
+    genre: '',
+    description: '',
+  };
   it('쉼표 목록은 배열로, 빈 값은 null로', () => {
     expect(bookEditSchema.parse(ok)).toEqual({
       id: ID,

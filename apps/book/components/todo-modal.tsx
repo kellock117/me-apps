@@ -13,7 +13,17 @@ const key = (memberId: string) => `book:unrated-modal-day:${memberId}`;
  * force(푸시 알림의 `/?todo=1`)이면 오늘 이미 닫았어도 띄운다.
  * 날짜는 서버가 서울 기준으로 내려 준다(브라우저 시간대에 흔들리지 않게).
  */
-export function TodoModal({ notices, today, memberId, force = false }: { notices: Notice[]; today: string; memberId: string; force?: boolean }) {
+export function TodoModal({
+  notices,
+  today,
+  memberId,
+  force = false,
+}: {
+  notices: Notice[];
+  today: string;
+  memberId: string;
+  force?: boolean;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -44,7 +54,12 @@ export function TodoModal({ notices, today, memberId, force = false }: { notices
       className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/50"
     >
       <div className="relative space-y-5 p-5">
-        <button type="button" onClick={() => dialog.current?.close()} aria-label="닫기" className="absolute right-2 top-2 inline-flex size-11 items-center justify-center rounded-full text-muted">
+        <button
+          type="button"
+          onClick={() => dialog.current?.close()}
+          aria-label="닫기"
+          className="absolute right-2 top-2 inline-flex size-11 items-center justify-center rounded-full text-muted"
+        >
           ✕
         </button>
         <h2 id="todo-title" className="pr-10 font-serif text-lg font-bold">
@@ -85,7 +100,11 @@ function TodoGroup({ title, children }: { title: string; children: React.ReactNo
 function TodoLink({ href, onClick, children }: { href: string; onClick: () => void; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} onClick={onClick} className="inline-flex min-h-11 items-center rounded-full border border-accent bg-surface px-3.5 text-sm font-medium">
+      <Link
+        href={href}
+        onClick={onClick}
+        className="inline-flex min-h-11 items-center rounded-full border border-accent bg-surface px-3.5 text-sm font-medium"
+      >
         {children}
       </Link>
     </li>

@@ -84,7 +84,9 @@ export function SelectForm({ action: serverAction, meetingId, submitLabel, membe
 
       {d && (
         <div role="alert" className="space-y-2 rounded-2xl border border-accent bg-surface p-4">
-          <p className="font-semibold">{d.status === 'wishlist' ? '이미 위시리스트에 있는 책이에요. "위시리스트에서"에서 골라 주세요.' : '이미 등록된 책이에요'}</p>
+          <p className="font-semibold">
+            {d.status === 'wishlist' ? '이미 위시리스트에 있는 책이에요. "위시리스트에서"에서 골라 주세요.' : '이미 등록된 책이에요'}
+          </p>
           <Link href={`/books/${d.id}`} className="block font-serif font-bold underline underline-offset-2">
             {d.title}
           </Link>
@@ -109,7 +111,15 @@ export function SelectForm({ action: serverAction, meetingId, submitLabel, membe
         <label htmlFor="reason" className="mb-2 block text-sm font-medium">
           선정 이유 <span className="font-normal text-muted">(선택)</span>
         </label>
-        <textarea id="reason" name="reason" rows={3} maxLength={500} defaultValue={v.reason ?? ''} className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-base" aria-invalid={e.reason ? true : undefined} />
+        <textarea
+          id="reason"
+          name="reason"
+          rows={3}
+          maxLength={500}
+          defaultValue={v.reason ?? ''}
+          className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-base"
+          aria-invalid={e.reason ? true : undefined}
+        />
         <Err msgs={e.reason} />
       </div>
 
@@ -127,7 +137,11 @@ export function SelectForm({ action: serverAction, meetingId, submitLabel, membe
         </p>
       )}
 
-      <button type="submit" disabled={pending} className="min-h-12 w-full rounded-xl bg-accent px-4 text-base font-semibold text-accent-ink disabled:opacity-60">
+      <button
+        type="submit"
+        disabled={pending}
+        className="min-h-12 w-full rounded-xl bg-accent px-4 text-base font-semibold text-accent-ink disabled:opacity-60"
+      >
         {pending ? '저장 중…' : submitLabel}
       </button>
     </form>

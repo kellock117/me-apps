@@ -25,7 +25,9 @@ export function RatingForm({ bookId, existing }: { bookId: string; existing: Exi
   const [edited, setEdited] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => setEdited(new Set()), [state]);
   const touch = (field: string) => setEdited((prev) => new Set(prev).add(field));
-  const e = Object.fromEntries(Object.entries(state.errors ?? {}).filter(([field]) => !edited.has(field))) as NonNullable<RateState['errors']>;
+  const e = Object.fromEntries(Object.entries(state.errors ?? {}).filter(([field]) => !edited.has(field))) as NonNullable<
+    RateState['errors']
+  >;
 
   return (
     <form action={action} className="space-y-6" noValidate>
@@ -46,7 +48,9 @@ export function RatingForm({ bookId, existing }: { bookId: string; existing: Exi
             setScore(v);
             touch('score');
           }}
-describedBy={e.score ? 'score-error' : undefined} invalid={!!e.score} />
+          describedBy={e.score ? 'score-error' : undefined}
+          invalid={!!e.score}
+        />
         {e.score && (
           <p id="score-error" role="alert" className="mt-2 text-center text-sm font-medium text-danger">
             {e.score[0]}

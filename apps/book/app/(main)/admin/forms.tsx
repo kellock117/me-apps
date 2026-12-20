@@ -90,7 +90,11 @@ export function MemberForm({ member }: { member?: MemberRow }) {
         <button type="submit" disabled={pending} className={btn}>
           {pending ? '저장 중…' : member ? '저장' : '멤버 추가'}
         </button>
-        {state.ok && <span role="status" className="text-sm text-muted">저장했어요</span>}
+        {state.ok && (
+          <span role="status" className="text-sm text-muted">
+            저장했어요
+          </span>
+        )}
       </div>
     </form>
   );
@@ -127,7 +131,7 @@ export function BookForm({ book, genres }: { book: BookRow; genres: readonly str
           <input id="publisher" name="publisher" defaultValue={v.publisher ?? book.publisher ?? ''} className={input} />
         </Field>
         <Field label="쪽수" name="pages" state={state}>
-          <input id="pages" name="pages" inputMode="numeric" defaultValue={v.pages ?? (book.pages ?? '')} className={input} />
+          <input id="pages" name="pages" inputMode="numeric" defaultValue={v.pages ?? book.pages ?? ''} className={input} />
         </Field>
       </div>
       <Field label="장르" name="genre" state={state}>
@@ -139,14 +143,24 @@ export function BookForm({ book, genres }: { book: BookRow; genres: readonly str
         </select>
       </Field>
       <Field label="책 소개" name="description" state={state}>
-        <textarea id="description" name="description" rows={4} defaultValue={v.description ?? book.description ?? ''} className={`${input} py-2`} />
+        <textarea
+          id="description"
+          name="description"
+          rows={4}
+          defaultValue={v.description ?? book.description ?? ''}
+          className={`${input} py-2`}
+        />
       </Field>
       <Err id="form-err" msgs={state.errors?.form} />
       <div className="flex items-center gap-3">
         <button type="submit" disabled={pending} className={btn}>
           {pending ? '저장 중…' : '책 정보 저장'}
         </button>
-        {state.ok && <span role="status" className="text-sm text-muted">저장했어요</span>}
+        {state.ok && (
+          <span role="status" className="text-sm text-muted">
+            저장했어요
+          </span>
+        )}
       </div>
     </form>
   );
@@ -201,7 +215,11 @@ export function TestPushButton() {
       <button type="submit" disabled={pending} className={btn}>
         {pending ? '보내는 중…' : '나에게 테스트 푸시 보내기'}
       </button>
-      {state.message && <p role="status" className="text-sm text-muted">{state.message}</p>}
+      {state.message && (
+        <p role="status" className="text-sm text-muted">
+          {state.message}
+        </p>
+      )}
       {state.errors?.form && (
         <p role="alert" className="text-sm font-medium text-danger">
           {state.errors.form[0]}

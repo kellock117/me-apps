@@ -15,7 +15,9 @@ export async function deliverPushes(pushes: PlannedPush[]): Promise<(PushResult 
     const r = await sendPushToMember(p.memberId, { title: p.title, body: p.body, url: p.url });
     results.push({ memberId: p.memberId, ...r });
     if (p.key && r.sent > 0) {
-      const { error } = await db.from('book_push_sent').upsert({ member_id: p.memberId, key: p.key }, { onConflict: 'member_id,key', ignoreDuplicates: true });
+      const { error } = await db
+        .from('book_push_sent')
+        .upsert({ member_id: p.memberId, key: p.key }, { onConflict: 'member_id,key', ignoreDuplicates: true });
       if (error) console.error('푸시 보낸 기록 저장 실패', error.message);
     }
   }

@@ -27,7 +27,9 @@ export async function saveSchedule(_prev: ScheduleState, formData: FormData): Pr
   const { data: meetings } = await db.from('book_meetings').select('id,number,date,book_id');
   const meeting = (meetings ?? []).find((m) => m.id === id);
   if (!meeting) return { error: '없는 모임이에요', value };
-  const { data: book } = meeting.book_id ? await db.from('book_books').select('status').eq('id', meeting.book_id).maybeSingle() : { data: null };
+  const { data: book } = meeting.book_id
+    ? await db.from('book_books').select('status').eq('id', meeting.book_id).maybeSingle()
+    : { data: null };
 
   const { prev, next } = neighborDates(meetings ?? [], id);
   const reason = meetingDateError({ today: todayInSeoul(new Date()), date, isCurrent: isCurrentMeeting(book?.status), prev, next });

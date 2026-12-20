@@ -18,7 +18,7 @@ describe('보안 헤더', () => {
     expect(keys).not.toContain('Content-Security-Policy');
   });
 
-  it("unsafe-eval과 웹소켓은 개발 모드에서만 허용한다", () => {
+  it('unsafe-eval과 웹소켓은 개발 모드에서만 허용한다', () => {
     expect(cspReportOnly(true)).toContain("'unsafe-eval'");
     expect(cspReportOnly(true)).toContain('ws:');
     expect(cspReportOnly(false)).not.toContain('unsafe-eval');

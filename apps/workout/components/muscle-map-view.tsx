@@ -24,10 +24,18 @@ interface Props {
 }
 
 /** 한쪽 몸(앞 또는 뒤)을 그린다. 중심선(center)이 아닌 경로는 좌우 반전해서 한 번 더 그린다. */
-function Body({ list, lv, focus, onPick }: { list: BodyPath[]; lv: Partial<Record<MuscleKey, Level>>; focus: MuscleKey | null; onPick: (k: MuscleKey) => void }) {
-  const paths = list.flatMap((p, i) =>
-    (p.center ? [1] : [1, -1]).map((sx) => ({ p, key: `${i}:${sx}`, mirror: sx < 0 })),
-  );
+function Body({
+  list,
+  lv,
+  focus,
+  onPick,
+}: {
+  list: BodyPath[];
+  lv: Partial<Record<MuscleKey, Level>>;
+  focus: MuscleKey | null;
+  onPick: (k: MuscleKey) => void;
+}) {
+  const paths = list.flatMap((p, i) => (p.center ? [1] : [1, -1]).map((sx) => ({ p, key: `${i}:${sx}`, mirror: sx < 0 })));
   // 눌러서 강조한 근육은 맨 위에 그려야 테두리가 안 가려진다 → 마지막으로 보낸다
   paths.sort((a, b) => Number(a.p.muscle === focus && !!focus) - Number(b.p.muscle === focus && !!focus));
   return (
@@ -51,7 +59,10 @@ function Body({ list, lv, focus, onPick }: { list: BodyPath[]; lv: Partial<Recor
 }
 
 export default function MuscleMapView({ tab, onTab, onHelp, entryKey, onEntry, guest = false }: Props) {
-  const index = Math.max(0, MAP_ENTRIES.findIndex((e) => e.key === entryKey));
+  const index = Math.max(
+    0,
+    MAP_ENTRIES.findIndex((e) => e.key === entryKey),
+  );
   const entry = MAP_ENTRIES[index]!;
   const [focus, setFocus] = useState<MuscleKey | null>(null);
 
@@ -112,9 +123,18 @@ export default function MuscleMapView({ tab, onTab, onHelp, entryKey, onEntry, g
             </text>
           </svg>
           <div className="legend">
-            <span><i style={{ background: 'var(--l3)' }} />주동근</span>
-            <span><i style={{ background: 'var(--l2)' }} />보조근</span>
-            <span><i style={{ background: 'var(--l1)' }} />안정화</span>
+            <span>
+              <i style={{ background: 'var(--l3)' }} />
+              주동근
+            </span>
+            <span>
+              <i style={{ background: 'var(--l2)' }} />
+              보조근
+            </span>
+            <span>
+              <i style={{ background: 'var(--l1)' }} />
+              안정화
+            </span>
           </div>
           <p className="hint">{hint}</p>
         </div>
@@ -159,7 +179,10 @@ export default function MuscleMapView({ tab, onTab, onHelp, entryKey, onEntry, g
               <li key={t}>{t}</li>
             ))}
           </ul>
-          <p className="note">강도는 일반적인 근활성 기준의 대략적인 구분이고, 자세와 변형에 따라 달라져요. 그림은 운동에 쓰이는 근육 위주로 단순화한 근육도예요.</p>
+          <p className="note">
+            강도는 일반적인 근활성 기준의 대략적인 구분이고, 자세와 변형에 따라 달라져요. 그림은 운동에 쓰이는 근육 위주로 단순화한
+            근육도예요.
+          </p>
         </div>
       </div>
     </div>

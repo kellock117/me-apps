@@ -25,8 +25,20 @@ import {
 
 // ───────────── 합성 데이터로 경계 확인 ─────────────
 
-const m = (id: string, order: number, status: 'active' | 'pending' = 'active'): StatsMember => ({ id, name: id, rotationOrder: order, status });
-const book = (id: string, over: Partial<StatsBook> = {}): StatsBook => ({ id, title: id, pages: null, status: 'done', selectedBy: null, ...over });
+const m = (id: string, order: number, status: 'active' | 'pending' = 'active'): StatsMember => ({
+  id,
+  name: id,
+  rotationOrder: order,
+  status,
+});
+const book = (id: string, over: Partial<StatsBook> = {}): StatsBook => ({
+  id,
+  title: id,
+  pages: null,
+  status: 'done',
+  selectedBy: null,
+  ...over,
+});
 const meeting = (n: number, date: string, bookId: string | null): StatsMeeting => ({ id: `m${n}`, number: n, date, bookId });
 const rate = (bookId: string, memberId: string, score: number): StatsRating => ({ bookId, memberId, score });
 
@@ -112,7 +124,15 @@ describe('후함 지수', () => {
 
 describe('취향 거리', () => {
   it('공통 책이 3권 이상이면 별점 차이 절대값의 평균', () => {
-    const rs = [rate('a', 'x', 5), rate('a', 'y', 4), rate('b', 'x', 2), rate('b', 'y', 4), rate('c', 'x', 3), rate('c', 'y', 3), rate('d', 'x', 5)];
+    const rs = [
+      rate('a', 'x', 5),
+      rate('a', 'y', 4),
+      rate('b', 'x', 2),
+      rate('b', 'y', 4),
+      rate('c', 'x', 3),
+      rate('c', 'y', 3),
+      rate('d', 'x', 5),
+    ];
     // 차이 1, 2, 0 → 평균 1 (d는 y가 안 읽어서 제외)
     expect(tasteDistance(rs, 'x', 'y')).toEqual({ status: 'ok', distance: 1, commonCount: 3 });
     expect(tasteDistance(rs, 'y', 'x')).toEqual({ status: 'ok', distance: 1, commonCount: 3 });
@@ -124,7 +144,12 @@ describe('취향 거리', () => {
 });
 
 describe('참석률', () => {
-  const ms = [meeting(1, '2026-07-09', null), meeting(2, '2026-08-05', null), meeting(3, '2026-09-11', null), meeting(4, '2026-12-01', null)];
+  const ms = [
+    meeting(1, '2026-07-09', null),
+    meeting(2, '2026-08-05', null),
+    meeting(3, '2026-09-11', null),
+    meeting(4, '2026-12-01', null),
+  ];
   const att = (meetingNo: number, memberId: string): StatsAttendee => ({ meetingId: `m${meetingNo}`, memberId });
   it('첫 참석 이후 지난 모임만 분모로 센다 (늦게 합류한 멤버가 손해 보지 않음)', () => {
     const attendees = [att(1, 'old'), att(2, 'old'), att(3, 'old'), att(2, 'late')];
@@ -200,8 +225,20 @@ describe('평점 대기', () => {
 });
 
 describe('내가 별점을 안 남긴 읽은 책', () => {
-  const books = [book('old'), book('mid'), book('new'), book('reading', { status: 'reading' }), book('wish', { status: 'wishlist' }), book('nomeeting')];
-  const ms = [meeting(1, '2026-07-01', 'old'), meeting(2, '2026-08-01', 'mid'), meeting(3, '2026-09-01', 'new'), meeting(4, '2026-12-01', 'reading')];
+  const books = [
+    book('old'),
+    book('mid'),
+    book('new'),
+    book('reading', { status: 'reading' }),
+    book('wish', { status: 'wishlist' }),
+    book('nomeeting'),
+  ];
+  const ms = [
+    meeting(1, '2026-07-01', 'old'),
+    meeting(2, '2026-08-01', 'mid'),
+    meeting(3, '2026-09-01', 'new'),
+    meeting(4, '2026-12-01', 'reading'),
+  ];
   const ids = (r: ReturnType<typeof unratedBooks>) => r.map((b) => b.id);
   it('읽은 책만, 모임 날짜가 늦은 순이고 모임 없는 책은 맨 뒤', () => {
     expect(ids(unratedBooks(books, ms, [], 'x'))).toEqual(['new', 'mid', 'old', 'nomeeting']);

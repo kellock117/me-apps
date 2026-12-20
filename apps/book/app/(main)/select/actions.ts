@@ -49,7 +49,13 @@ export async function selectBook(_prev: BookFormState, formData: FormData): Prom
     if (duplicate) return { duplicate, values };
     const { data: member } = await db.from('book_members').select('id').eq('id', selectedBy).eq('status', 'active').maybeSingle();
     if (!member) return { errors: { selectedBy: ['활동 중인 멤버를 골라 주세요'] }, values };
-    const res = await createBook(db, book, { status: 'reading', selected_by: selectedBy, selection_reason: reason, recommended_by: null, recommend_reason: null });
+    const res = await createBook(db, book, {
+      status: 'reading',
+      selected_by: selectedBy,
+      selection_reason: reason,
+      recommended_by: null,
+      recommend_reason: null,
+    });
     if (!res.ok) return { errors: { form: [res.code === '23505' ? TAKEN : '저장하지 못했어요. 잠시 뒤에 다시 해 주세요'] }, values };
     bookId = res.id;
     createdHere = true;
@@ -65,13 +71,18 @@ export async function selectBook(_prev: BookFormState, formData: FormData): Prom
       .eq('id', bookId)
       .eq('status', 'wishlist')
       .select('id');
-    if (error || !changed?.length) return { errors: { form: [error?.code === '23505' ? TAKEN : '저장하지 못했어요. 다시 해 주세요'] }, values };
+    if (error || !changed?.length)
+      return { errors: { form: [error?.code === '23505' ? TAKEN : '저장하지 못했어요. 다시 해 주세요'] }, values };
   }
 
   // 3) 다음 회차 모임. 실패하면 책을 되돌린다.
   const { data: last } = await db.from('book_meetings').select('number').order('number', { ascending: false }).limit(1);
   const number = (last?.[0]?.number ?? 0) + 1;
-  const { data: created, error: meetingError } = await db.from('book_meetings').insert({ number, date, book_id: bookId }).select('id').single();
+  const { data: created, error: meetingError } = await db
+    .from('book_meetings')
+    .insert({ number, date, book_id: bookId })
+    .select('id')
+    .single();
   if (meetingError || !created) {
     if (createdHere) await db.from('book_books').delete().eq('id', bookId);
     else await db.from('book_books').update({ status: 'wishlist', selected_by: null, selection_reason: null }).eq('id', bookId);

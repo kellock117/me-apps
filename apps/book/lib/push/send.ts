@@ -45,7 +45,10 @@ export async function sendPushToMember(memberId: string, payload: PushPayload): 
   await Promise.all(
     subs.map(async (s) => {
       try {
-        await sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: 60 * 60 * 12, timeout: PUSH_TIMEOUT_MS });
+        await sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, {
+          TTL: 60 * 60 * 12,
+          timeout: PUSH_TIMEOUT_MS,
+        });
         result.sent += 1;
       } catch (e) {
         const status = (e as { statusCode?: number }).statusCode;

@@ -90,32 +90,32 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "books_recommended_by_fkey";
-            columns: ["recommended_by"];
+            foreignKeyName: 'books_recommended_by_fkey';
+            columns: ['recommended_by'];
             isOneToOne: false;
-            referencedRelation: "book_member_stats";
-            referencedColumns: ["member_id"];
+            referencedRelation: 'book_member_stats';
+            referencedColumns: ['member_id'];
           },
           {
-            foreignKeyName: "books_recommended_by_fkey";
-            columns: ["recommended_by"];
+            foreignKeyName: 'books_recommended_by_fkey';
+            columns: ['recommended_by'];
             isOneToOne: false;
-            referencedRelation: "book_members";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_members';
+            referencedColumns: ['id'];
           },
           {
-            foreignKeyName: "books_selected_by_fkey";
-            columns: ["selected_by"];
+            foreignKeyName: 'books_selected_by_fkey';
+            columns: ['selected_by'];
             isOneToOne: false;
-            referencedRelation: "book_member_stats";
-            referencedColumns: ["member_id"];
+            referencedRelation: 'book_member_stats';
+            referencedColumns: ['member_id'];
           },
           {
-            foreignKeyName: "books_selected_by_fkey";
-            columns: ["selected_by"];
+            foreignKeyName: 'books_selected_by_fkey';
+            columns: ['selected_by'];
             isOneToOne: false;
-            referencedRelation: "book_members";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_members';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -135,32 +135,32 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "book_interests_book_id_fkey";
-            columns: ["book_id"];
+            foreignKeyName: 'book_interests_book_id_fkey';
+            columns: ['book_id'];
             isOneToOne: false;
-            referencedRelation: "book_books";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_books';
+            referencedColumns: ['id'];
           },
           {
-            foreignKeyName: "book_interests_book_id_fkey";
-            columns: ["book_id"];
+            foreignKeyName: 'book_interests_book_id_fkey';
+            columns: ['book_id'];
             isOneToOne: false;
-            referencedRelation: "book_stats";
-            referencedColumns: ["book_id"];
+            referencedRelation: 'book_stats';
+            referencedColumns: ['book_id'];
           },
           {
-            foreignKeyName: "book_interests_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'book_interests_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_member_stats";
-            referencedColumns: ["member_id"];
+            referencedRelation: 'book_member_stats';
+            referencedColumns: ['member_id'];
           },
           {
-            foreignKeyName: "book_interests_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'book_interests_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_members";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_members';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -180,25 +180,25 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "meeting_attendees_meeting_id_fkey";
-            columns: ["meeting_id"];
+            foreignKeyName: 'meeting_attendees_meeting_id_fkey';
+            columns: ['meeting_id'];
             isOneToOne: false;
-            referencedRelation: "book_meetings";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_meetings';
+            referencedColumns: ['id'];
           },
           {
-            foreignKeyName: "meeting_attendees_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'meeting_attendees_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_member_stats";
-            referencedColumns: ["member_id"];
+            referencedRelation: 'book_member_stats';
+            referencedColumns: ['member_id'];
           },
           {
-            foreignKeyName: "meeting_attendees_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'meeting_attendees_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_members";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_members';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -227,18 +227,18 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "meetings_book_id_fkey";
-            columns: ["book_id"];
+            foreignKeyName: 'meetings_book_id_fkey';
+            columns: ['book_id'];
             isOneToOne: false;
-            referencedRelation: "book_books";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_books';
+            referencedColumns: ['id'];
           },
           {
-            foreignKeyName: "meetings_book_id_fkey";
-            columns: ["book_id"];
+            foreignKeyName: 'meetings_book_id_fkey';
+            columns: ['book_id'];
             isOneToOne: false;
-            referencedRelation: "book_stats";
-            referencedColumns: ["book_id"];
+            referencedRelation: 'book_stats';
+            referencedColumns: ['book_id'];
           },
         ];
       };
@@ -289,18 +289,18 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "book_notice_dismissals_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'book_notice_dismissals_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_member_stats";
-            referencedColumns: ["member_id"];
+            referencedRelation: 'book_member_stats';
+            referencedColumns: ['member_id'];
           },
           {
-            foreignKeyName: "book_notice_dismissals_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'book_notice_dismissals_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_members";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_members';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -323,18 +323,18 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "book_push_sent_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'book_push_sent_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_member_stats";
-            referencedColumns: ["member_id"];
+            referencedRelation: 'book_member_stats';
+            referencedColumns: ['member_id'];
           },
           {
-            foreignKeyName: "book_push_sent_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'book_push_sent_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_members";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_members';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -363,18 +363,18 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "book_push_subscriptions_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'book_push_subscriptions_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_member_stats";
-            referencedColumns: ["member_id"];
+            referencedRelation: 'book_member_stats';
+            referencedColumns: ['member_id'];
           },
           {
-            foreignKeyName: "book_push_subscriptions_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'book_push_subscriptions_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_members";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_members';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -406,32 +406,32 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "book_quotes_book_id_fkey";
-            columns: ["book_id"];
+            foreignKeyName: 'book_quotes_book_id_fkey';
+            columns: ['book_id'];
             isOneToOne: false;
-            referencedRelation: "book_books";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_books';
+            referencedColumns: ['id'];
           },
           {
-            foreignKeyName: "book_quotes_book_id_fkey";
-            columns: ["book_id"];
+            foreignKeyName: 'book_quotes_book_id_fkey';
+            columns: ['book_id'];
             isOneToOne: false;
-            referencedRelation: "book_stats";
-            referencedColumns: ["book_id"];
+            referencedRelation: 'book_stats';
+            referencedColumns: ['book_id'];
           },
           {
-            foreignKeyName: "book_quotes_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'book_quotes_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_member_stats";
-            referencedColumns: ["member_id"];
+            referencedRelation: 'book_member_stats';
+            referencedColumns: ['member_id'];
           },
           {
-            foreignKeyName: "book_quotes_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'book_quotes_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_members";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_members';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -466,32 +466,32 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "ratings_book_id_fkey";
-            columns: ["book_id"];
+            foreignKeyName: 'ratings_book_id_fkey';
+            columns: ['book_id'];
             isOneToOne: false;
-            referencedRelation: "book_books";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_books';
+            referencedColumns: ['id'];
           },
           {
-            foreignKeyName: "ratings_book_id_fkey";
-            columns: ["book_id"];
+            foreignKeyName: 'ratings_book_id_fkey';
+            columns: ['book_id'];
             isOneToOne: false;
-            referencedRelation: "book_stats";
-            referencedColumns: ["book_id"];
+            referencedRelation: 'book_stats';
+            referencedColumns: ['book_id'];
           },
           {
-            foreignKeyName: "ratings_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'ratings_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_member_stats";
-            referencedColumns: ["member_id"];
+            referencedRelation: 'book_member_stats';
+            referencedColumns: ['member_id'];
           },
           {
-            foreignKeyName: "ratings_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'ratings_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_members";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_members';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -520,32 +520,32 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "book_reading_progress_book_id_fkey";
-            columns: ["book_id"];
+            foreignKeyName: 'book_reading_progress_book_id_fkey';
+            columns: ['book_id'];
             isOneToOne: false;
-            referencedRelation: "book_books";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_books';
+            referencedColumns: ['id'];
           },
           {
-            foreignKeyName: "book_reading_progress_book_id_fkey";
-            columns: ["book_id"];
+            foreignKeyName: 'book_reading_progress_book_id_fkey';
+            columns: ['book_id'];
             isOneToOne: false;
-            referencedRelation: "book_stats";
-            referencedColumns: ["book_id"];
+            referencedRelation: 'book_stats';
+            referencedColumns: ['book_id'];
           },
           {
-            foreignKeyName: "book_reading_progress_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'book_reading_progress_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_member_stats";
-            referencedColumns: ["member_id"];
+            referencedRelation: 'book_member_stats';
+            referencedColumns: ['member_id'];
           },
           {
-            foreignKeyName: "book_reading_progress_member_id_fkey";
-            columns: ["member_id"];
+            foreignKeyName: 'book_reading_progress_member_id_fkey';
+            columns: ['member_id'];
             isOneToOne: false;
-            referencedRelation: "book_members";
-            referencedColumns: ["id"];
+            referencedRelation: 'book_members';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -642,11 +642,11 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "workout_sets_session_id_fkey";
-            columns: ["session_id"];
+            foreignKeyName: 'workout_sets_session_id_fkey';
+            columns: ['session_id'];
             isOneToOne: false;
-            referencedRelation: "workout_sessions";
-            referencedColumns: ["id"];
+            referencedRelation: 'workout_sessions';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -706,29 +706,29 @@ export type Database = {
   };
 };
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R;
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
         Row: infer R;
       }
       ? R
@@ -736,22 +736,20 @@ export type Tables<
     : never;
 
 export type TablesInsert<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+  DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I;
     }
     ? I
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
         Insert: infer I;
       }
       ? I
@@ -759,22 +757,20 @@ export type TablesInsert<
     : never;
 
 export type TablesUpdate<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+  DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U;
     }
     ? U
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
         Update: infer U;
       }
       ? U
@@ -782,33 +778,29 @@ export type TablesUpdate<
     : never;
 
 export type Enums<
-  DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+  DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
     : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
     : never;
 
 export type CompositeTypes<
-  PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
+  PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
     : never) = never,
 > = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
     : never;
 
 export const Constants = {

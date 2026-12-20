@@ -67,16 +67,28 @@ export function NoticeBell({ notices, push }: { notices: Notice[]; push: { publi
       >
         <span aria-hidden>🔔</span>
         {count > 0 && (
-          <span aria-hidden className="absolute right-0.5 top-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-bold leading-5 text-accent-ink">
+          <span
+            aria-hidden
+            className="absolute right-0.5 top-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-bold leading-5 text-accent-ink"
+          >
             {count}
           </span>
         )}
       </button>
       {open && (
-        <div id={panelId} aria-busy={pending} className={`absolute inset-x-4 top-full z-40 mt-2 rounded-2xl border border-line bg-surface p-2 shadow-lg ${pending ? 'opacity-60' : ''}`}>
+        <div
+          id={panelId}
+          aria-busy={pending}
+          className={`absolute inset-x-4 top-full z-40 mt-2 rounded-2xl border border-line bg-surface p-2 shadow-lg ${pending ? 'opacity-60' : ''}`}
+        >
           {progressKeys.length > 0 && (
             <div className="flex justify-end">
-              <button type="button" disabled={pending} onClick={() => run(() => dismissAllNotices(progressKeys))} className="min-h-11 rounded-xl px-3 text-sm font-medium text-accent disabled:opacity-60">
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => run(() => dismissAllNotices(progressKeys))}
+                className="min-h-11 rounded-xl px-3 text-sm font-medium text-accent disabled:opacity-60"
+              >
                 모두 읽음
               </button>
             </div>
@@ -92,8 +104,14 @@ export function NoticeBell({ notices, push }: { notices: Notice[]; push: { publi
             <ul className="divide-y divide-line">
               {notices.map((n) => (
                 <li key={n.key} className="flex items-start gap-1">
-                  <Link href={n.href} onClick={() => setOpen(false)} className="flex min-h-12 min-w-0 flex-1 flex-col justify-center rounded-xl px-3 py-2">
-                    <span className="text-sm font-medium">{n.kind === 'rate' ? '별점을 남겨 주세요' : `${n.week}주차 진도를 적어 주세요`}</span>
+                  <Link
+                    href={n.href}
+                    onClick={() => setOpen(false)}
+                    className="flex min-h-12 min-w-0 flex-1 flex-col justify-center rounded-xl px-3 py-2"
+                  >
+                    <span className="text-sm font-medium">
+                      {n.kind === 'rate' ? '별점을 남겨 주세요' : `${n.week}주차 진도를 적어 주세요`}
+                    </span>
                     <span className="truncate text-xs text-muted">{n.title}</span>
                   </Link>
                   {n.dismissable && (

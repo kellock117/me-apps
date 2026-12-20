@@ -30,7 +30,13 @@ export function MemberProgressSection({ book, meeting, meetingDates, members, ro
   if (members.length === 0) return null;
 
   const bookRows = rows.filter((r) => r.book_id === book.id);
-  if (hasNoProgress(schedule, bookRows, members.map((m) => m.id))) {
+  if (
+    hasNoProgress(
+      schedule,
+      bookRows,
+      members.map((m) => m.id),
+    )
+  ) {
     return (
       <Section title="모두의 진도">
         <Card className="text-center text-muted">아직 진도 기록이 없어요</Card>

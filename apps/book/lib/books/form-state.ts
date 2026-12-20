@@ -7,4 +7,16 @@ export type BookFormState = {
   duplicate?: { id: string; title: string; status: 'wishlist' | 'reading' | 'done'; interested: boolean };
 };
 
-export const BOOK_FIELD_NAMES = ['title', 'authors', 'translators', 'publisher', 'publishedDate', 'isbn13', 'pages', 'genre', 'description', 'coverUrl', 'infoSource'] as const;
+export const BOOK_FIELD_NAMES = [
+  'title',
+  'authors',
+  'translators',
+  'publisher',
+  'publishedDate',
+  'isbn13',
+  'pages',
+  'genre',
+  'description',
+  'coverUrl',
+  'infoSource',
+] as const;

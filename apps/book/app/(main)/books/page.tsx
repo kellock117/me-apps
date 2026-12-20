@@ -91,7 +91,10 @@ export default async function BooksPage({ searchParams }: { searchParams: Promis
                   <p className="text-xs font-medium text-accent">읽는 중</p>
                 ) : (
                   <p className="text-xs text-muted tabular-nums">
-                    <span aria-hidden className="text-star">★</span> {fmtScore(avg)}
+                    <span aria-hidden className="text-star">
+                      ★
+                    </span>{' '}
+                    {fmtScore(avg)}
                     {n > 0 && ` (${n})`}
                   </p>
                 )}

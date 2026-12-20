@@ -18,7 +18,15 @@ export default async function RulesPage() {
       {blocks.map((b, i) => {
         if (b.type === 'h') {
           const cls = b.level === 1 ? 'font-serif text-2xl font-bold' : 'font-serif text-lg font-bold pt-2';
-          return b.level === 1 ? <h1 key={i} className={cls}>{b.text}</h1> : <h2 key={i} className={cls}>{b.text}</h2>;
+          return b.level === 1 ? (
+            <h1 key={i} className={cls}>
+              {b.text}
+            </h1>
+          ) : (
+            <h2 key={i} className={cls}>
+              {b.text}
+            </h2>
+          );
         }
         if (b.type === 'ul')
           return (
@@ -28,7 +36,12 @@ export default async function RulesPage() {
               ))}
             </ul>
           );
-        if (b.type === 'quote') return <blockquote key={i} className="rounded-xl border border-line bg-surface p-3 text-sm text-muted">{b.text}</blockquote>;
+        if (b.type === 'quote')
+          return (
+            <blockquote key={i} className="rounded-xl border border-line bg-surface p-3 text-sm text-muted">
+              {b.text}
+            </blockquote>
+          );
         return <p key={i}>{b.text}</p>;
       })}
     </article>

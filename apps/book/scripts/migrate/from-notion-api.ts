@@ -25,12 +25,7 @@ const date = (p: Prop): string | null => p?.date?.start ?? null;
 const rel = (p: Prop): string[] => (p?.relation ?? []).map((r: { id: string }) => notionId(r.id));
 
 /** API 페이지 → 스냅샷. 순수 함수라 테스트할 수 있다. */
-export function normalizeApiPages(raw: {
-  members: ApiPage[];
-  books: ApiPage[];
-  meetings: ApiPage[];
-  ratings: ApiPage[];
-}): Snapshot {
+export function normalizeApiPages(raw: { members: ApiPage[]; books: ApiPage[]; meetings: ApiPage[]; ratings: ApiPage[] }): Snapshot {
   return {
     members: raw.members.map((p) => ({
       id: notionId(p.id),

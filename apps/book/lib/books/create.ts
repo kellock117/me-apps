@@ -25,7 +25,11 @@ export async function findDuplicate(db: Db, isbn13: string | null, memberId: str
 }
 
 /** 책 행을 만들고 표지를 Storage에 복사한다. 표지 복사가 실패해도 책은 저장한다(자동 표지). */
-export async function createBook(db: Db, f: BookFields, extra: Pick<BookInsert, 'status' | 'recommended_by' | 'recommend_reason' | 'selected_by' | 'selection_reason'>) {
+export async function createBook(
+  db: Db,
+  f: BookFields,
+  extra: Pick<BookInsert, 'status' | 'recommended_by' | 'recommend_reason' | 'selected_by' | 'selection_reason'>,
+) {
   const { data, error } = await db
     .from('book_books')
     .insert({

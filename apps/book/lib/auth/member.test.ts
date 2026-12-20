@@ -14,7 +14,12 @@ vi.mock('next/headers', () => ({
 }));
 vi.mock('./access', () => ({ isLoggedIn: async () => loggedIn }));
 vi.mock('@/lib/data', () => ({
-  getClubData: async () => ({ members: [{ id: 'm1', status: 'active' }, { id: 'm2', status: 'inactive' }] }),
+  getClubData: async () => ({
+    members: [
+      { id: 'm1', status: 'active' },
+      { id: 'm2', status: 'inactive' },
+    ],
+  }),
 }));
 
 import { getCurrentMember } from './member';

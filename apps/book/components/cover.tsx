@@ -22,7 +22,14 @@ export function Cover({ title, authors = [], genre, coverPath, className = '' }:
   const url = coverUrl(coverPath);
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={url} alt={`${title} 표지`} loading="lazy" className={`aspect-[2/3] w-full rounded-md object-cover shadow-sm ${className}`} />;
+    return (
+      <img
+        src={url}
+        alt={`${title} 표지`}
+        loading="lazy"
+        className={`aspect-[2/3] w-full rounded-md object-cover shadow-sm ${className}`}
+      />
+    );
   }
   return (
     <div

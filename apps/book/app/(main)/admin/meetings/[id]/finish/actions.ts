@@ -24,7 +24,12 @@ export async function finishAndSelect(_prev: BookFormState, formData: FormData):
   if (!(await isAdmin())) redirect('/admin');
 
   const mode = str(formData.get('mode')) === 'new' ? 'new' : 'wishlist';
-  const common = { meetingId: str(formData.get('meetingId')), selectedBy: str(formData.get('selectedBy')), reason: str(formData.get('reason')), date: str(formData.get('date')) };
+  const common = {
+    meetingId: str(formData.get('meetingId')),
+    selectedBy: str(formData.get('selectedBy')),
+    reason: str(formData.get('reason')),
+    date: str(formData.get('date')),
+  };
   const values = { ...readBookFields(formData), ...common, bookId: str(formData.get('bookId')), mode };
 
   let bookId: string;
@@ -68,7 +73,13 @@ export async function finishAndSelect(_prev: BookFormState, formData: FormData):
   if (newBook) {
     const duplicate = await findDuplicate(db, newBook.isbn13, selectedBy);
     if (duplicate) return { duplicate, values };
-    const res = await createBook(db, newBook, { status: 'wishlist', selected_by: null, selection_reason: null, recommended_by: null, recommend_reason: null });
+    const res = await createBook(db, newBook, {
+      status: 'wishlist',
+      selected_by: null,
+      selection_reason: null,
+      recommended_by: null,
+      recommend_reason: null,
+    });
     if (!res.ok) return { errors: { form: ['책을 저장하지 못했어요. 잠시 뒤에 다시 해 주세요'] }, values };
     bookId = res.id;
     createdHere = true;

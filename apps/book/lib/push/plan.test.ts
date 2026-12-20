@@ -159,8 +159,18 @@ describe('planPushes · 보낸 기록', () => {
 });
 
 describe('planPushes · 관리자 테스트 케이스', () => {
-  const test = (c: 'weekly-none' | 'weekly-progress' | 'weekly-rate' | 'weekly-rate-many' | 'weekly-both' | 'weekly-d1' | 'meetingday-unfinished' | 'meetingday-done', over: Partial<PlanInput> = {}) =>
-    planPushes(base({ kind: { type: 'test', case: c, memberId: A }, today: '2026-11-26', ...over }));
+  const test = (
+    c:
+      | 'weekly-none'
+      | 'weekly-progress'
+      | 'weekly-rate'
+      | 'weekly-rate-many'
+      | 'weekly-both'
+      | 'weekly-d1'
+      | 'meetingday-unfinished'
+      | 'meetingday-done',
+    over: Partial<PlanInput> = {},
+  ) => planPushes(base({ kind: { type: 'test', case: c, memberId: A }, today: '2026-11-26', ...over }));
 
   it('관리자 본인에게만, 기록 키 없이, 제목에 [테스트]', () => {
     const pushes = test('weekly-both');
@@ -207,7 +217,11 @@ describe('planPushes · 모임 당일', () => {
     });
 
   it('모임 날에만 활동 멤버에게 보낸다', () => {
-    expect(planPushes(day()).map((p) => p.memberId).sort()).toEqual([A, B]);
+    expect(
+      planPushes(day())
+        .map((p) => p.memberId)
+        .sort(),
+    ).toEqual([A, B]);
     expect(planPushes(base({ today: '2026-12-12' })).some((p) => p.key?.startsWith('meetingday:'))).toBe(false);
     expect(planPushes(day({ today: '2026-12-14' }))).toEqual([]);
   });
@@ -219,7 +233,10 @@ describe('planPushes · 모임 당일', () => {
   });
 
   it('완독 전: 진도 요청 문구, 책 상세로', () => {
-    expect(forMember(planPushes(day()), B)).toMatchObject({ body: '『읽는 책』 오늘 만나요. 마지막으로 얼마나 읽었는지 적어 주세요', url: '/books/now#progress' });
+    expect(forMember(planPushes(day()), B)).toMatchObject({
+      body: '『읽는 책』 오늘 만나요. 마지막으로 얼마나 읽었는지 적어 주세요',
+      url: '/books/now#progress',
+    });
   });
 
   it('기록이 없어도 완독 전이다', () => {
@@ -247,8 +264,14 @@ describe('planPushes · 모임 당일', () => {
   });
 
   it('관리자 테스트: 완독 전·완독, 기록 키 없이', () => {
-    const t = (c: 'meetingday-unfinished' | 'meetingday-done') => planPushes(day({ kind: { type: 'test', case: c, memberId: B }, today: '2026-11-26' }));
-    expect(t('meetingday-unfinished')[0]).toMatchObject({ memberId: B, key: null, title: '[테스트] 📚 오늘 모임이에요 · 11월 26일(목)', url: '/books/now#progress' });
+    const t = (c: 'meetingday-unfinished' | 'meetingday-done') =>
+      planPushes(day({ kind: { type: 'test', case: c, memberId: B }, today: '2026-11-26' }));
+    expect(t('meetingday-unfinished')[0]).toMatchObject({
+      memberId: B,
+      key: null,
+      title: '[테스트] 📚 오늘 모임이에요 · 11월 26일(목)',
+      url: '/books/now#progress',
+    });
     expect(t('meetingday-done')[0]).toMatchObject({ key: null, body: '오늘 만나요', url: '/meetings#m-m2' });
     expect(planPushes(day({ kind: { type: 'test', case: 'meetingday-done', memberId: B }, meetings: [] }))).toEqual([]);
   });

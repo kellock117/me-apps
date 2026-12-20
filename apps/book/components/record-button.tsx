@@ -34,7 +34,11 @@ export function RecordButton({ href, allowed }: { href: string; allowed: boolean
             아직 기록할 수 없어요
           </h2>
           <p className="text-sm text-muted">모임 날짜가 되면 기록할 수 있어요.</p>
-          <button type="button" onClick={() => dialog.current?.close()} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-4 font-semibold text-accent-ink">
+          <button
+            type="button"
+            onClick={() => dialog.current?.close()}
+            className="flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-4 font-semibold text-accent-ink"
+          >
             확인
           </button>
         </div>

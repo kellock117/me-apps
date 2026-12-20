@@ -17,4 +17,3 @@ export async function getCurrentMember() {
   const { members } = await getClubData();
   return members.find((m) => m.id === id && m.status === 'active') ?? null;
 }
-

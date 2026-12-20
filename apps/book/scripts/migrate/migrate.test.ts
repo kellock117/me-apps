@@ -41,12 +41,16 @@ describe('notionId', () => {
   });
 });
 
-
 describe('normalizeApiPages (노션 API 모양, 손으로 만든 입력)', () => {
   const t = (s: string) => [{ plain_text: s }];
   it('속성을 스냅샷으로 바꾼다', () => {
     const snap = normalizeApiPages({
-      members: [{ id: 'aaaaaaaa-7feb-815d-b62b-ec8a234cab7f', properties: { 이름: { title: t('가람') }, '선정 순서': { number: 1 }, 상태: { select: { name: '활동 중' } } } }],
+      members: [
+        {
+          id: 'aaaaaaaa-7feb-815d-b62b-ec8a234cab7f',
+          properties: { 이름: { title: t('가람') }, '선정 순서': { number: 1 }, 상태: { select: { name: '활동 중' } } },
+        },
+      ],
       books: [
         {
           id: 'bbbbbbbb-7feb-80aa-8a1d-c67ae5804206',
@@ -90,7 +94,13 @@ describe('normalizeApiPages (노션 API 모양, 손으로 만든 입력)', () =>
       ],
     });
     expect(() => snapshotSchema.parse(snap)).not.toThrow();
-    expect(snap.books[0]).toMatchObject({ id: 'bbbbbbbb7feb80aa8a1dc67ae5804206', title: '인간 실격', status: '완료', genre: '소설', selectedBy: ['aaaaaaaa7feb815db62bec8a234cab7f'] });
+    expect(snap.books[0]).toMatchObject({
+      id: 'bbbbbbbb7feb80aa8a1dc67ae5804206',
+      title: '인간 실격',
+      status: '완료',
+      genre: '소설',
+      selectedBy: ['aaaaaaaa7feb815db62bec8a234cab7f'],
+    });
     expect(snap.meetings[0]).toMatchObject({ date: '2026-07-09', bookIds: ['bbbbbbbb7feb80aa8a1dc67ae5804206'] });
     expect(snap.meetings[0]).not.toHaveProperty('place');
     expect(snap.ratings[0]).toMatchObject({ score: 2, memberId: 'aaaaaaaa7feb815db62bec8a234cab7f' });
