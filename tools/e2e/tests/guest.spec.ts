@@ -55,7 +55,11 @@ test.describe('book 게스트', () => {
   test('열려 있는 화면 주소로 쓰기 액션을 직접 보내도 막힌다', async ({ request }) => {
     const before = await dbRows<{ pages: number }>('book_reading_progress', 'select=pages&order=pages');
     // 책 상세(게스트에게 열림)의 진도 저장 액션을 게스트가 직접 호출한다. 액션이 로그인 확인에서 /who로 돌려보내야 한다.
-    const res = await postAction(request, 'book', `/books/${SEED_BOOKS.읽는중}`, 'saveProgress', { bookId: SEED_BOOKS.읽는중, week: '1', pages: '299' });
+    const res = await postAction(request, 'book', `/books/${SEED_BOOKS.읽는중}`, 'saveProgress', {
+      bookId: SEED_BOOKS.읽는중,
+      week: '1',
+      pages: '299',
+    });
     expect(res.status()).toBe(303);
     expect(res.headers().location).toBe('/who');
     // 액션이 실제로 돌았다는 것(없는 액션이면 409·400)과 DB가 그대로인 것을 함께 본다

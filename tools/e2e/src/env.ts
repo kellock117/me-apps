@@ -25,7 +25,8 @@ export function appUrl(app: AppId, path = '/'): string {
 export function dbEnv(): { url: string; key: string } {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error('SUPABASE_URL / SUPABASE_SECRET_KEY가 필요해요. 로컬은 `pnpm e2e`로 돌리면 채워 줘요(docs/features/e2e.md)');
+  if (!url || !key)
+    throw new Error('SUPABASE_URL / SUPABASE_SECRET_KEY가 필요해요. 로컬은 `pnpm e2e`로 돌리면 채워 줘요(docs/features/e2e.md)');
   const host = new URL(url).hostname;
   if (host !== 'localhost' && host !== '127.0.0.1') throw new Error(`로컬 DB가 아니에요(${host}). E2E는 로컬 Supabase에서만 돌려요`);
   return { url, key };

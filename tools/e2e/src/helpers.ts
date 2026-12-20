@@ -51,7 +51,13 @@ export function serverActionId(app: AppId, exportedName: string): string {
  * 로그인 없이 서버 액션을 직접 부른다(화면 없이 HTTP로). 브라우저의 JS 없는 폼 전송과 같은 모양이다.
  * 화면 버튼을 숨긴 것과 상관없이, 액션 자체가 게스트를 막는지 보려는 용도다. 리다이렉트는 따라가지 않는다.
  */
-export async function postAction(request: APIRequestContext, app: AppId, pagePath: string, exportedName: string, fields: Record<string, string>): Promise<APIResponse> {
+export async function postAction(
+  request: APIRequestContext,
+  app: AppId,
+  pagePath: string,
+  exportedName: string,
+  fields: Record<string, string>,
+): Promise<APIResponse> {
   return request.post(appUrl(app, pagePath), {
     multipart: { [`$ACTION_ID_${serverActionId(app, exportedName)}`]: '', ...fields },
     maxRedirects: 0,
