@@ -13,9 +13,10 @@ import { generosityRows, genreShare, heatmapRows, meetingTrend } from '@/lib/cha
 import { fmtDate, fmtDday, fmtScore } from '@/lib/format';
 import {
   bookAverage,
+  daysBetween,
   meetingCount,
   monthsTogether,
-  nextMeetingDday,
+  nextMeeting,
   nextSelector,
   overallAverage,
   readBookCount,
@@ -33,8 +34,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const selector = nextSelector(s.members, s.books, s.meetings);
   const iAmNext = !!me && selector?.id === me.id;
 
-  const dday = nextMeetingDday(s.meetings, today);
-  const upcoming = data.meetings.filter((m) => m.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const upcoming = nextMeeting(s.meetings, s.books, today); // 지금 읽는 책의 모임 기준
+  const dday = upcoming ? daysBetween(today, upcoming.date) : null;
   const pages = totalPages(s.books.filter((b) => b.status === 'done'));
   const activeMembers = data.members.filter((m) => m.status === 'active');
 

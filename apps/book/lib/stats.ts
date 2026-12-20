@@ -77,12 +77,20 @@ export function totalPages(books: StatsBook[]): { pages: number; missingCount: n
   return { pages, missingCount };
 }
 
-/** 다음 모임 D-day: 오늘 이후(오늘 포함) 가장 가까운 모임까지 남은 일수. 없으면 null. */
-export function nextMeetingDday(meetings: StatsMeeting[], today: string): number | null {
-  const upcoming = meetings.filter((m) => m.date >= today).map((m) => m.date);
-  if (upcoming.length === 0) return null;
-  const nearest = upcoming.reduce((a, b) => (a < b ? a : b));
-  return daysBetween(today, nearest);
+/**
+ * 다음 모임: 지금 읽는 책의 모임이 오늘 이후면 그 모임, 아니면 오늘 이후 가장 가까운 모임. 없으면 null.
+ * 오늘 모임을 끝내고 다음 모임을 잡아도 끝난 모임(오늘 날짜)이 앞서 보이지 않게 읽는 책을 먼저 본다.
+ */
+export function nextMeeting(meetings: StatsMeeting[], books: StatsBook[], today: string): StatsMeeting | null {
+  const upcoming = meetings.filter((m) => m.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+  const readingIds = new Set(books.filter((b) => b.status === 'reading').map((b) => b.id));
+  return upcoming.find((m) => m.bookId !== null && readingIds.has(m.bookId)) ?? upcoming[0] ?? null;
+}
+
+/** 다음 모임 D-day: 다음 모임(위 규칙)까지 남은 일수. 없으면 null. */
+export function nextMeetingDday(meetings: StatsMeeting[], books: StatsBook[], today: string): number | null {
+  const next = nextMeeting(meetings, books, today);
+  return next ? daysBetween(today, next.date) : null;
 }
 
 // ───────────── 별점 ─────────────

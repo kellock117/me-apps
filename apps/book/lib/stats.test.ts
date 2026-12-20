@@ -9,6 +9,7 @@ import {
   unratedBooks,
   meetingCount,
   monthsTogether,
+  nextMeeting,
   nextMeetingDday,
   nextSelector,
   overallAverage,
@@ -72,11 +73,22 @@ describe('요약 숫자', () => {
   });
   it('모임이 없으면 함께한 기간 0, D-day null', () => {
     expect(monthsTogether([], '2026-11-10')).toBe(0);
-    expect(nextMeetingDday([], '2026-11-10')).toBeNull();
+    expect(nextMeetingDday([], [], '2026-11-10')).toBeNull();
   });
   it('D-day: 오늘 모임이면 0, 지난 모임만 있으면 null', () => {
-    expect(nextMeetingDday([meeting(1, '2026-11-10', null)], '2026-11-10')).toBe(0);
-    expect(nextMeetingDday([meeting(1, '2026-11-09', null)], '2026-11-10')).toBeNull();
+    expect(nextMeetingDday([meeting(1, '2026-11-10', null)], [], '2026-11-10')).toBe(0);
+    expect(nextMeetingDday([meeting(1, '2026-11-09', null)], [], '2026-11-10')).toBeNull();
+  });
+  it('오늘 모임을 끝내고 다음 모임을 잡았으면 읽는 책의 모임이 다음 모임이다', () => {
+    const ms = [meeting(1, '2026-12-20', 'a'), meeting(2, '2027-01-17', 'b')];
+    const bs = [book('a', { status: 'done' }), book('b', { status: 'reading' })];
+    expect(nextMeeting(ms, bs, '2026-12-20')?.id).toBe('m2');
+    expect(nextMeetingDday(ms, bs, '2026-12-20')).toBe(28);
+  });
+  it('읽는 책의 모임이 없으면 오늘 이후 가장 가까운 모임, 아직 끝내기 전이면 오늘 모임', () => {
+    const ms = [meeting(1, '2026-12-20', 'a'), meeting(2, '2027-01-17', null)];
+    expect(nextMeeting(ms, [book('a', { status: 'done' })], '2026-12-20')?.id).toBe('m1');
+    expect(nextMeeting(ms, [book('a', { status: 'reading' })], '2026-12-20')?.id).toBe('m1');
   });
   it('총 쪽수: 완료 책만 더하고 쪽수 없는 책은 개수로 알린다', () => {
     const books = [book('a', { pages: 200 }), book('b', { pages: 300 }), book('c'), book('d', { pages: 999, status: 'reading' })];
