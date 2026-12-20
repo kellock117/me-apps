@@ -26,8 +26,6 @@
 - [ ] (함께) staging과 자동 머지, 테스트 보강: PR마다 staging 서버(브랜치)에 먼저 올려 전체 테스트(핵심 흐름 e2e: 로그인, 평점, 선정, 기록, 백업, DB 함수 검증 포함)를 돌리고, 통과하면 자동 머지한다(마이그레이션 PR은 제외). PR은 작게 나눈다. `/grill-me`로 시작 <!-- id:staging-auto-merge-tests -->
 
 ## 3등급: 목표 직결 (구직 준비 12월 중순~말)
-- [ ] (직접) 워크아웃 게스트 화면 재확인: 팝업 → `/login` 링크로 바꾼 뒤 화면 <!-- id:workout-guest-check -->
-- [ ] (직접) iPhone 홈 화면 추가(PWA) 동작 확인 <!-- id:pwa-install-check -->
 - [ ] (직접) 푸시 운영 배포 준비: Vercel(book) 환경 변수에 `VAPID_PUBLIC_KEY`·`VAPID_PRIVATE_KEY`·`VAPID_SUBJECT` 추가, `CRON_SECRET` 있는지 확인, 첫 main 머지 때 GitHub Actions `production` 승인으로 마이그레이션 2개(`book_push_subscriptions`, `book_push_sent`) 적용, 터널 주소로 설치한 홈 화면 앱 삭제 뒤 운영 주소로 다시 설치해 알림이 오는지 확인(`docs/book/features/push.md`) <!-- id:push-prod-prep -->
 - [ ] (직접) iPhone 실기기에서 운동 앱 확인: 화면 잠금·백그라운드 후 타이머, 1:30 삑 소리, 시간·횟수 입력(`docs/workout/features/workout.md` 미검증 항목) <!-- id:workout-device-check -->
 - [ ] (함께) 지표 기준선 측정: 백업 복원 소요 시간, Lighthouse, 테스트 수·커버리지, `npm audit`. 값은 `docs/reference/`에 기록한다 <!-- id:metrics-baseline -->
