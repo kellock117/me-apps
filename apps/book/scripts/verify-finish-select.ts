@@ -75,17 +75,36 @@ async function main() {
     // 1. 정상 호출
     await reset();
     const before = await maxNumber();
-    const ok = await db.rpc(RPC, { p_prev_book_id: PREV, p_book_id: NEXT, p_selected_by: memberId, p_selection_reason: '시험 이유', p_date: date });
+    const ok = await db.rpc(RPC, {
+      p_prev_book_id: PREV,
+      p_book_id: NEXT,
+      p_selected_by: memberId,
+      p_selection_reason: '시험 이유',
+      p_date: date,
+    });
     check('정상 호출이 성공하고 새 모임 id를 돌려준다', !ok.error && typeof ok.data === 'string', ok.error?.message ?? String(ok.data));
     let s = await state();
     check('이전 책이 done', s.st(PREV)?.status === 'done');
-    check('선정 책이 reading + 선정자·이유', s.st(NEXT)?.status === 'reading' && s.st(NEXT)?.selected_by === memberId && s.st(NEXT)?.selection_reason === '시험 이유');
+    check(
+      '선정 책이 reading + 선정자·이유',
+      s.st(NEXT)?.status === 'reading' && s.st(NEXT)?.selected_by === memberId && s.st(NEXT)?.selection_reason === '시험 이유',
+    );
     const m = s.meetings.find((x) => x.book_id === NEXT);
-    check('새 모임이 max+1 번호·날짜로 생기고 돌아온 id와 같다', m?.number === before + 1 && m?.date === date && m?.id === ok.data, `번호 ${m?.number}(기대 ${before + 1})`);
+    check(
+      '새 모임이 max+1 번호·날짜로 생기고 돌아온 id와 같다',
+      m?.number === before + 1 && m?.date === date && m?.id === ok.data,
+      `번호 ${m?.number}(기대 ${before + 1})`,
+    );
 
     // 2. 중간 실패 롤백: 날짜 null → 책을 바꾼 뒤 모임 insert에서 not-null 위반
     await reset();
-    const bad = await db.rpc(RPC, { p_prev_book_id: PREV, p_book_id: NEXT, p_selected_by: memberId, p_selection_reason: '', p_date: null as unknown as string });
+    const bad = await db.rpc(RPC, {
+      p_prev_book_id: PREV,
+      p_book_id: NEXT,
+      p_selected_by: memberId,
+      p_selection_reason: '',
+      p_date: null as unknown as string,
+    });
     s = await state();
     check('날짜가 없으면 실패한다', !!bad.error, bad.error?.message);
     check('실패하면 이전 책이 reading으로 남는다', s.st(PREV)?.status === 'reading');
@@ -94,9 +113,21 @@ async function main() {
 
     // 3. 거절: 읽는 책이 아닌 책을 끝내려 할 때(done), 위시가 아닌 책을 선정할 때(done)
     await reset();
-    const notReading = await db.rpc(RPC, { p_prev_book_id: DONE, p_book_id: NEXT, p_selected_by: memberId, p_selection_reason: '', p_date: date });
+    const notReading = await db.rpc(RPC, {
+      p_prev_book_id: DONE,
+      p_book_id: NEXT,
+      p_selected_by: memberId,
+      p_selection_reason: '',
+      p_date: date,
+    });
     check('읽는 책이 아니면 거절한다', !!notReading.error && /읽는 중인 책만/.test(notReading.error.message), notReading.error?.message);
-    const notWish = await db.rpc(RPC, { p_prev_book_id: PREV, p_book_id: DONE, p_selected_by: memberId, p_selection_reason: '', p_date: date });
+    const notWish = await db.rpc(RPC, {
+      p_prev_book_id: PREV,
+      p_book_id: DONE,
+      p_selected_by: memberId,
+      p_selection_reason: '',
+      p_date: date,
+    });
     check('위시가 아닌 책 선정은 거절한다', !!notWish.error && /위시리스트 책만/.test(notWish.error.message), notWish.error?.message);
     s = await state();
     check('거절되면 아무것도 안 바뀐다', s.st(PREV)?.status === 'reading' && s.st(NEXT)?.status === 'wishlist' && s.meetings.length === 0);
@@ -113,7 +144,13 @@ async function main() {
     if (anonKey) {
       await reset();
       const anon = createClient(url, anonKey, opts);
-      const r = await anon.rpc(RPC, { p_prev_book_id: PREV, p_book_id: NEXT, p_selected_by: memberId, p_selection_reason: '', p_date: date });
+      const r = await anon.rpc(RPC, {
+        p_prev_book_id: PREV,
+        p_book_id: NEXT,
+        p_selected_by: memberId,
+        p_selection_reason: '',
+        p_date: date,
+      });
       s = await state();
       check('anon 키로는 실행할 수 없다', !!r.error && s.st(PREV)?.status === 'reading', r.error?.message);
     } else {

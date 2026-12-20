@@ -10,7 +10,16 @@ export type DailyQuote = {
   id: string;
   text: string;
   memberName: string;
-  book: { id: string; title: string; authors: string[]; genre: string | null; coverPath: string | null; selectorName: string | null; avg: number | null; n: number };
+  book: {
+    id: string;
+    title: string;
+    authors: string[];
+    genre: string | null;
+    coverPath: string | null;
+    selectorName: string | null;
+    avg: number | null;
+    n: number;
+  };
   /** 전체 문장 수. 1 이하면 "다른 문장 보기"를 숨긴다. */
   total: number;
   /** 다 봐서 처음부터 다시 도는 중이면 true. 클라이언트는 본 목록을 비우고 이 문장부터 다시 센다. */

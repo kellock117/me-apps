@@ -55,7 +55,9 @@ export async function saveMeeting(_prev: MeetingState, formData: FormData): Prom
   const toAdd = attendees.filter((id) => !have.has(id));
   if (toRemove.length) await db.from('book_meeting_attendees').delete().eq('meeting_id', input.id).in('member_id', toRemove);
   if (toAdd.length) {
-    const { error: addError } = await db.from('book_meeting_attendees').insert(toAdd.map((member_id) => ({ meeting_id: input.id, member_id })));
+    const { error: addError } = await db
+      .from('book_meeting_attendees')
+      .insert(toAdd.map((member_id) => ({ meeting_id: input.id, member_id })));
     if (addError) return { errors: { form: ['참석자를 저장하지 못했어요. 다시 해 주세요'] }, values };
   }
 

@@ -29,7 +29,12 @@ describe('maskClubData', () => {
     expect(data.members[0]!.name).toBe('김가나');
   });
   it('rotation_order 순서가 알파벳을 정한다(배열 순서가 아니라)', () => {
-    const out = maskClubData({ members: [{ name: '이다라', rotation_order: 2 }, { name: '김가나', rotation_order: 1 }] });
+    const out = maskClubData({
+      members: [
+        { name: '이다라', rotation_order: 2 },
+        { name: '김가나', rotation_order: 1 },
+      ],
+    });
     expect(out.members.map((m) => m.name)).toEqual(['멤버 B', '멤버 A']);
   });
 });

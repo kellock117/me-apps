@@ -28,7 +28,11 @@ export function quoteIdForDay(ids: readonly string[], date: string): string | nu
  * (호출하는 쪽은 그때 본 목록을 비운다). seen에 이미 지워진 문장 id가 있어도 무시한다.
  * @param random 0 이상 1 미만을 돌려주는 함수(테스트에서 고정값을 넣는다)
  */
-export function nextQuoteId(ids: readonly string[], seen: readonly string[], random: () => number): { id: string; restarted: boolean } | null {
+export function nextQuoteId(
+  ids: readonly string[],
+  seen: readonly string[],
+  random: () => number,
+): { id: string; restarted: boolean } | null {
   if (ids.length === 0) return null;
   const seenSet = new Set(seen);
   const unseen = [...ids].sort().filter((id) => !seenSet.has(id));

@@ -18,7 +18,10 @@ export const memberSchema = z.object({
     .min(1, '선정 순서를 입력해 주세요')
     .transform(Number)
     .pipe(z.number('숫자로 입력해 주세요').int('정수로 입력해 주세요').min(1, '1 이상이에요').max(99, '99 이하예요')),
-  color: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, '#RRGGBB 형식이에요 (예: #8b5e3c)'),
+  color: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, '#RRGGBB 형식이에요 (예: #8b5e3c)'),
   status: z.enum(['active', 'pending'], '상태를 골라 주세요'),
 });
 

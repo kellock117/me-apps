@@ -21,7 +21,11 @@ export default async function SelectPage() {
         <Card className="space-y-3">
           <p className="font-semibold">이미 이번 달 책이 정해졌어요</p>
           <p className="text-muted">
-            지금 읽는 책은 <Link href={`/books/${reading.id}`} className="font-medium text-ink underline underline-offset-2">{reading.title}</Link>이에요. 모임이 끝나면 다음 책을 정할 수 있어요.
+            지금 읽는 책은{' '}
+            <Link href={`/books/${reading.id}`} className="font-medium text-ink underline underline-offset-2">
+              {reading.title}
+            </Link>
+            이에요. 모임이 끝나면 다음 책을 정할 수 있어요.
           </p>
         </Card>
       </div>
@@ -31,7 +35,12 @@ export default async function SelectPage() {
   const active = data.members.filter((m) => m.status === 'active').sort((a, b) => a.rotation_order - b.rotation_order);
   const wishlist = data.books
     .filter((b) => b.status === 'wishlist')
-    .map((b) => ({ id: b.id, title: b.title, authors: b.authors.join(', '), interest: data.interests.filter((i) => i.book_id === b.id).length }))
+    .map((b) => ({
+      id: b.id,
+      title: b.title,
+      authors: b.authors.join(', '),
+      interest: data.interests.filter((i) => i.book_id === b.id).length,
+    }))
     .sort((a, b) => b.interest - a.interest || a.title.localeCompare(b.title));
 
   return (
@@ -50,7 +59,13 @@ export default async function SelectPage() {
           )}
         </p>
       </Card>
-      <SelectForm action={selectBook} submitLabel="이번 달 책으로 정하기" members={active.map((m) => ({ id: m.id, name: m.name }))} defaultSelectedBy={selector?.id ?? active[0]?.id ?? ''} wishlist={wishlist} />
+      <SelectForm
+        action={selectBook}
+        submitLabel="이번 달 책으로 정하기"
+        members={active.map((m) => ({ id: m.id, name: m.name }))}
+        defaultSelectedBy={selector?.id ?? active[0]?.id ?? ''}
+        wishlist={wishlist}
+      />
     </div>
   );
 }

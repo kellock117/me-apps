@@ -58,21 +58,35 @@ export function PushToggle({ publicKey, savedEndpoints }: { publicKey: string; s
       {status === 'needs-install' && (
         <div className="flex items-center justify-between gap-2 px-3">
           <p className="py-3 text-sm text-muted">홈 화면에 추가하면 알림을 켤 수 있어요</p>
-          <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_INSTALL_GUIDE))} className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-medium text-accent">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(OPEN_INSTALL_GUIDE))}
+            className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-medium text-accent"
+          >
             방법 보기
           </button>
         </div>
       )}
       {status === 'denied' && <p className={note}>알림이 꺼져 있어요. iPhone 설정 → 알림 → 이 앱에서 켜 주세요</p>}
       {status === 'off' && (
-        <button type="button" disabled={pending} onClick={enable} className="min-h-11 w-full rounded-xl px-3 text-left text-sm font-medium text-accent disabled:opacity-60">
+        <button
+          type="button"
+          disabled={pending}
+          onClick={enable}
+          className="min-h-11 w-full rounded-xl px-3 text-left text-sm font-medium text-accent disabled:opacity-60"
+        >
           이 기기에서 알림 켜기
         </button>
       )}
       {status === 'on' && (
         <div className="flex items-center justify-between gap-2 px-3">
           <p className="py-3 text-sm text-muted">이 기기에서 알림을 받아요</p>
-          <button type="button" disabled={pending} onClick={disable} className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-medium text-muted disabled:opacity-60">
+          <button
+            type="button"
+            disabled={pending}
+            onClick={disable}
+            className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-medium text-muted disabled:opacity-60"
+          >
             끄기
           </button>
         </div>

@@ -21,7 +21,17 @@ function Star({ fill }: { fill: 0 | 0.5 | 1 }) {
  * 별 5개를 반 칸씩 눌러 0.5~5점을 고른다. 별은 왼쪽 절반이 x.5점, 오른쪽 절반이 x점.
  * 손가락으로 반 칸을 정확히 누르기 어려워서 −0.5 / +0.5 버튼(48px)도 함께 둔다.
  */
-export function StarPicker({ value, onChange, describedBy, invalid }: { value: number; onChange: (v: number) => void; describedBy?: string; invalid?: boolean }) {
+export function StarPicker({
+  value,
+  onChange,
+  describedBy,
+  invalid,
+}: {
+  value: number;
+  onChange: (v: number) => void;
+  describedBy?: string;
+  invalid?: boolean;
+}) {
   const clamp = (v: number) => Math.min(5, Math.max(0.5, v));
   return (
     <div role="group" aria-label="별점" aria-describedby={describedBy} aria-invalid={invalid || undefined}>
@@ -36,7 +46,13 @@ export function StarPicker({ value, onChange, describedBy, invalid }: { value: n
               onClick={() => onChange(i - 0.5)}
               className="absolute inset-y-0 left-0 w-1/2"
             />
-            <button type="button" aria-label={`${i}점`} aria-pressed={value === i} onClick={() => onChange(i)} className="absolute inset-y-0 right-0 w-1/2" />
+            <button
+              type="button"
+              aria-label={`${i}점`}
+              aria-pressed={value === i}
+              onClick={() => onChange(i)}
+              className="absolute inset-y-0 right-0 w-1/2"
+            />
           </div>
         ))}
       </div>

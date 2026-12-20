@@ -10,7 +10,10 @@ import { createAdminClient } from '@me/core/server/supabase';
 import { recommendSchema } from '@/lib/validation/book';
 
 export async function recommendBook(_prev: BookFormState, formData: FormData): Promise<BookFormState> {
-  const values = { ...readBookFields(formData), reason: typeof formData.get('reason') === 'string' ? (formData.get('reason') as string) : '' };
+  const values = {
+    ...readBookFields(formData),
+    reason: typeof formData.get('reason') === 'string' ? (formData.get('reason') as string) : '',
+  };
   const me = await getCurrentMember();
   if (!me) redirect('/who');
 
@@ -22,7 +25,13 @@ export async function recommendBook(_prev: BookFormState, formData: FormData): P
   const duplicate = await findDuplicate(db, book.isbn13, me.id);
   if (duplicate) return { duplicate, values };
 
-  const res = await createBook(db, book, { status: 'wishlist', recommended_by: me.id, recommend_reason: reason, selected_by: null, selection_reason: null });
+  const res = await createBook(db, book, {
+    status: 'wishlist',
+    recommended_by: me.id,
+    recommend_reason: reason,
+    selected_by: null,
+    selection_reason: null,
+  });
   if (!res.ok) {
     // 동시에 같은 책이 들어간 경우(ISBN unique)
     if (res.code === '23505') {

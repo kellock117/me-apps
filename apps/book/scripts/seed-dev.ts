@@ -20,7 +20,14 @@ const BOOKS = [
   { id: '11111111-1111-4111-8111-111111111111', title: '시험용 책 가', authors: ['저자 가'], genre: '소설', status: 'done' },
   { id: '22222222-2222-4222-8222-222222222222', title: '시험용 책 나', authors: ['저자 나'], genre: '에세이', status: 'done' },
   { id: '33333333-3333-4333-8333-333333333333', title: '시험용 책 다', authors: ['저자 다'], genre: '철학/인문', status: 'done' },
-  { id: '44444444-4444-4444-8444-444444444444', title: '시험용 읽는 중 책', authors: ['저자 라'], genre: '소설', status: 'reading', pages: 300 },
+  {
+    id: '44444444-4444-4444-8444-444444444444',
+    title: '시험용 읽는 중 책',
+    authors: ['저자 라'],
+    genre: '소설',
+    status: 'reading',
+    pages: 300,
+  },
   { id: '55555555-5555-4555-8555-555555555555', title: '시험용 읽고 싶은 책', authors: ['저자 마'], genre: '과학', status: 'wishlist' },
 ] as const;
 
@@ -58,7 +65,12 @@ async function main() {
 
   // 모임이 있는 책(다·읽는 중)에도 평점과 리뷰를 일부 멤버만 남겨 둔다(알림 시험과 리뷰 화면용)
   const meetingRatings = [BOOKS[2].id, BOOKS[3].id].flatMap((bookId, b) =>
-    members.slice(0, 2).map((m, i) => ({ book_id: bookId, member_id: m.id, score: 4 - i * 0.5, review: `${m.name}의 ${b === 0 ? '다' : '읽는 중'} 책 리뷰예요.\n둘째 줄입니다.` })),
+    members.slice(0, 2).map((m, i) => ({
+      book_id: bookId,
+      member_id: m.id,
+      score: 4 - i * 0.5,
+      review: `${m.name}의 ${b === 0 ? '다' : '읽는 중'} 책 리뷰예요.\n둘째 줄입니다.`,
+    })),
   );
   must(await db.from('book_ratings').upsert(meetingRatings, { onConflict: 'book_id,member_id' }), '모임 책 평점');
 
@@ -91,7 +103,9 @@ async function main() {
     '모임',
   );
 
-  console.log(`시험 데이터를 넣었어요: 책 ${BOOKS.length}권, 모임 4개, 평점 ${ratings.length}개, 문장 ${quotes.length}개 (멤버 ${members.length}명)`);
+  console.log(
+    `시험 데이터를 넣었어요: 책 ${BOOKS.length}권, 모임 4개, 평점 ${ratings.length}개, 문장 ${quotes.length}개 (멤버 ${members.length}명)`,
+  );
 }
 
 main().catch((e) => {

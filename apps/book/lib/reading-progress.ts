@@ -87,7 +87,12 @@ function toPercent(pages: number, totalPages: number | null): number | null {
  * 첫 점은 마지막 기록 그대로다(실제 선과 이어지게). 쪽수는 반올림하고 총 쪽수에서 자른다. average는 readingSpeed().average를 넘긴다.
  * 기록이 없거나(일정 밖 기록만 있어도), 하루 평균이 없거나, 마지막 주차에 이미 기록이 있으면 빈 목록.
  */
-export function projectionPoints(schedule: WeekInfo[], rows: { week: number; pages: number }[], average: number | null, totalPages: number | null): ProgressPoint[] {
+export function projectionPoints(
+  schedule: WeekInfo[],
+  rows: { week: number; pages: number }[],
+  average: number | null,
+  totalPages: number | null,
+): ProgressPoint[] {
   const recorded = progressPoints(schedule, rows, totalPages);
   const latest = recorded[recorded.length - 1];
   const lastWeek = schedule[schedule.length - 1];
@@ -151,7 +156,11 @@ export function readingSpeed(o: {
   const before = entries[entries.length - 2];
 
   const average = latest ? latest.pages / daysBetween(o.prevMeetingDate, latest.dueDate) : null;
-  const recent = latest ? (before ? Math.max(0, latest.pages - before.pages) / daysBetween(before.dueDate, latest.dueDate) : average) : null;
+  const recent = latest
+    ? before
+      ? Math.max(0, latest.pages - before.pages) / daysBetween(before.dueDate, latest.dueDate)
+      : average
+    : null;
 
   const daysLeft = daysBetween(o.today, o.meetingDate);
   const needed = o.totalPages === null || daysLeft <= 0 ? null : Math.max(0, o.totalPages - (latest?.pages ?? 0)) / daysLeft;

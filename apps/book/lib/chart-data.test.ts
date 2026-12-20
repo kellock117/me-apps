@@ -2,8 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { generosityRows, genreShare, heatmapRows, meetingTrend, tasteMatrix } from './chart-data';
 import type { StatsBook, StatsMeeting, StatsMember, StatsRating } from './stats';
 
-const M = (id: string, order: number, status: 'active' | 'pending' = 'active'): StatsMember => ({ id, name: id, rotationOrder: order, status });
-const B = (id: string, status: StatsBook['status'] = 'done'): StatsBook => ({ id, title: `책${id}`, pages: null, status, selectedBy: null });
+const M = (id: string, order: number, status: 'active' | 'pending' = 'active'): StatsMember => ({
+  id,
+  name: id,
+  rotationOrder: order,
+  status,
+});
+const B = (id: string, status: StatsBook['status'] = 'done'): StatsBook => ({
+  id,
+  title: `책${id}`,
+  pages: null,
+  status,
+  selectedBy: null,
+});
 const R = (bookId: string, memberId: string, score: number): StatsRating => ({ bookId, memberId, score });
 const members = [M('a', 1), M('b', 2), M('c', 3)];
 
@@ -38,7 +49,11 @@ describe('meetingTrend', () => {
 describe('generosityRows', () => {
   it('비교 대상이 없으면 null, 후한 사람이 위', () => {
     const rows = generosityRows(members, [R('1', 'a', 5), R('1', 'b', 3)]);
-    expect(rows.map((r) => [r.memberId, r.value])).toEqual([['a', 2], ['b', -2], ['c', null]]);
+    expect(rows.map((r) => [r.memberId, r.value])).toEqual([
+      ['a', 2],
+      ['b', -2],
+      ['c', null],
+    ]);
   });
 });
 
@@ -50,7 +65,10 @@ describe('genreShare', () => {
       { status: 'done', genre: null },
       { status: 'reading', genre: '시' },
     ]);
-    expect(g.map((x) => [x.genre, x.count])).toEqual([['소설', 2], ['미분류', 1]]);
+    expect(g.map((x) => [x.genre, x.count])).toEqual([
+      ['소설', 2],
+      ['미분류', 1],
+    ]);
     expect(g[0]!.share).toBeCloseTo(2 / 3);
   });
   it('완료 책이 없으면 빈 배열', () => {

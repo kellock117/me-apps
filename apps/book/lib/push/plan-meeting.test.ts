@@ -19,13 +19,19 @@ const base = (over: Partial<PlanInput> = {}): PlanInput => ({
   ...over,
 });
 
-const changed = (oldDate: string, over: Partial<PlanInput> = {}) => base({ kind: { type: 'meeting-datechange', meetingId: 'm2', oldDate }, ...over });
+const changed = (oldDate: string, over: Partial<PlanInput> = {}) =>
+  base({ kind: { type: 'meeting-datechange', meetingId: 'm2', oldDate }, ...over });
 
 describe('새 모임', () => {
   it('활동 멤버 모두에게 단독 문구로 간다', () => {
     const out = planPushes(base());
     expect(out.map((p) => p.memberId)).toEqual(['a', 'b']);
-    expect(out[0]).toMatchObject({ key: 'meeting:m2', title: '📚 다음 모임이 정해졌어요 · 12월 13일(일) D-14', body: '『읽는 책』을 읽어요', url: '/meetings#m-m2' });
+    expect(out[0]).toMatchObject({
+      key: 'meeting:m2',
+      title: '📚 다음 모임이 정해졌어요 · 12월 13일(일) D-14',
+      body: '『읽는 책』을 읽어요',
+      url: '/meetings#m-m2',
+    });
   });
   it('앞 모임이 있으면 회차 완료 문구(D-n 없음)로, 책 이름은 15자에서 줄이고 새 책은 줄이지 않는다', () => {
     const long = '가나다라마바사아자차카타파하가나다라';
@@ -64,7 +70,14 @@ describe('새 모임', () => {
     expect(out[0]!.title).toBe('🎉 2회차 독서 모임 완료 · 『짧은 책』');
   });
   it('앞 모임의 책을 못 찾으면 기존 문구로 돌아간다', () => {
-    const out = planPushes(base({ meetings: [{ id: 'm1', number: 2, date: '2026-11-15', bookId: 'gone' }, { id: 'm2', number: 3, date: '2026-12-13', bookId: 'now' }] }));
+    const out = planPushes(
+      base({
+        meetings: [
+          { id: 'm1', number: 2, date: '2026-11-15', bookId: 'gone' },
+          { id: 'm2', number: 3, date: '2026-12-13', bookId: 'now' },
+        ],
+      }),
+    );
     expect(out[0]!.title).toBe('📚 다음 모임이 정해졌어요 · 12월 13일(일) D-14');
   });
   it('이미 보낸 멤버는 뺀다', () => {
@@ -75,7 +88,11 @@ describe('새 모임', () => {
 describe('날짜 변경', () => {
   it('바뀌면 옛 → 새 날짜 문구와 날짜 키로 간다', () => {
     const out = planPushes(changed('2026-12-06'));
-    expect(out[0]).toMatchObject({ key: 'datechange:m2:2026-12-13', title: '📚 모임 날짜가 바뀌었어요 · 12월 13일(일) D-14', body: '『읽는 책』 12월 6일(일) → 12월 13일(일)' });
+    expect(out[0]).toMatchObject({
+      key: 'datechange:m2:2026-12-13',
+      title: '📚 모임 날짜가 바뀌었어요 · 12월 13일(일) D-14',
+      body: '『읽는 책』 12월 6일(일) → 12월 13일(일)',
+    });
   });
   it('날짜가 같으면 없다', () => {
     expect(planPushes(changed('2026-12-13'))).toEqual([]);
@@ -87,8 +104,12 @@ describe('날짜 변경', () => {
     expect(planPushes(changed('2026-11-01'))).toHaveLength(2);
   });
   it('같은 날짜로 이미 보낸 멤버는 제외하고, 다른 새 날짜는 다시 보낸다', () => {
-    expect(planPushes(changed('2026-12-06', { sent: [{ memberId: 'a', key: 'datechange:m2:2026-12-13' }] })).map((p) => p.memberId)).toEqual(['b']);
-    expect(planPushes(changed('2026-12-06', { sent: [{ memberId: 'a', key: 'datechange:m2:2026-12-20' }] })).map((p) => p.memberId)).toEqual(['a', 'b']);
+    expect(
+      planPushes(changed('2026-12-06', { sent: [{ memberId: 'a', key: 'datechange:m2:2026-12-13' }] })).map((p) => p.memberId),
+    ).toEqual(['b']);
+    expect(
+      planPushes(changed('2026-12-06', { sent: [{ memberId: 'a', key: 'datechange:m2:2026-12-20' }] })).map((p) => p.memberId),
+    ).toEqual(['a', 'b']);
   });
 });
 
@@ -115,7 +136,10 @@ describe('관리자 테스트', () => {
         kind: { type: 'test', case: 'meeting-new', memberId: 'a' },
       }),
     );
-    expect(out[0]).toMatchObject({ title: '[테스트] 🎉 2회차 독서 모임 완료 · 『끝난 책』', body: '다음 모임은 12월 13일(일), 『읽는 책』로 이어가요' });
+    expect(out[0]).toMatchObject({
+      title: '[테스트] 🎉 2회차 독서 모임 완료 · 『끝난 책』',
+      body: '다음 모임은 12월 13일(일), 『읽는 책』로 이어가요',
+    });
   });
   it('다음 모임이 없으면 빈 목록', () => {
     expect(planPushes(base({ today: '2027-01-01', kind: { type: 'test', case: 'meeting-new', memberId: 'a' } }))).toEqual([]);

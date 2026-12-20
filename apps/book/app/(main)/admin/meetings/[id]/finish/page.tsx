@@ -18,13 +18,19 @@ export default async function FinishMeetingPage({ params }: { params: Promise<{ 
   if (!meeting) notFound();
   if (!canRecordMeeting(today, meeting.date)) redirect(`/admin/meetings?error=${encodeURIComponent(RECORD_NOT_YET_MESSAGE)}`);
   const book = meeting.book_id ? bookById.get(meeting.book_id) : undefined;
-  if (!book || !canFinishMeeting(book.status)) redirect('/admin/meetings?error=' + encodeURIComponent('읽는 중인 책의 모임에서만 완료할 수 있어요'));
+  if (!book || !canFinishMeeting(book.status))
+    redirect('/admin/meetings?error=' + encodeURIComponent('읽는 중인 책의 모임에서만 완료할 수 있어요'));
 
   const selector = nextSelector(s.members, s.books, s.meetings);
   const active = data.members.filter((m) => m.status === 'active').sort((a, b) => a.rotation_order - b.rotation_order);
   const wishlist = data.books
     .filter((b) => b.status === 'wishlist')
-    .map((b) => ({ id: b.id, title: b.title, authors: b.authors.join(', '), interest: data.interests.filter((i) => i.book_id === b.id).length }))
+    .map((b) => ({
+      id: b.id,
+      title: b.title,
+      authors: b.authors.join(', '),
+      interest: data.interests.filter((i) => i.book_id === b.id).length,
+    }))
     .sort((a, b) => b.interest - a.interest || a.title.localeCompare(b.title));
 
   return (

@@ -17,8 +17,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { finishWorkout, saveDraft } from '@/app/(main)/actions';
 import {
-  buildPlan, canStart, firstStart, findSet, lastEnd, mmdd, newSet, parseTimeValue, recordText, runningSet, summarize,
-  type Located, type PrevSets, type Session,
+  buildPlan,
+  canStart,
+  firstStart,
+  findSet,
+  lastEnd,
+  mmdd,
+  newSet,
+  parseTimeValue,
+  recordText,
+  runningSet,
+  summarize,
+  type Located,
+  type PrevSets,
+  type Session,
 } from '@/lib/calc';
 import { findExercise, PART_LABEL, shortName, type Part } from '@/lib/exercises';
 import type { Overlays } from './use-overlays';
@@ -41,7 +53,7 @@ export interface UseWorkoutArgs {
   ui: Pick<Overlays, 'ask' | 'toast'>;
 }
 
-const clone = <T,>(v: T): T => structuredClone(v);
+const clone = <T>(v: T): T => structuredClone(v);
 const newId = (): string => Math.random().toString(36).slice(2, 9);
 
 export function useWorkout({ serverDraft, prevByPart, ui }: UseWorkoutArgs) {
@@ -206,9 +218,22 @@ export function useWorkout({ serverDraft, prevByPart, ui }: UseWorkoutArgs) {
   const startPart = useCallback(
     (part: Part) => {
       const info = prevByPart[part];
-      const note = info.date ? `지난 ${PART_LABEL[part]} 기록(${mmdd(Date.parse(`${info.date}T12:00:00+09:00`))})에서 세트와 횟수를 불러왔어요.` : '지난 기록이 없어서 기본값(3세트)으로 채웠어요.';
+      const note = info.date
+        ? `지난 ${PART_LABEL[part]} 기록(${mmdd(Date.parse(`${info.date}T12:00:00+09:00`))})에서 세트와 횟수를 불러왔어요.`
+        : '지난 기록이 없어서 기본값(3세트)으로 채웠어요.';
       setSaveMsg(null);
-      apply({ v: 1, id: `s_${Date.now()}`, part, items: buildPlan(part, info.prev, newId), ended: null, review: false, saved: false, memo: '', note, open: {} });
+      apply({
+        v: 1,
+        id: `s_${Date.now()}`,
+        part,
+        items: buildPlan(part, info.prev, newId),
+        ended: null,
+        review: false,
+        saved: false,
+        memo: '',
+        note,
+        open: {},
+      });
     },
     [prevByPart, apply],
   );
@@ -282,14 +307,18 @@ export function useWorkout({ serverDraft, prevByPart, ui }: UseWorkoutArgs) {
     if (!S) return;
     const o = findSet(S, id);
     if (!o) return;
-    ask('이 세트를 고칠까요?', `${shortName(o.it.n)} ${o.j + 1}세트의 횟수와 시각을 다시 고칠 수 있게 열어요. 고친 세트는 '고침'으로 표시돼요.`, '고치기', () =>
-      mutate((n) => {
-        const x = findSet(n, id);
-        if (x) {
-          x.s.unlocked = true;
-          x.s.edited = true;
-        }
-      }),
+    ask(
+      '이 세트를 고칠까요?',
+      `${shortName(o.it.n)} ${o.j + 1}세트의 횟수와 시각을 다시 고칠 수 있게 열어요. 고친 세트는 '고침'으로 표시돼요.`,
+      '고치기',
+      () =>
+        mutate((n) => {
+          const x = findSet(n, id);
+          if (x) {
+            x.s.unlocked = true;
+            x.s.edited = true;
+          }
+        }),
     );
   };
   const relock = (id: string) =>
@@ -302,16 +331,24 @@ export function useWorkout({ serverDraft, prevByPart, ui }: UseWorkoutArgs) {
     if (!S) return;
     const o = findSet(S, id);
     if (!o) return;
-    ask('세트를 지울까요?', `${shortName(o.it.n)} ${o.j + 1}세트를 지워요.${o.s.start ? ' 기록된 시각도 함께 지워져요.' : ''}`, '지우기', () => {
-      const removed = clone(o.s);
-      const at = o.j;
-      const ii = o.i;
-      mutate((n) => {
-        const x = findSet(n, id);
-        if (x) x.it.sets.splice(x.j, 1);
-      });
-      toast(`${shortName(o.it.n)} 세트를 지웠어요.`, '되돌리기', () => mutate((n) => n.items[ii]!.sets.splice(Math.min(at, n.items[ii]!.sets.length), 0, removed)));
-    }, true);
+    ask(
+      '세트를 지울까요?',
+      `${shortName(o.it.n)} ${o.j + 1}세트를 지워요.${o.s.start ? ' 기록된 시각도 함께 지워져요.' : ''}`,
+      '지우기',
+      () => {
+        const removed = clone(o.s);
+        const at = o.j;
+        const ii = o.i;
+        mutate((n) => {
+          const x = findSet(n, id);
+          if (x) x.it.sets.splice(x.j, 1);
+        });
+        toast(`${shortName(o.it.n)} 세트를 지웠어요.`, '되돌리기', () =>
+          mutate((n) => n.items[ii]!.sets.splice(Math.min(at, n.items[ii]!.sets.length), 0, removed)),
+        );
+      },
+      true,
+    );
   };
 
   const setReps = (id: string, reps: number) =>
@@ -354,20 +391,25 @@ export function useWorkout({ serverDraft, prevByPart, ui }: UseWorkoutArgs) {
   const finish = () => {
     if (!S) return;
     const run = runningSet(S);
-    ask('운동을 끝낼까요?', `${run ? `진행 중인 ${shortName(run.it.n)} ${run.j + 1}세트는 지금 시각으로 끝나요. ` : ''}다음 화면에서 확인한 뒤 저장해요. 돌아가기로 되돌릴 수 있어요.`, '운동 완료', () => {
-      const n = clone(S);
-      const t = Date.now();
-      finishRun(runningSet(n), t);
-      if (!summarize(n, t).sets.length) {
-        ask('끝낸 세트가 없어요', '저장할 기록이 없어요. 이번 기록을 버리고 처음 화면으로 갈까요?', '버리기', () => apply(null), true);
-        return;
-      }
-      n.ended = t;
-      n.review = true;
-      setSaveMsg(null);
-      apply(n);
-      window.scrollTo(0, 0);
-    });
+    ask(
+      '운동을 끝낼까요?',
+      `${run ? `진행 중인 ${shortName(run.it.n)} ${run.j + 1}세트는 지금 시각으로 끝나요. ` : ''}다음 화면에서 확인한 뒤 저장해요. 돌아가기로 되돌릴 수 있어요.`,
+      '운동 완료',
+      () => {
+        const n = clone(S);
+        const t = Date.now();
+        finishRun(runningSet(n), t);
+        if (!summarize(n, t).sets.length) {
+          ask('끝낸 세트가 없어요', '저장할 기록이 없어요. 이번 기록을 버리고 처음 화면으로 갈까요?', '버리기', () => apply(null), true);
+          return;
+        }
+        n.ended = t;
+        n.review = true;
+        setSaveMsg(null);
+        apply(n);
+        window.scrollTo(0, 0);
+      },
+    );
   };
 
   const backToLog = () => {
@@ -413,7 +455,17 @@ export function useWorkout({ serverDraft, prevByPart, ui }: UseWorkoutArgs) {
         endedAt: sm.end,
         finished: sm.full,
         memo: S.memo,
-        sets: sm.sets.map((x) => ({ exercise: x.ex, ord: x.order, setNo: x.no, reps: x.reps, unit: x.unit, startedAt: x.start, endedAt: x.end, extra: x.extra, edited: x.edited })),
+        sets: sm.sets.map((x) => ({
+          exercise: x.ex,
+          ord: x.order,
+          setNo: x.no,
+          reps: x.reps,
+          unit: x.unit,
+          startedAt: x.start,
+          endedAt: x.end,
+          extra: x.extra,
+          edited: x.edited,
+        })),
       });
       if (res.ok) {
         setSaveMsg(null);
@@ -438,16 +490,40 @@ export function useWorkout({ serverDraft, prevByPart, ui }: UseWorkoutArgs) {
     }
   };
 
-  const discard = () => ask('이번 기록을 버릴까요?', '지금까지 기록한 세트와 시간이 모두 지워지고 되돌릴 수 없어요.', '버리기', () => apply(null), true);
+  const discard = () =>
+    ask('이번 기록을 버릴까요?', '지금까지 기록한 세트와 시간이 모두 지워지고 되돌릴 수 없어요.', '버리기', () => apply(null), true);
   const startOver = () => {
     setSaveMsg(null);
     apply(null);
   };
 
   return {
-    S, ready, now, saving, saveMsg,
-    startPart, toggle, addSet, begin, check, cancelRun, shiftStart, skipItem, unlockSet, relock, deleteSet,
-    setReps, setTime, finish, backToLog, fixSet, setMemo, save, copyRecord, discard, startOver,
+    S,
+    ready,
+    now,
+    saving,
+    saveMsg,
+    startPart,
+    toggle,
+    addSet,
+    begin,
+    check,
+    cancelRun,
+    shiftStart,
+    skipItem,
+    unlockSet,
+    relock,
+    deleteSet,
+    setReps,
+    setTime,
+    finish,
+    backToLog,
+    fixSet,
+    setMemo,
+    save,
+    copyRecord,
+    discard,
+    startOver,
   };
 }
 

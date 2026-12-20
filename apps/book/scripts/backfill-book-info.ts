@@ -124,7 +124,9 @@ async function main() {
     console.log(`- ${b.title}: ${notes.join(' / ')}`);
   }
 
-  console.log(`\n${apply ? '채움' : '채울 수 있음'}: ${filled}권 / 확인 필요(자료 없음·실패): ${notFound.length}권 / ISBN 없어 건너뜀(--isbn으로 지정 필요): ${skipped.length}권`);
+  console.log(
+    `\n${apply ? '채움' : '채울 수 있음'}: ${filled}권 / 확인 필요(자료 없음·실패): ${notFound.length}권 / ISBN 없어 건너뜀(--isbn으로 지정 필요): ${skipped.length}권`,
+  );
   if (notFound.length) console.log('\n자료 없음·실패:\n' + notFound.map((t) => `  · ${t}`).join('\n'));
   if (skipped.length) console.log('\nISBN 없음(직접 채워야 함):\n' + skipped.map((t) => `  · ${t}`).join('\n'));
 }

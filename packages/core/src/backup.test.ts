@@ -47,7 +47,9 @@ describe('parseBackup', () => {
   it('JSON이 아니거나 형식이 다르면 이유와 함께 거절', () => {
     expect(() => parseBackup('not json')).toThrow('JSON');
     expect(() => parseBackup(JSON.stringify({ version: 2, createdAt: 'x', tables: empty }), required)).toThrow('형식');
-    expect(() => parseBackup(JSON.stringify({ version: 1, createdAt: 'x', tables: { ...empty, ratings: undefined } }), required)).toThrow('ratings');
+    expect(() => parseBackup(JSON.stringify({ version: 1, createdAt: 'x', tables: { ...empty, ratings: undefined } }), required)).toThrow(
+      'ratings',
+    );
   });
 });
 
@@ -98,7 +100,11 @@ describe('fetchAllRows 페이지 읽기', () => {
     const rows = await fetchAllRows(db, { name: 't', conflictKey: 'id' });
     expect(rows).toHaveLength(2500);
     expect(new Set(rows.map((r) => r.id)).size).toBe(2500);
-    expect(calls).toEqual([[0, 999], [1000, 1999], [2000, 2999]]);
+    expect(calls).toEqual([
+      [0, 999],
+      [1000, 1999],
+      [2000, 2999],
+    ]);
   });
   it('정확히 페이지 크기만큼이면 빈 페이지를 한 번 더 읽고 끝낸다', async () => {
     const { db, calls } = fake(1000);
@@ -158,8 +164,18 @@ describe('splitLegacyQuotes (옛 백업의 평점당 문장 1개 → book_quotes
 describe('dropLegacyMeetingPlace (옛 백업의 모임 장소 열 버리기)', () => {
   const wrap = (tables: Record<string, Record<string, unknown>[]>) => ({ version: 1 as const, createdAt: 'x', tables });
   it('book_meetings 행의 place 열을 지우고 나머지는 그대로 둔다', () => {
-    const out = dropLegacyMeetingPlace(wrap({ book_meetings: [{ id: 'm1', number: 1, place: '디스코드', questions: 'q' }, { id: 'm2', number: 2, place: null }] }));
-    expect(out.tables.book_meetings).toEqual([{ id: 'm1', number: 1, questions: 'q' }, { id: 'm2', number: 2 }]);
+    const out = dropLegacyMeetingPlace(
+      wrap({
+        book_meetings: [
+          { id: 'm1', number: 1, place: '디스코드', questions: 'q' },
+          { id: 'm2', number: 2, place: null },
+        ],
+      }),
+    );
+    expect(out.tables.book_meetings).toEqual([
+      { id: 'm1', number: 1, questions: 'q' },
+      { id: 'm2', number: 2 },
+    ]);
   });
   it('다른 테이블의 place 열은 건드리지 않는다', () => {
     const t = wrap({ book_meetings: [{ id: 'm1' }], other: [{ place: 'x' }] });
@@ -176,8 +192,18 @@ describe('dropLegacyMeetingPlace (옛 백업의 모임 장소 열 버리기)', (
 describe('dropLegacyMeetingQuestions (옛 백업의 발제 질문 열 버리기)', () => {
   const wrap = (tables: Record<string, Record<string, unknown>[]>) => ({ version: 1 as const, createdAt: 'x', tables });
   it('book_meetings 행의 questions 열을 지우고 나머지는 그대로 둔다', () => {
-    const out = dropLegacyMeetingQuestions(wrap({ book_meetings: [{ id: 'm1', number: 1, questions: '질문' }, { id: 'm2', number: 2, questions: null }] }));
-    expect(out.tables.book_meetings).toEqual([{ id: 'm1', number: 1 }, { id: 'm2', number: 2 }]);
+    const out = dropLegacyMeetingQuestions(
+      wrap({
+        book_meetings: [
+          { id: 'm1', number: 1, questions: '질문' },
+          { id: 'm2', number: 2, questions: null },
+        ],
+      }),
+    );
+    expect(out.tables.book_meetings).toEqual([
+      { id: 'm1', number: 1 },
+      { id: 'm2', number: 2 },
+    ]);
   });
   it('place와 questions가 둘 다 있던 아주 옛 백업도 questions만 이 함수가 지운다', () => {
     const out = dropLegacyMeetingQuestions(wrap({ book_meetings: [{ id: 'm1', place: 'x', questions: 'q' }] }));

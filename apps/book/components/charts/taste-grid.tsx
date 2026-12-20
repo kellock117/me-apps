@@ -35,16 +35,30 @@ export function TasteGrid({ members, cells, highlightId }: { members: Col[]; cel
                 </th>
                 {members.map((col) => {
                   const r = cells.find((c) => c.rowId === row.id && c.colId === col.id)!.result;
-                  if (r === 'self') return <td key={col.id} className="h-12 rounded-md bg-line/40 text-center text-muted" aria-label="본인">·</td>;
+                  if (r === 'self')
+                    return (
+                      <td key={col.id} className="h-12 rounded-md bg-line/40 text-center text-muted" aria-label="본인">
+                        ·
+                      </td>
+                    );
                   if (r.status === 'insufficient')
                     return (
-                      <td key={col.id} title={`${row.name}·${col.name}: 공통 책 ${r.commonCount}권`} className="h-12 rounded-md border border-dashed border-line text-center text-[11px] leading-tight text-muted">
+                      <td
+                        key={col.id}
+                        title={`${row.name}·${col.name}: 공통 책 ${r.commonCount}권`}
+                        className="h-12 rounded-md border border-dashed border-line text-center text-[11px] leading-tight text-muted"
+                      >
                         데이터 부족
                       </td>
                     );
                   const mix = Math.round(8 + (1 - Math.min(r.distance, 4.5) / 4.5) * 37);
                   return (
-                    <td key={col.id} title={`${row.name}·${col.name}: 거리 ${fmtScore(r.distance, 2)} (공통 ${r.commonCount}권)`} className="h-12 rounded-md text-center font-semibold tabular-nums" style={{ backgroundColor: `color-mix(in srgb, var(--accent) ${mix}%, var(--surface))` }}>
+                    <td
+                      key={col.id}
+                      title={`${row.name}·${col.name}: 거리 ${fmtScore(r.distance, 2)} (공통 ${r.commonCount}권)`}
+                      className="h-12 rounded-md text-center font-semibold tabular-nums"
+                      style={{ backgroundColor: `color-mix(in srgb, var(--accent) ${mix}%, var(--surface))` }}
+                    >
                       {fmtScore(r.distance, 2)}
                     </td>
                   );

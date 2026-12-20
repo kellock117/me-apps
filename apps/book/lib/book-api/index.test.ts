@@ -47,7 +47,9 @@ describe('searchBooks', () => {
     const calls: string[] = [];
     vi.stubGlobal('fetch', async (u: URL | string) => {
       calls.push(String(u));
-      return String(u).includes('dapi.kakao.com') ? new Response(JSON.stringify(noIsbn)) : new Response(JSON.stringify({ docs: [{ PAGE: '448' }] }));
+      return String(u).includes('dapi.kakao.com')
+        ? new Response(JSON.stringify(noIsbn))
+        : new Response(JSON.stringify({ docs: [{ PAGE: '448' }] }));
     });
     const books = await searchBooks('1984');
     expect(books.length).toBeGreaterThan(0);

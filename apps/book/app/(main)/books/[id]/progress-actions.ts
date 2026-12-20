@@ -25,7 +25,11 @@ export async function saveProgress(_prev: ProgressState, formData: FormData): Pr
   const me = await getCurrentMember();
   if (!me) redirect('/who');
 
-  const parsed = progressInputSchema.safeParse({ bookId: str(formData.get('bookId')), week: str(formData.get('week')), pages: str(formData.get('pages')) });
+  const parsed = progressInputSchema.safeParse({
+    bookId: str(formData.get('bookId')),
+    week: str(formData.get('week')),
+    pages: str(formData.get('pages')),
+  });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? FAIL };
   const { bookId, week, pages } = parsed.data;
 
@@ -41,9 +45,7 @@ export async function saveProgress(_prev: ProgressState, formData: FormData): Pr
   if (!book) return { error: '없는 책이에요' };
   if (book.status !== 'reading') return { error: '읽는 중인 책에만 적을 수 있어요' };
 
-  const thisMeeting = meetingsRes.data
-    .filter((m) => m.book_id === bookId)
-    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  const thisMeeting = meetingsRes.data.filter((m) => m.book_id === bookId).sort((a, b) => b.date.localeCompare(a.date))[0];
   if (!thisMeeting) return { error: '모임을 먼저 정해 주세요' };
   const prev = previousMeetingDate(
     meetingsRes.data.map((m) => m.date),
@@ -58,11 +60,17 @@ export async function saveProgress(_prev: ProgressState, formData: FormData): Pr
   const previous = previousPages(mineRes.data, week);
   const check = checkProgress(pages, { totalPages: book.pages, previous });
   if (!check.ok) {
-    const message = { 'over-total': `이 책은 ${book.pages}쪽까지예요`, decreased: `앞 주차(${previous}쪽)보다 적게 적을 수 없어요`, invalid: '읽은 쪽수를 0 이상의 숫자로 적어 주세요' };
+    const message = {
+      'over-total': `이 책은 ${book.pages}쪽까지예요`,
+      decreased: `앞 주차(${previous}쪽)보다 적게 적을 수 없어요`,
+      invalid: '읽은 쪽수를 0 이상의 숫자로 적어 주세요',
+    };
     return { error: message[check.error] };
   }
 
-  const { error } = await db.from('book_reading_progress').upsert({ book_id: bookId, member_id: me.id, week, pages }, { onConflict: 'book_id,member_id,week' });
+  const { error } = await db
+    .from('book_reading_progress')
+    .upsert({ book_id: bookId, member_id: me.id, week, pages }, { onConflict: 'book_id,member_id,week' });
   if (error) return { error: FAIL };
 
   revalidatePath('/', 'layout'); // 브라우저 라우터 캐시를 비워 바로 새 데이터를 보여 준다

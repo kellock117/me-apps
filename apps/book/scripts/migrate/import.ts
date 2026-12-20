@@ -116,7 +116,11 @@ export async function importSnapshot(db: Db, snap: Snapshot, log: (s: string) =>
       bookIds.set(b.id, existingId);
     } else {
       const row = check(
-        await db.from('book_books').insert({ ...payload, title: b.title, info_source: 'manual' }).select('id').single(),
+        await db
+          .from('book_books')
+          .insert({ ...payload, title: b.title, info_source: 'manual' })
+          .select('id')
+          .single(),
         `책 추가(${b.title})`,
       );
       bookIds.set(b.id, row.id);
@@ -168,7 +172,10 @@ export async function importSnapshot(db: Db, snap: Snapshot, log: (s: string) =>
     mt.attendeeIds.map((mid) => ({ meeting_id: meetingIds.get(mt.id)!, member_id: member(mid, `${mt.title} 참석자`)! })),
   );
   if (attendees.length) {
-    ok(await db.from('book_meeting_attendees').upsert(attendees, { onConflict: 'meeting_id,member_id', ignoreDuplicates: true }), 'book_meeting_attendees');
+    ok(
+      await db.from('book_meeting_attendees').upsert(attendees, { onConflict: 'meeting_id,member_id', ignoreDuplicates: true }),
+      'book_meeting_attendees',
+    );
   }
   log(`참석 기록 ${attendees.length}건 반영`);
 
@@ -176,8 +183,13 @@ export async function importSnapshot(db: Db, snap: Snapshot, log: (s: string) =>
   const bookTitleByNotionId = new Map(snap.books.map((b) => [b.id, b.title]));
   const ratingRows = snap.ratings.map((r, i) => {
     if (r.score == null) throw new Error(`평점 #${i + 1}에 별점이 없음`);
-    if (r.score < 0.5 || r.score > 5 || (r.score * 2) % 1 !== 0) throw new Error(`평점 #${i + 1}의 별점 ${r.score}은 0.5~5, 0.5 단위가 아님`);
-    const oneLiner = cleanOneLiner(r.oneLiner, r.memberId ? memberName.get(r.memberId) : undefined, r.bookId ? bookTitleByNotionId.get(r.bookId) : undefined);
+    if (r.score < 0.5 || r.score > 5 || (r.score * 2) % 1 !== 0)
+      throw new Error(`평점 #${i + 1}의 별점 ${r.score}은 0.5~5, 0.5 단위가 아님`);
+    const oneLiner = cleanOneLiner(
+      r.oneLiner,
+      r.memberId ? memberName.get(r.memberId) : undefined,
+      r.bookId ? bookTitleByNotionId.get(r.bookId) : undefined,
+    );
     if (oneLiner && oneLiner.length > 80) throw new Error(`평점 #${i + 1}의 한 줄 평이 80자를 넘음`);
     return {
       book_id: book(r.bookId, `평점 #${i + 1} 책`)!,
@@ -203,7 +215,15 @@ export async function importSnapshot(db: Db, snap: Snapshot, log: (s: string) =>
 }
 
 export async function countRows(db: Db) {
-  const tables = ['book_members', 'book_books', 'book_interests', 'book_meetings', 'book_meeting_attendees', 'book_ratings', 'book_quotes'] as const;
+  const tables = [
+    'book_members',
+    'book_books',
+    'book_interests',
+    'book_meetings',
+    'book_meeting_attendees',
+    'book_ratings',
+    'book_quotes',
+  ] as const;
   const out: Record<string, number> = {};
   for (const t of tables) {
     const { count, error } = await db.from(t).select('*', { count: 'exact', head: true });

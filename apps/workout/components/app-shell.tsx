@@ -27,7 +27,15 @@ const MAP_KEY = 'workout-map-entry';
 /** 지도의 처음 항목: 하체 첫 종목 (목록 0번은 "하체 데이 전체") */
 const DEFAULT_ENTRY = MAP_ENTRIES[1]!.key;
 
-export default function AppShell({ serverDraft, prevByPart, guest = false }: { serverDraft: Session | null; prevByPart: Record<Part, PrevInfo>; guest?: boolean }) {
+export default function AppShell({
+  serverDraft,
+  prevByPart,
+  guest = false,
+}: {
+  serverDraft: Session | null;
+  prevByPart: Record<Part, PrevInfo>;
+  guest?: boolean;
+}) {
   const overlays = useOverlays();
   const w = useWorkout({ serverDraft, prevByPart, ui: overlays });
   const [tab, setTab] = useState<Tab>(guest ? 'map' : 'log');

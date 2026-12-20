@@ -36,7 +36,13 @@ function Err({ msgs }: { msgs?: string[] }) {
  */
 const EMPTY: Record<string, never> = {};
 
-export function BookFields({ errors = EMPTY, values: serverValues = EMPTY }: { errors?: Record<string, string[]>; values?: Record<string, string> }) {
+export function BookFields({
+  errors = EMPTY,
+  values: serverValues = EMPTY,
+}: {
+  errors?: Record<string, string[]>;
+  values?: Record<string, string>;
+}) {
   // 오류로 돌아왔을 때(values가 있을 때)는 이미 고른 상태로 연다
   const [picked, setPickedRaw] = useState<Picked | null>(serverValues.title !== undefined ? { candidate: null } : null);
   // 서버가 돌려준 입력값은 처음 고른 책에만 쓴다. 다시 고르면 새 후보의 값을 쓴다.
@@ -122,12 +128,18 @@ export function BookFields({ errors = EMPTY, values: serverValues = EMPTY }: { e
               {searchError}
             </p>
           )}
-          {!loading && !searchError && results && results.length === 0 && <p className="text-sm text-muted">검색 결과가 없어요. 직접 입력해 보세요.</p>}
+          {!loading && !searchError && results && results.length === 0 && (
+            <p className="text-sm text-muted">검색 결과가 없어요. 직접 입력해 보세요.</p>
+          )}
           {!loading && results && results.length > 0 && (
             <ul className="space-y-2">
               {results.map((c, i) => (
                 <li key={`${c.isbn13 ?? c.title}-${i}`}>
-                  <button type="button" onClick={() => setPicked({ candidate: c })} className="flex min-h-16 w-full gap-3 rounded-xl border border-line bg-surface p-2 text-left">
+                  <button
+                    type="button"
+                    onClick={() => setPicked({ candidate: c })}
+                    className="flex min-h-16 w-full gap-3 rounded-xl border border-line bg-surface p-2 text-left"
+                  >
                     {c.coverUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={c.coverUrl} alt="" className="h-20 w-14 shrink-0 rounded object-cover" />
@@ -148,7 +160,11 @@ export function BookFields({ errors = EMPTY, values: serverValues = EMPTY }: { e
             </ul>
           )}
         </div>
-        <button type="button" onClick={() => setPicked({ candidate: null })} className="min-h-11 text-sm font-medium text-muted underline underline-offset-2">
+        <button
+          type="button"
+          onClick={() => setPicked({ candidate: null })}
+          className="min-h-11 text-sm font-medium text-muted underline underline-offset-2"
+        >
           찾는 책이 없어요 · 직접 입력
         </button>
         <Err msgs={errors.title} />
@@ -194,7 +210,15 @@ export function BookFields({ errors = EMPTY, values: serverValues = EMPTY }: { e
             <label htmlFor="title" className="mb-1 block text-sm font-medium">
               제목 <span className="text-danger">*</span>
             </label>
-            <input id="title" name="title" defaultValue={v('title', c?.title ?? '')} autoComplete="off" readOnly={locked} className={input + lockedInput} aria-invalid={errors.title ? true : undefined} />
+            <input
+              id="title"
+              name="title"
+              defaultValue={v('title', c?.title ?? '')}
+              autoComplete="off"
+              readOnly={locked}
+              className={input + lockedInput}
+              aria-invalid={errors.title ? true : undefined}
+            />
             <Err msgs={errors.title} />
           </div>
         </div>
@@ -204,7 +228,14 @@ export function BookFields({ errors = EMPTY, values: serverValues = EMPTY }: { e
         <label htmlFor="authors" className="mb-1 block text-sm font-medium">
           저자 <span className="font-normal text-muted">(쉼표로 구분)</span>
         </label>
-        <input id="authors" name="authors" defaultValue={v('authors', c?.authors.join(', ') ?? '')} autoComplete="off" readOnly={locked} className={input + lockedInput} />
+        <input
+          id="authors"
+          name="authors"
+          defaultValue={v('authors', c?.authors.join(', ') ?? '')}
+          autoComplete="off"
+          readOnly={locked}
+          className={input + lockedInput}
+        />
         <Err msgs={errors.authors} />
       </div>
 
@@ -213,7 +244,16 @@ export function BookFields({ errors = EMPTY, values: serverValues = EMPTY }: { e
           <label htmlFor="pages" className="mb-1 block text-sm font-medium">
             쪽수 <span className="text-danger">*</span>
           </label>
-          <input id="pages" name="pages" type="number" inputMode="numeric" min={1} max={10000} defaultValue={v('pages', c?.pages ? String(c.pages) : '')} className={input} />
+          <input
+            id="pages"
+            name="pages"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={10000}
+            defaultValue={v('pages', c?.pages ? String(c.pages) : '')}
+            className={input}
+          />
           <Err msgs={errors.pages} />
         </div>
         <div>

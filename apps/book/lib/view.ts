@@ -15,7 +15,8 @@ export async function getView() {
   const bookById = new Map(data.books.map((b) => [b.id, b]));
   const colors = Object.fromEntries(data.members.map((m) => [m.id, m.color]));
   /** 책이 열린 모임(가장 늦은 것). */
-  const meetingOfBook = (bookId: string) => data.meetings.filter((m) => m.book_id === bookId).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const meetingOfBook = (bookId: string) =>
+    data.meetings.filter((m) => m.book_id === bookId).sort((a, b) => b.date.localeCompare(a.date))[0];
   return { data, s, today, memberById, bookById, colors, meetingOfBook };
 }
 

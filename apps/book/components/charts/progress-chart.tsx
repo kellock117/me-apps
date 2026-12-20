@@ -23,7 +23,19 @@ const PROJ = '__proj';
  * 퍼센트·쪽수 보기에서는 오른쪽 위 "?"가 계산 방식 모달을 연다.
  * 책 상세(내 선 하나)와 대시보드(멤버별 선)가 같이 쓴다.
  */
-export function ProgressChart({ series, weeks, totalPages, caption, speeds }: { series: ProgressSeries[]; weeks: number[]; totalPages: number | null; caption: string; speeds?: SpeedRow[] }) {
+export function ProgressChart({
+  series,
+  weeks,
+  totalPages,
+  caption,
+  speeds,
+}: {
+  series: ProgressSeries[];
+  weeks: number[];
+  totalPages: number | null;
+  caption: string;
+  speeds?: SpeedRow[];
+}) {
   const views: View[] = [...(totalPages ? (['percent'] as const) : []), 'pages', ...(speeds ? (['speed'] as const) : [])];
   const [picked, setView] = useState<View>('percent');
   const view: View = views.includes(picked) ? picked : 'pages';
@@ -67,7 +79,17 @@ export function ProgressChart({ series, weeks, totalPages, caption, speeds }: { 
           <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 320, height: 224 }}>
             <LineChart data={data} margin={{ top: 8, right: 16, bottom: 4, left: -8 }}>
               <CartesianGrid stroke="var(--line)" strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="week" type="number" domain={[Math.min(...weeks), Math.max(...weeks)]} ticks={weeks} allowDecimals={false} tickFormatter={(v) => `${v}주`} tick={{ fill: 'var(--muted)', fontSize: 12 }} stroke="var(--line)" padding={{ left: 12, right: 12 }} />
+              <XAxis
+                dataKey="week"
+                type="number"
+                domain={[Math.min(...weeks), Math.max(...weeks)]}
+                ticks={weeks}
+                allowDecimals={false}
+                tickFormatter={(v) => `${v}주`}
+                tick={{ fill: 'var(--muted)', fontSize: 12 }}
+                stroke="var(--line)"
+                padding={{ left: 12, right: 12 }}
+              />
               <YAxis
                 domain={mode === 'percent' ? [0, 100] : [0, totalPages ?? 'auto']}
                 ticks={mode === 'percent' ? [0, 25, 50, 75, 100] : undefined}
@@ -75,14 +97,49 @@ export function ProgressChart({ series, weeks, totalPages, caption, speeds }: { 
                 tick={{ fill: 'var(--muted)', fontSize: 12 }}
                 stroke="var(--line)"
               />
-              {mode === 'pages' && totalPages ? <ReferenceLine y={totalPages} stroke="var(--muted)" strokeDasharray="4 4" label={{ value: '완독', position: 'insideTopLeft', fill: 'var(--muted)', fontSize: 12 }} /> : null}
-              <Tooltip cursor={{ stroke: 'var(--muted)', strokeDasharray: '3 3' }} content={(p) => <ChartTooltip active={p.active} label={p.label} payload={p.payload} unit={unit} nameOf={nameOf} />} />
+              {mode === 'pages' && totalPages ? (
+                <ReferenceLine
+                  y={totalPages}
+                  stroke="var(--muted)"
+                  strokeDasharray="4 4"
+                  label={{ value: '완독', position: 'insideTopLeft', fill: 'var(--muted)', fontSize: 12 }}
+                />
+              ) : null}
+              <Tooltip
+                cursor={{ stroke: 'var(--muted)', strokeDasharray: '3 3' }}
+                content={(p) => <ChartTooltip active={p.active} label={p.label} payload={p.payload} unit={unit} nameOf={nameOf} />}
+              />
               {!single && <Legend iconType="circle" wrapperStyle={{ fontSize: 12, color: 'var(--muted)' }} />}
               {series.map((s) => (
-                <Line key={s.id} name={s.name} dataKey={s.id} type="monotone" stroke={s.color} strokeWidth={2} connectNulls dot={{ r: 5, fill: s.color, stroke: 'var(--surface)', strokeWidth: 2 }} activeDot={{ r: 7 }} isAnimationActive={false} />
+                <Line
+                  key={s.id}
+                  name={s.name}
+                  dataKey={s.id}
+                  type="monotone"
+                  stroke={s.color}
+                  strokeWidth={2}
+                  connectNulls
+                  dot={{ r: 5, fill: s.color, stroke: 'var(--surface)', strokeWidth: 2 }}
+                  activeDot={{ r: 7 }}
+                  isAnimationActive={false}
+                />
               ))}
               {projected.map((s) => (
-                <Line key={s.id + PROJ} name={`${s.name} (예상)`} dataKey={s.id + PROJ} type="monotone" stroke={s.color} strokeWidth={2} strokeDasharray="5 4" strokeOpacity={0.8} connectNulls dot={false} activeDot={false} legendType="none" isAnimationActive={false} />
+                <Line
+                  key={s.id + PROJ}
+                  name={`${s.name} (예상)`}
+                  dataKey={s.id + PROJ}
+                  type="monotone"
+                  stroke={s.color}
+                  strokeWidth={2}
+                  strokeDasharray="5 4"
+                  strokeOpacity={0.8}
+                  connectNulls
+                  dot={false}
+                  activeDot={false}
+                  legendType="none"
+                  isAnimationActive={false}
+                />
               ))}
             </LineChart>
           </ResponsiveContainer>
@@ -106,7 +163,19 @@ type TipItem = { dataKey?: unknown; value?: unknown; color?: string };
  * 툴팁: 주차와 시리즈별 값. 예상선은 "(예상)"을 붙인다.
  * 예상선의 첫 점은 실제 마지막 기록과 같은 값이라, 같은 주차에 실제 값이 있으면 예상 쪽은 뺀다.
  */
-function ChartTooltip({ active, label, payload, unit, nameOf }: { active?: boolean; label?: unknown; payload?: readonly TipItem[]; unit: string; nameOf: (key: string) => string }) {
+function ChartTooltip({
+  active,
+  label,
+  payload,
+  unit,
+  nameOf,
+}: {
+  active?: boolean;
+  label?: unknown;
+  payload?: readonly TipItem[];
+  unit: string;
+  nameOf: (key: string) => string;
+}) {
   if (!active || !payload?.length) return null;
   const withValue = payload.filter((p) => p.value !== undefined && p.value !== null);
   const keys = new Set(withValue.map((p) => String(p.dataKey)));
@@ -141,10 +210,18 @@ function SpeedTable({ rows }: { rows: SpeedRow[] }) {
       <caption className="sr-only">멤버별 읽기 속도(쪽/일)</caption>
       <thead>
         <tr className="border-b border-line text-xs text-muted">
-          <th scope="col" className="py-2 text-left font-medium">멤버</th>
-          <th scope="col" className="py-2 text-right font-medium">하루 평균</th>
-          <th scope="col" className="py-2 text-right font-medium">최근 주</th>
-          <th scope="col" className="py-2 text-right font-medium">모임까지 필요</th>
+          <th scope="col" className="py-2 text-left font-medium">
+            멤버
+          </th>
+          <th scope="col" className="py-2 text-right font-medium">
+            하루 평균
+          </th>
+          <th scope="col" className="py-2 text-right font-medium">
+            최근 주
+          </th>
+          <th scope="col" className="py-2 text-right font-medium">
+            모임까지 필요
+          </th>
         </tr>
       </thead>
       <tbody className="divide-y divide-line">

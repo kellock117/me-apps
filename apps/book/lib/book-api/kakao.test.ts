@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { cleanTitle, parseKakaoDocument, pickCoverUrl, pickIsbn13, type KakaoDocument } from './kakao';
 
 // 실제 응답(2026-11-11 저장)
-const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')) as { documents: KakaoDocument[] };
+const load = (name: string) =>
+  JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')) as { documents: KakaoDocument[] };
 const demian = load('kakao-search-데미안.json');
 const nineteen = load('kakao-search-1984.json');
 

@@ -12,8 +12,24 @@ export const PART_LABEL: Record<Part, string> = { lower: '하체', upper: '상�
 export const PARTS: Part[] = ['lower', 'upper'];
 
 export type MuscleKey =
-  | 'pec' | 'fdelt' | 'sdelt' | 'rdelt' | 'biceps' | 'triceps' | 'abs' | 'obl' | 'hipflex'
-  | 'quads' | 'adduct' | 'calves' | 'traps' | 'lats' | 'midback' | 'erector' | 'glutes' | 'hams';
+  | 'pec'
+  | 'fdelt'
+  | 'sdelt'
+  | 'rdelt'
+  | 'biceps'
+  | 'triceps'
+  | 'abs'
+  | 'obl'
+  | 'hipflex'
+  | 'quads'
+  | 'adduct'
+  | 'calves'
+  | 'traps'
+  | 'lats'
+  | 'midback'
+  | 'erector'
+  | 'glutes'
+  | 'hams';
 
 /** 근육 키 → [일상 이름, 해부학 이름] */
 export const MUSCLE_NAMES: Record<MuscleKey, [string, string]> = {
@@ -60,30 +76,101 @@ export interface Exercise {
 }
 
 export const EXERCISES: Exercise[] = [
-  { name: '불가리안 스플릿 스쿼트', part: 'lower', short: '불가리안', area: '허벅지·엉덩이', scheme: '좌우 8~12회 × 3~4세트', defaultReps: 8, unit: '회',
+  {
+    name: '불가리안 스플릿 스쿼트',
+    part: 'lower',
+    short: '불가리안',
+    area: '허벅지·엉덩이',
+    scheme: '좌우 8~12회 × 3~4세트',
+    defaultReps: 8,
+    unit: '회',
     lv: { quads: 3, glutes: 3, adduct: 2, hams: 1, abs: 1 },
-    tips: ['앞무릎이 안쪽으로 무너지지 않게 발끝 방향과 맞추기', '상체를 살짝 숙이면 엉덩이, 세우면 앞허벅지에 더 걸려요', '뒷발은 올려두기만 하고 힘은 앞발로'] },
-  { name: '템포 스쿼트', part: 'lower', area: '허벅지', scheme: '12~15회 × 3세트, 내릴 때 3초', defaultReps: 12, unit: '회',
+    tips: [
+      '앞무릎이 안쪽으로 무너지지 않게 발끝 방향과 맞추기',
+      '상체를 살짝 숙이면 엉덩이, 세우면 앞허벅지에 더 걸려요',
+      '뒷발은 올려두기만 하고 힘은 앞발로',
+    ],
+  },
+  {
+    name: '템포 스쿼트',
+    part: 'lower',
+    area: '허벅지',
+    scheme: '12~15회 × 3세트, 내릴 때 3초',
+    defaultReps: 12,
+    unit: '회',
     lv: { quads: 3, glutes: 2, adduct: 2, hams: 1, erector: 1, abs: 1 },
-    tips: ['내려갈 때 3초를 정확히 세기', '바닥에서 튕기지 말고 잠깐 멈췄다 올라오기', '허리가 말리면 깊이를 줄이기'] },
-  { name: '한 다리 루마니안 데드리프트', part: 'lower', short: '한 다리 RDL', area: '뒷허벅지·엉덩이', scheme: '좌우 10회 × 3세트', defaultReps: 10, unit: '회',
+    tips: ['내려갈 때 3초를 정확히 세기', '바닥에서 튕기지 말고 잠깐 멈췄다 올라오기', '허리가 말리면 깊이를 줄이기'],
+  },
+  {
+    name: '한 다리 루마니안 데드리프트',
+    part: 'lower',
+    short: '한 다리 RDL',
+    area: '뒷허벅지·엉덩이',
+    scheme: '좌우 10회 × 3세트',
+    defaultReps: 10,
+    unit: '회',
     lv: { hams: 3, glutes: 3, erector: 2, abs: 1, obl: 1 },
-    tips: ['무릎은 살짝 굽힌 채 고정하고 엉덩이를 뒤로 빼기', '등은 곧게, 골반은 수평 유지', '흔들리면 벽이나 의자를 가볍게 짚어도 괜찮아요'] },
-  { name: '한 발 카프 레이즈', part: 'lower', short: '카프 레이즈', area: '종아리', scheme: '좌우 15~20회 × 3세트', defaultReps: 15, unit: '회',
+    tips: [
+      '무릎은 살짝 굽힌 채 고정하고 엉덩이를 뒤로 빼기',
+      '등은 곧게, 골반은 수평 유지',
+      '흔들리면 벽이나 의자를 가볍게 짚어도 괜찮아요',
+    ],
+  },
+  {
+    name: '한 발 카프 레이즈',
+    part: 'lower',
+    short: '카프 레이즈',
+    area: '종아리',
+    scheme: '좌우 15~20회 × 3세트',
+    defaultReps: 15,
+    unit: '회',
     lv: { calves: 3 },
-    tips: ['계단 끝에서 하면 가동범위가 커져요', '맨 위에서 1초 멈추고 천천히 내려오기', '무릎을 펴면 비복근, 살짝 굽히면 가자미근 비중이 커져요'] },
-  { name: '템포 푸시업', part: 'upper', area: '가슴', scheme: '한계 직전까지 × 4세트, 내릴 때 3초', defaultReps: 10, unit: '회',
+    tips: [
+      '계단 끝에서 하면 가동범위가 커져요',
+      '맨 위에서 1초 멈추고 천천히 내려오기',
+      '무릎을 펴면 비복근, 살짝 굽히면 가자미근 비중이 커져요',
+    ],
+  },
+  {
+    name: '템포 푸시업',
+    part: 'upper',
+    area: '가슴',
+    scheme: '한계 직전까지 × 4세트, 내릴 때 3초',
+    defaultReps: 10,
+    unit: '회',
     lv: { pec: 3, fdelt: 2, triceps: 2, abs: 1 },
-    tips: ['내려갈 때 3초, 올라올 때 1초', '팔꿈치는 몸통에서 45도 정도', '몸은 판자처럼 일직선 유지'] },
-  { name: '턱걸이', part: 'upper', area: '등', scheme: '4세트', defaultReps: 5, unit: '회',
+    tips: ['내려갈 때 3초, 올라올 때 1초', '팔꿈치는 몸통에서 45도 정도', '몸은 판자처럼 일직선 유지'],
+  },
+  {
+    name: '턱걸이',
+    part: 'upper',
+    area: '등',
+    scheme: '4세트',
+    defaultReps: 5,
+    unit: '회',
     lv: { lats: 3, biceps: 2, midback: 2, rdelt: 2, traps: 1, erector: 1, abs: 1 },
-    tips: ['팔꿈치를 옆구리 쪽으로 끌어내리는 느낌', '어깨가 귀 쪽으로 으쓱하지 않게 견갑골부터 내리기', '내려올 때도 천천히 버티기'] },
-  { name: '파이크 푸시업', part: 'upper', area: '어깨', scheme: '8~12회 × 3세트', defaultReps: 8, unit: '회',
+    tips: ['팔꿈치를 옆구리 쪽으로 끌어내리는 느낌', '어깨가 귀 쪽으로 으쓱하지 않게 견갑골부터 내리기', '내려올 때도 천천히 버티기'],
+  },
+  {
+    name: '파이크 푸시업',
+    part: 'upper',
+    area: '어깨',
+    scheme: '8~12회 × 3세트',
+    defaultReps: 8,
+    unit: '회',
     lv: { fdelt: 3, sdelt: 2, triceps: 2, pec: 1, traps: 1, abs: 1 },
-    tips: ['엉덩이를 높여 역V자 자세 만들기', '머리는 손 사이보다 약간 앞쪽으로', '발을 의자에 올리면 강도가 올라가요'] },
-  { name: '친업', part: 'upper', area: '이두', scheme: '3세트', defaultReps: 5, unit: '회',
+    tips: ['엉덩이를 높여 역V자 자세 만들기', '머리는 손 사이보다 약간 앞쪽으로', '발을 의자에 올리면 강도가 올라가요'],
+  },
+  {
+    name: '친업',
+    part: 'upper',
+    area: '이두',
+    scheme: '3세트',
+    defaultReps: 5,
+    unit: '회',
     lv: { biceps: 3, lats: 3, midback: 2, rdelt: 1, abs: 1 },
-    tips: ['손바닥이 나를 보게 어깨너비로 잡기', '팔꿈치를 앞으로 모아 이두에 힘을 싣기', '내려올 때 2~3초 버티고 팔을 끝까지 펴기'] },
+    tips: ['손바닥이 나를 보게 어깨너비로 잡기', '팔꿈치를 앞으로 모아 이두에 힘을 싣기', '내려올 때 2~3초 버티고 팔을 끝까지 펴기'],
+  },
 ];
 
 /** 이름으로 종목 찾기 (없으면 undefined) */
@@ -122,8 +209,16 @@ function dayEntry(part: Part): MapEntry {
     lv,
     tips:
       part === 'lower'
-        ? ['앞허벅지·엉덩이·뒷허벅지·종아리까지 하체 전체를 고르게 써요', '한 다리 운동이 많아서 좌우 균형과 코어도 함께 단련돼요', '다음 날 근육통이 심하면 하루 쉬거나 상체 데이로']
-        : ['미는 운동(가슴·어깨·삼두)이 당기는 운동(등·이두)보다 많아요', '어깨 건강을 위해 당기기 볼륨을 충분히 챙기세요', '어깨 뒤쪽은 당기기로만 자극돼요'],
+        ? [
+            '앞허벅지·엉덩이·뒷허벅지·종아리까지 하체 전체를 고르게 써요',
+            '한 다리 운동이 많아서 좌우 균형과 코어도 함께 단련돼요',
+            '다음 날 근육통이 심하면 하루 쉬거나 상체 데이로',
+          ]
+        : [
+            '미는 운동(가슴·어깨·삼두)이 당기는 운동(등·이두)보다 많아요',
+            '어깨 건강을 위해 당기기 볼륨을 충분히 챙기세요',
+            '어깨 뒤쪽은 당기기로만 자극돼요',
+          ],
   };
 }
 

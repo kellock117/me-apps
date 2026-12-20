@@ -3,7 +3,15 @@ import { ProgressRow } from '@/components/progress-row';
 import { Card, Section } from '@me/ui/section';
 import { fmtDate, fmtPerDay } from '@/lib/format';
 import { ProgressChart } from '@/components/charts/progress-chart';
-import { currentWeek, isWeekOpen, previousMeetingDate, progressPoints, projectionPoints, readingSpeed, weekSchedule } from '@/lib/reading-progress';
+import {
+  currentWeek,
+  isWeekOpen,
+  previousMeetingDate,
+  progressPoints,
+  projectionPoints,
+  readingSpeed,
+  weekSchedule,
+} from '@/lib/reading-progress';
 
 type Props = {
   book: { id: string; status: string; pages: number | null };
@@ -51,7 +59,12 @@ export function ReadingProgressSection({ book, meeting, meetingDates, mine, toda
         </Card>
         {points.length > 0 && (
           <Card className="mb-3">
-            <ProgressChart series={[{ id: 'me', name: '나', color: 'var(--accent)', points, projection }]} weeks={schedule.map((w) => w.week)} totalPages={book.pages} caption="내 읽기 진도" />
+            <ProgressChart
+              series={[{ id: 'me', name: '나', color: 'var(--accent)', points, projection }]}
+              weeks={schedule.map((w) => w.week)}
+              totalPages={book.pages}
+              caption="내 읽기 진도"
+            />
           </Card>
         )}
         <Card className="py-2">

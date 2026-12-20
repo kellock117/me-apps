@@ -17,7 +17,12 @@ export const bookFieldsSchema = z.object({
     .string()
     .trim()
     .transform((s) => (s === '' ? null : s))
-    .pipe(z.string().regex(/^\d{13}$/, 'ISBN은 13자리 숫자예요').nullable()),
+    .pipe(
+      z
+        .string()
+        .regex(/^\d{13}$/, 'ISBN은 13자리 숫자예요')
+        .nullable(),
+    ),
   pages: pagesField.pipe(z.number('쪽수를 입력해 주세요')), // 새 책은 쪽수 필수(관리자 수정 폼은 선택)
   genre: genreField.pipe(z.enum(GENRES, '장르를 선택해 주세요')), // 새 책은 장르 필수(관리자 수정 폼은 선택)
   description: optional(3000),

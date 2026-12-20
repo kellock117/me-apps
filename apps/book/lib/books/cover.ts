@@ -19,7 +19,8 @@ export function isAllowedCoverUrl(raw: string): boolean {
 }
 
 /** 표지를 내려받아 Storage covers/{bookId}.{ext}에 저장하고 경로를 돌려준다. 실패하면 null(자동 표지를 쓴다). */
-export async function copyCover(db: SupabaseClient<any, any, any>, bookId: string, url: string): Promise<string | null> { // eslint-disable-line @typescript-eslint/no-explicit-any
+export async function copyCover(db: SupabaseClient<any, any, any>, bookId: string, url: string): Promise<string | null> {
+  // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!isAllowedCoverUrl(url)) return null;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(8000), redirect: 'error' });

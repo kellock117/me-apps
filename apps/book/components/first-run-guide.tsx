@@ -6,7 +6,11 @@ import { decideGuide, DEV_ALWAYS_KEY, GUIDE_KEYS, OPEN_INSTALL_GUIDE, type Guide
 
 /** 단계별 설치 사진(public/guide). 설명 그림(SVG). 실제 iPhone 화면 사진으로 바꿔도 된다(파일만 교체). */
 const INSTALL_STEPS = [
-  { image: '/guide/install-1.svg', title: '아래의 공유 버튼을 눌러요', body: 'Safari 화면 맨 아래에 있는 네모에 화살표가 있는 모양이에요.' },
+  {
+    image: '/guide/install-1.svg',
+    title: '아래의 공유 버튼을 눌러요',
+    body: 'Safari 화면 맨 아래에 있는 네모에 화살표가 있는 모양이에요.',
+  },
   { image: '/guide/install-2.svg', title: '"홈 화면에 추가"를 골라요', body: '목록을 위로 밀면 보여요.' },
   { image: '/guide/install-3.svg', title: '오른쪽 위 "추가"를 눌러요', body: '홈 화면에 생긴 아이콘으로 다시 열면 끝이에요.' },
 ];
@@ -53,15 +57,22 @@ export function FirstRunGuide({ publicKey, savedEndpoints }: { publicKey: string
       (s) => {
         // 개발 서버에서는 관리 화면 스위치가 꺼지지 않는 한 "닫았다" 기록을 무시하고 항상 띄운다(운영 빌드에서는 이 줄이 빠진다)
         const always = process.env.NODE_ENV !== 'production' && !devAlwaysOff();
-        if (alive) setGuide(decideGuide(s, always ? { install: false, ask: false } : { install: read(GUIDE_KEYS.install), ask: read(GUIDE_KEYS.ask) }, isMobile()));
+        if (alive)
+          setGuide(
+            decideGuide(
+              s,
+              always ? { install: false, ask: false } : { install: read(GUIDE_KEYS.install), ask: read(GUIDE_KEYS.ask) },
+              isMobile(),
+            ),
+          );
       },
       () => {},
     );
     return () => {
       alive = false;
     };
-  // 레이아웃이 다시 그려질 때마다 savedEndpoints는 내용이 같아도 새 배열이라, 값(문자열)으로 비교해 내용이 바뀔 때만 다시 판정한다
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- savedEndpoints는 위 이유로 일부러 뺀다(endpointsKey가 그 내용)
+    // 레이아웃이 다시 그려질 때마다 savedEndpoints는 내용이 같아도 새 배열이라, 값(문자열)으로 비교해 내용이 바뀔 때만 다시 판정한다
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- savedEndpoints는 위 이유로 일부러 뺀다(endpointsKey가 그 내용)
   }, [endpointsKey]);
 
   useEffect(() => {
@@ -128,7 +139,9 @@ export function FirstRunGuide({ publicKey, savedEndpoints }: { publicKey: string
           </h2>
           {declined ? (
             <>
-              <p className="text-sm text-muted">화면 위쪽의 🔔 아이콘을 누르면 맨 아래에 "이 기기에서 알림 켜기"가 있어요. 언제든 켤 수 있어요.</p>
+              <p className="text-sm text-muted">
+                화면 위쪽의 🔔 아이콘을 누르면 맨 아래에 "이 기기에서 알림 켜기"가 있어요. 언제든 켤 수 있어요.
+              </p>
               <button type="button" onClick={close} className={`${btn} bg-accent text-accent-ink`}>
                 알겠어요
               </button>
@@ -155,7 +168,12 @@ export function FirstRunGuide({ publicKey, savedEndpoints }: { publicKey: string
                   <button type="button" disabled={pending} onClick={allow} className={`${btn} bg-accent text-accent-ink`}>
                     알림 켜기
                   </button>
-                  <button type="button" disabled={pending} onClick={() => (mark(GUIDE_KEYS.ask), setDeclined(true))} className={`${btn} text-muted`}>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => (mark(GUIDE_KEYS.ask), setDeclined(true))}
+                    className={`${btn} text-muted`}
+                  >
                     아니요
                   </button>
                 </div>
@@ -170,7 +188,10 @@ export function FirstRunGuide({ publicKey, savedEndpoints }: { publicKey: string
           </h2>
           <div className="rounded-xl bg-accent/10 p-3 text-sm">
             <p className="font-semibold">왜 추가하나요?</p>
-            <p className="mt-1 text-muted">iPhone은 홈 화면에 추가한 앱에서만 알림을 받을 수 있어요. 추가하면 진도·별점 마감, 모임 날짜를 앱을 열지 않아도 알려 드려요. 앱처럼 바로 열리는 것은 덤이에요.</p>
+            <p className="mt-1 text-muted">
+              iPhone은 홈 화면에 추가한 앱에서만 알림을 받을 수 있어요. 추가하면 진도·별점 마감, 모임 날짜를 앱을 열지 않아도 알려 드려요.
+              앱처럼 바로 열리는 것은 덤이에요.
+            </p>
           </div>
           <ol className="space-y-5">
             {INSTALL_STEPS.map((step, i) => (
@@ -180,7 +201,15 @@ export function FirstRunGuide({ publicKey, savedEndpoints }: { publicKey: string
                 </p>
                 <p className="text-sm text-muted">{step.body}</p>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={step.image} alt={`${i + 1}단계: ${step.title}`} width={280} height={400} loading="lazy" onError={(e) => (e.currentTarget.hidden = true)} className="mx-auto max-h-96 w-auto rounded-xl border border-line" />
+                <img
+                  src={step.image}
+                  alt={`${i + 1}단계: ${step.title}`}
+                  width={280}
+                  height={400}
+                  loading="lazy"
+                  onError={(e) => (e.currentTarget.hidden = true)}
+                  className="mx-auto max-h-96 w-auto rounded-xl border border-line"
+                />
               </li>
             ))}
           </ol>

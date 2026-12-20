@@ -40,9 +40,16 @@ export function Toast({ messages }: { messages: Record<string, string> }) {
   }, [code]);
 
   return (
-    <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4">
+    <div
+      aria-live="polite"
+      role="status"
+      className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4"
+    >
       {items.map((t) => (
-        <div key={t.id} className="pointer-events-auto flex items-center gap-3 rounded-full bg-ink py-3 pl-5 pr-3 text-sm font-medium text-paper shadow-lg">
+        <div
+          key={t.id}
+          className="pointer-events-auto flex items-center gap-3 rounded-full bg-ink py-3 pl-5 pr-3 text-sm font-medium text-paper shadow-lg"
+        >
           <span>{t.text}</span>
           <button
             type="button"

@@ -14,7 +14,12 @@ import {
 export type HeatmapRow = { bookId: string; title: string; cells: { memberId: string; score: number | null }[] };
 
 /** C1: 행 = 완료 책, 열 = 활동 멤버. 평점이 없는 칸은 score null("대기"). */
-export function heatmapRows(books: StatsBook[], members: StatsMember[], ratings: StatsRating[], order: (b: StatsBook) => string = () => ''): HeatmapRow[] {
+export function heatmapRows(
+  books: StatsBook[],
+  members: StatsMember[],
+  ratings: StatsRating[],
+  order: (b: StatsBook) => string = () => '',
+): HeatmapRow[] {
   const active = members.filter((m) => m.status === 'active').sort((a, b) => a.rotationOrder - b.rotationOrder);
   return books
     .filter((b) => b.status === 'done')
@@ -37,7 +42,11 @@ export function bookMemberScores(bookId: string, members: StatsMember[], ratings
 export type TrendPoint = { number: number; avg: number; n: number; title: string };
 
 /** C3: 모임 회차별 평균 별점. 책이 없거나 평점이 하나도 없는 회차는 점을 찍지 않고 skipped에 넣는다. */
-export function meetingTrend(meetings: StatsMeeting[], books: StatsBook[], ratings: StatsRating[]): { points: TrendPoint[]; skipped: number[] } {
+export function meetingTrend(
+  meetings: StatsMeeting[],
+  books: StatsBook[],
+  ratings: StatsRating[],
+): { points: TrendPoint[]; skipped: number[] } {
   const points: TrendPoint[] = [];
   const skipped: number[] = [];
   for (const m of [...meetings].sort((a, b) => a.number - b.number)) {
@@ -78,6 +87,7 @@ export type TasteCell = { rowId: string; colId: string; result: TasteDistance | 
 export function tasteMatrix(members: StatsMember[], ratings: StatsRating[]): { members: StatsMember[]; cells: TasteCell[] } {
   const active = members.filter((m) => m.status === 'active').sort((a, b) => a.rotationOrder - b.rotationOrder);
   const cells: TasteCell[] = [];
-  for (const a of active) for (const b of active) cells.push({ rowId: a.id, colId: b.id, result: a.id === b.id ? 'self' : tasteDistance(ratings, a.id, b.id) });
+  for (const a of active)
+    for (const b of active) cells.push({ rowId: a.id, colId: b.id, result: a.id === b.id ? 'self' : tasteDistance(ratings, a.id, b.id) });
   return { members: active, cells };
 }

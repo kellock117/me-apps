@@ -9,7 +9,19 @@ import { GuestLogin } from '@me/ui/guest-login';
 
 export type Tab = 'map' | 'log';
 
-export function TopBar({ tab, onTab, onHelp, guest = false, children }: { tab: Tab; onTab: (t: Tab) => void; onHelp: () => void; guest?: boolean; children?: React.ReactNode }) {
+export function TopBar({
+  tab,
+  onTab,
+  onHelp,
+  guest = false,
+  children,
+}: {
+  tab: Tab;
+  onTab: (t: Tab) => void;
+  onHelp: () => void;
+  guest?: boolean;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="bar">
       <div className="top">

@@ -30,7 +30,11 @@ export async function removePushSubscription(input: unknown): Promise<PushResult
   if (!me) return { ok: false, error: '로그인해 주세요' };
   const parsed = pushUnsubscribeSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? FAIL };
-  const { error } = await createAdminClient().from('book_push_subscriptions').delete().eq('member_id', me.id).eq('endpoint', parsed.data.endpoint);
+  const { error } = await createAdminClient()
+    .from('book_push_subscriptions')
+    .delete()
+    .eq('member_id', me.id)
+    .eq('endpoint', parsed.data.endpoint);
   if (error) return { ok: false, error: FAIL };
   revalidatePath('/', 'layout');
   return { ok: true };

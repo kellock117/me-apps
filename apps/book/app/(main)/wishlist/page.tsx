@@ -18,7 +18,10 @@ export default async function WishlistPage() {
   const cards = data.books
     .filter((b) => b.status === 'wishlist')
     .map((b) => {
-      const who = data.interests.filter((i) => i.book_id === b.id).map((i) => memberById.get(i.member_id)).filter((m): m is NonNullable<typeof m> => !!m);
+      const who = data.interests
+        .filter((i) => i.book_id === b.id)
+        .map((i) => memberById.get(i.member_id))
+        .filter((m): m is NonNullable<typeof m> => !!m);
       return { b, who, mineOn: !!me && who.some((m) => m.id === me.id) };
     })
     .sort((a, b) => b.who.length - a.who.length || a.b.title.localeCompare(b.b.title));
@@ -40,7 +43,10 @@ export default async function WishlistPage() {
           )}
         </p>
         {me && (
-          <Link href="/wishlist/new" className="flex min-h-12 items-center justify-center rounded-xl bg-accent px-4 font-semibold text-accent-ink">
+          <Link
+            href="/wishlist/new"
+            className="flex min-h-12 items-center justify-center rounded-xl bg-accent px-4 font-semibold text-accent-ink"
+          >
             위시리스트 추가하기
           </Link>
         )}
@@ -65,12 +71,16 @@ export default async function WishlistPage() {
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <p className="text-sm text-muted">관심 {who.length}명</p>
                   {me && (
-                  <form action={toggleInterest}>
-                    <input type="hidden" name="bookId" value={b.id} />
-                    <button type="submit" aria-pressed={mineOn} className={`min-h-11 rounded-xl border px-3 text-sm font-semibold ${mineOn ? 'border-accent bg-accent text-accent-ink' : 'border-line'}`}>
-                      {mineOn ? '✓ 나도 읽고 싶어요' : '나도 읽고 싶어요'}
-                    </button>
-                  </form>
+                    <form action={toggleInterest}>
+                      <input type="hidden" name="bookId" value={b.id} />
+                      <button
+                        type="submit"
+                        aria-pressed={mineOn}
+                        className={`min-h-11 rounded-xl border px-3 text-sm font-semibold ${mineOn ? 'border-accent bg-accent text-accent-ink' : 'border-line'}`}
+                      >
+                        {mineOn ? '✓ 나도 읽고 싶어요' : '나도 읽고 싶어요'}
+                      </button>
+                    </form>
                   )}
                 </div>
               </div>

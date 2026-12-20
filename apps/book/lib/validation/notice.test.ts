@@ -13,7 +13,17 @@ describe('dismissKeySchema: 숨길 수 있는 알림 키', () => {
   });
 
   it('모양이 틀린 키는 거절한다', () => {
-    for (const bad of ['', 'progress', `progress:${BOOK}`, `progress:${BOOK}:`, `progress:${BOOK}:0`, `progress:${BOOK}:x`, `progress:not-a-uuid:2`, `progress:${BOOK}:2:extra`, ` progress:${BOOK}:2`]) {
+    for (const bad of [
+      '',
+      'progress',
+      `progress:${BOOK}`,
+      `progress:${BOOK}:`,
+      `progress:${BOOK}:0`,
+      `progress:${BOOK}:x`,
+      `progress:not-a-uuid:2`,
+      `progress:${BOOK}:2:extra`,
+      ` progress:${BOOK}:2`,
+    ]) {
       expect(dismissKeySchema.safeParse(bad).success, bad).toBe(false);
     }
   });

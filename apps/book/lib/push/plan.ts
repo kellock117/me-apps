@@ -18,7 +18,18 @@ import type { StatsBook, StatsMeeting, StatsMember, StatsRating } from '../stats
 export type PlannedPush = { memberId: string; key: string | null; title: string; body: string; url: string };
 
 /** 관리자 테스트 케이스. 실제 DB 데이터에 이 모양의 할 일을 강제로 채운다. */
-export const TEST_CASES = ['weekly-none', 'weekly-progress', 'weekly-rate', 'weekly-both', 'weekly-rate-many', 'weekly-d1', 'meetingday-unfinished', 'meetingday-done', 'meeting-new', 'meeting-datechange'] as const;
+export const TEST_CASES = [
+  'weekly-none',
+  'weekly-progress',
+  'weekly-rate',
+  'weekly-both',
+  'weekly-rate-many',
+  'weekly-d1',
+  'meetingday-unfinished',
+  'meetingday-done',
+  'meeting-new',
+  'meeting-datechange',
+] as const;
 export type TestCase = (typeof TEST_CASES)[number];
 
 export type PlanKind =
@@ -46,7 +57,8 @@ export type PlanInput = {
 };
 
 /** 오늘 이후(오늘 제외) 가장 가까운 모임. */
-const nextMeeting = (meetings: StatsMeeting[], today: string) => meetings.filter((m) => m.date > today).sort((a, b) => a.date.localeCompare(b.date))[0];
+const nextMeeting = (meetings: StatsMeeting[], today: string) =>
+  meetings.filter((m) => m.date > today).sort((a, b) => a.date.localeCompare(b.date))[0];
 
 /**
  * 오늘이 주차 알림을 보낼 날이면 그 모임과 남은 날. 보내는 날 = 다음 모임의 주차 마감일(마지막 주차는 모임 전날).
@@ -55,7 +67,10 @@ const nextMeeting = (meetings: StatsMeeting[], today: string) => meetings.filter
 function weeklyDay(meetings: StatsMeeting[], today: string): { meeting: StatsMeeting; dday: number } | null {
   const meeting = nextMeeting(meetings, today);
   if (!meeting) return null;
-  const prev = previousMeetingDate(meetings.map((m) => m.date), meeting.date);
+  const prev = previousMeetingDate(
+    meetings.map((m) => m.date),
+    meeting.date,
+  );
   if (!prev) return null;
   if (!weekSchedule(prev, meeting.date).some((w) => w.dueDate === today)) return null;
   return { meeting, dday: daysBetween(today, meeting.date) };
@@ -72,7 +87,10 @@ function weeklyBody(notices: Notice[]): string {
   if (progress.length === 0 && rate.length === 0) return '진도·별점 다 적었어요. 이번 주도 함께 읽어요';
 
   const first = progress[0];
-  const progressPhrase = first && first.kind === 'progress' ? `『${first.title}』 ${first.week}주차 진도${progress.length > 1 ? ` 외 ${progress.length - 1}권` : ''}` : '';
+  const progressPhrase =
+    first && first.kind === 'progress'
+      ? `『${first.title}』 ${first.week}주차 진도${progress.length > 1 ? ` 외 ${progress.length - 1}권` : ''}`
+      : '';
   const ratePhrase = rate[0] ? `『${rate[0].title}』${rate.length > 1 ? ` 외 ${rate.length - 1}권` : ''} 별점` : '';
 
   if (progressPhrase && ratePhrase) return `${progressPhrase}와 ${ratePhrase}을 아직 안 남겼어요`;
@@ -118,19 +136,38 @@ function planTest(input: PlanInput, kind: Extract<PlanKind, { type: 'test' }>): 
   const meeting = nextMeeting(input.meetings, input.today);
   if (!meeting) return [];
 
-  const latestMeetingDate = (bookId: string) => input.meetings.filter((m) => m.bookId === bookId).map((m) => m.date).reduce((a, b) => (a > b ? a : b), '');
+  const latestMeetingDate = (bookId: string) =>
+    input.meetings
+      .filter((m) => m.bookId === bookId)
+      .map((m) => m.date)
+      .reduce((a, b) => (a > b ? a : b), '');
   const reading = input.books.find((b) => b.status === 'reading');
-  const done = input.books.filter((b) => b.status === 'done').sort((a, b) => latestMeetingDate(b.id).localeCompare(latestMeetingDate(a.id)));
+  const done = input.books
+    .filter((b) => b.status === 'done')
+    .sort((a, b) => latestMeetingDate(b.id).localeCompare(latestMeetingDate(a.id)));
 
   const progressNotice = (): Notice | null => {
     if (!reading) return null;
     const m = input.meetings.filter((x) => x.bookId === reading.id).sort((a, b) => b.date.localeCompare(a.date))[0] ?? meeting;
-    const prev = previousMeetingDate(input.meetings.map((x) => x.date), m.date);
+    const prev = previousMeetingDate(
+      input.meetings.map((x) => x.date),
+      m.date,
+    );
     const week = (prev && currentWeek(weekSchedule(prev, m.date), input.today)) || 1;
-    return { kind: 'progress', key: `progress:${reading.id}:${week}`, bookId: reading.id, title: reading.title, week, dismissable: true, href: `/books/${reading.id}#progress` };
+    return {
+      kind: 'progress',
+      key: `progress:${reading.id}:${week}`,
+      bookId: reading.id,
+      title: reading.title,
+      week,
+      dismissable: true,
+      href: `/books/${reading.id}#progress`,
+    };
   };
   const rateNotices = (n: number): Notice[] =>
-    done.slice(0, n).map((b) => ({ kind: 'rate', key: `rate:${b.id}`, bookId: b.id, title: b.title, dismissable: false, href: `/rate?book=${b.id}` }));
+    done
+      .slice(0, n)
+      .map((b) => ({ kind: 'rate', key: `rate:${b.id}`, bookId: b.id, title: b.title, dismissable: false, href: `/rate?book=${b.id}` }));
 
   let notices: Notice[] | null;
   switch (kind.case) {
@@ -220,7 +257,8 @@ export function planPushes(input: PlanInput): PlannedPush[] {
   const kind = input.kind;
   if (kind.type === 'meeting-new' || kind.type === 'meeting-datechange') return planMeeting(input, kind);
   if (kind.type === 'test') {
-    if (kind.case === 'meeting-new' || kind.case === 'meeting-datechange') return planMeeting(input, { type: 'meeting-test', case: kind.case, memberId: kind.memberId });
+    if (kind.case === 'meeting-new' || kind.case === 'meeting-datechange')
+      return planMeeting(input, { type: 'meeting-test', case: kind.case, memberId: kind.memberId });
     return kind.case.startsWith('meetingday-') ? planMeetingDayTest(input, kind) : planTest(input, kind);
   }
   return [...planWeekly(input), ...planMeetingDay(input)];
