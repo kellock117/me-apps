@@ -214,14 +214,13 @@ export function pendingRatings(
  * 내가 아직 별점을 안 남긴 읽은(done) 책. 홈의 미평점 책 모달이 쓴다.
  * 모임 날짜가 늦은 책이 먼저, 모임이 없는 책은 맨 뒤.
  */
-export function unratedBooks(
-  books: StatsBook[],
-  meetings: StatsMeeting[],
-  ratings: StatsRating[],
-  memberId: string,
-): StatsBook[] {
+export function unratedBooks(books: StatsBook[], meetings: StatsMeeting[], ratings: StatsRating[], memberId: string): StatsBook[] {
   const mine = new Set(ratings.filter((r) => r.memberId === memberId).map((r) => r.bookId));
-  const dateOf = (bookId: string) => meetings.filter((m) => m.bookId === bookId).map((m) => m.date).reduce<string>((a, b) => (a > b ? a : b), '');
+  const dateOf = (bookId: string) =>
+    meetings
+      .filter((m) => m.bookId === bookId)
+      .map((m) => m.date)
+      .reduce<string>((a, b) => (a > b ? a : b), '');
   return books
     .filter((b) => b.status === 'done' && !mine.has(b.id))
     .map((b) => ({ b, date: dateOf(b.id) }))

@@ -83,7 +83,9 @@ async function prepare(dir: string) {
   await addRehearsalRows(db);
   const good = await exportAll(db, ALL_BACKUP_TABLES);
   const expected = Object.fromEntries(Object.entries(good.tables).map(([n, rows]) => [n, rows.length]));
-  const empty = Object.entries(expected).filter(([, n]) => n === 0).map(([name]) => name);
+  const empty = Object.entries(expected)
+    .filter(([, n]) => n === 0)
+    .map(([name]) => name);
   if (empty.length > 0) throw new Error(`원본에 행이 없는 표가 있어요(0 = 0 비교는 의미가 없다): ${empty.join(', ')}`);
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, 'good.json'), JSON.stringify(good));

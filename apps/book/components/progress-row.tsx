@@ -47,7 +47,10 @@ export function ProgressRow({ bookId, week, dueLabel, open, current, saved, tota
     return (
       <li className="flex items-center gap-3 py-2">
         {head}
-        <p className="tabular-nums">{saved === null ? <span className="text-muted">—</span> : `${saved}쪽`}{done && <span className="ml-2 text-sm font-medium text-accent">완독</span>}</p>
+        <p className="tabular-nums">
+          {saved === null ? <span className="text-muted">—</span> : `${saved}쪽`}
+          {done && <span className="ml-2 text-sm font-medium text-accent">완독</span>}
+        </p>
       </li>
     );
   }
@@ -84,7 +87,12 @@ export function ProgressRow({ bookId, week, dueLabel, open, current, saved, tota
           </button>
         ) : (
           // key가 달라야 한다: 같은 자리의 버튼이 button → submit으로 바뀌면 이 클릭이 폼을 옛 값으로 제출해 버린다
-          <button key="undo" type="button" onClick={() => setEditing(true)} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-line px-3 text-sm">
+          <button
+            key="undo"
+            type="button"
+            onClick={() => setEditing(true)}
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-line px-3 text-sm"
+          >
             되돌리기
           </button>
         )}
@@ -94,9 +102,7 @@ export function ProgressRow({ bookId, week, dueLabel, open, current, saved, tota
           {state.error}
         </p>
       )}
-      {!editing && done && (
-        <p className="mt-1 pl-[6.75rem] text-sm font-medium text-accent">완독</p>
-      )}
+      {!editing && done && <p className="mt-1 pl-[6.75rem] text-sm font-medium text-accent">완독</p>}
     </li>
   );
 }

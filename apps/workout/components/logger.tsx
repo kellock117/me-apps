@@ -10,7 +10,23 @@
  *  4) 저장 완료(S.saved)  — 새 운동 시작
  */
 import { useEffect, useRef, useState } from 'react';
-import { canStart, currentItemIndex, dur, firstStart, flagsOf, hm, hms, lastEnd, restOf, runningSet, summarize, timeValue, type Item, type Session, type SetRec } from '@/lib/calc';
+import {
+  canStart,
+  currentItemIndex,
+  dur,
+  firstStart,
+  flagsOf,
+  hm,
+  hms,
+  lastEnd,
+  restOf,
+  runningSet,
+  summarize,
+  timeValue,
+  type Item,
+  type Session,
+  type SetRec,
+} from '@/lib/calc';
 import { exercisesOf, findExercise, PART_LABEL, PARTS, shortName } from '@/lib/exercises';
 import { IconCheck, IconChevron, IconLock, IconPlus, IconTrash, IconUndo } from './icons';
 import { TopBar, type Tab } from './top-bar';
@@ -30,7 +46,19 @@ interface Props {
 /* ───────────── 입력 조각 ───────────── */
 
 /** 횟수 입력. 누르면 비워서 이전 값이 흐리게 보이고, 비운 채로 벗어나면 원래 값으로 돌아간다. */
-function RepsInput({ id, reps, unit, label, onCommit }: { id: string; reps: number; unit: string; label: string; onCommit: (v: number) => void }) {
+function RepsInput({
+  id,
+  reps,
+  unit,
+  label,
+  onCommit,
+}: {
+  id: string;
+  reps: number;
+  unit: string;
+  label: string;
+  onCommit: (v: number) => void;
+}) {
   const [text, setText] = useState(String(reps));
   const [focused, setFocused] = useState(false);
   useEffect(() => setText(String(reps)), [reps]);
@@ -184,7 +212,23 @@ function SetRow({ S, it, i, s, j, now, w }: { S: Session; it: Item; i: number; s
 
 /* ───────────── 종목 카드 ───────────── */
 
-function ExerciseCard({ S, it, i, cur, now, w, onMap }: { S: Session; it: Item; i: number; cur: boolean; now: number; w: W; onMap: Props['onMap'] }) {
+function ExerciseCard({
+  S,
+  it,
+  i,
+  cur,
+  now,
+  w,
+  onMap,
+}: {
+  S: Session;
+  it: Item;
+  i: number;
+  cur: boolean;
+  now: number;
+  w: W;
+  onMap: Props['onMap'];
+}) {
   const done = it.sets.filter((s) => s.st === 'done');
   const open = S.open[i] !== undefined ? S.open[i]! : cur;
   const span = done.length ? ` · ${dur(Math.max(...done.map((s) => s.end!)) - Math.min(...done.map((s) => s.start!)))}` : '';
@@ -198,7 +242,13 @@ function ExerciseCard({ S, it, i, cur, now, w, onMap }: { S: Session; it: Item; 
           </small>
         </button>
         <span className="pbadge">{findExercise(it.n)?.area}</span>
-        <button type="button" className="chev" aria-expanded={open} aria-label={`${it.n}${open ? ' 접기' : ' 펼치기'}`} onClick={() => w.toggle(i, open)}>
+        <button
+          type="button"
+          className="chev"
+          aria-expanded={open}
+          aria-label={`${it.n}${open ? ' 접기' : ' 펼치기'}`}
+          onClick={() => w.toggle(i, open)}
+        >
           <IconChevron />
         </button>
       </header>
@@ -267,7 +317,11 @@ export default function Logger({ w, tab, onTab, onHelp, onMap }: Props) {
             {PARTS.map((p) => (
               <button key={p} type="button" className="part" onClick={() => w.startPart(p)}>
                 <b>{PART_LABEL[p]} 데이</b>
-                <small>{exercisesOf(p).map((e) => shortName(e.name)).join(' · ')}</small>
+                <small>
+                  {exercisesOf(p)
+                    .map((e) => shortName(e.name))
+                    .join(' · ')}
+                </small>
               </button>
             ))}
           </div>
@@ -310,7 +364,9 @@ export default function Logger({ w, tab, onTab, onHelp, onMap }: Props) {
                 {hm(sm.start)} → {hm(sm.end)}
               </span>
             </div>
-            <span className="small">{sm.full ? '계획한 세트를 모두 했어요.' : '중간에 끝낸 운동으로 저장돼요. 시작하지 않은 세트는 저장되지 않아요.'}</span>
+            <span className="small">
+              {sm.full ? '계획한 세트를 모두 했어요.' : '중간에 끝낸 운동으로 저장돼요. 시작하지 않은 세트는 저장되지 않아요.'}
+            </span>
           </div>
           <div className="grid4">
             {[

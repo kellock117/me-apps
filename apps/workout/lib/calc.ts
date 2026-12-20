@@ -232,14 +232,37 @@ export function summarize(S: Session, now: number): Summary {
       const r = restOf(S, s);
       work += w;
       if (r !== null && r > 0) rest += r;
-      sets.push({ id: s.id, ex: it.n, order: i + 1, no: k + 1, reps: Number(s.reps) || 0, unit: it.unit, start: s.start!, end: s.end!, work: w, rest: r, extra: s.extra, edited: s.edited });
+      sets.push({
+        id: s.id,
+        ex: it.n,
+        order: i + 1,
+        no: k + 1,
+        reps: Number(s.reps) || 0,
+        unit: it.unit,
+        start: s.start!,
+        end: s.end!,
+        work: w,
+        rest: r,
+        extra: s.extra,
+        edited: s.edited,
+      });
     });
   });
 
   const start = firstStart(S) ?? now;
   const end = S.ended ?? now;
   const full = S.items.every((it) => it.sets.every((s) => s.st === 'done' || s.extra));
-  return { sets, perEx, work, rest, start, end, total: Math.round((end - start) / 1000), title: `${mmdd(start)} (${weekday(start)}) ${PART_LABEL[S.part]}`, full };
+  return {
+    sets,
+    perEx,
+    work,
+    rest,
+    start,
+    end,
+    total: Math.round((end - start) / 1000),
+    title: `${mmdd(start)} (${weekday(start)}) ${PART_LABEL[S.part]}`,
+    full,
+  };
 }
 
 /** 검토 화면에서 "확인해 볼 값": 휴식이 30분을 넘거나 음수, 세트 하나가 10분을 넘는 것 */
@@ -284,7 +307,9 @@ export function recordText(S: Session, now: number): string {
     `시작 ${hm(sm.start)} · 종료 ${hm(sm.end)} · 총 ${dur(sm.total * 1000)} · 운동 ${dur(sm.work * 1000)} · 휴식 ${dur(sm.rest * 1000)} · ${sm.full ? '전부' : '중간에 끝냄'}`,
   ];
   for (const x of sm.sets) {
-    lines.push(`${x.ex} ${x.no}세트 · ${x.reps}${x.unit} · ${hms(x.start)}→${hms(x.end)} · 운동 ${x.work}초 · 앞 휴식 ${x.rest === null ? '-' : `${x.rest}초`}${x.extra ? ' · 추가' : ''}${x.edited ? ' · 고침' : ''}`);
+    lines.push(
+      `${x.ex} ${x.no}세트 · ${x.reps}${x.unit} · ${hms(x.start)}→${hms(x.end)} · 운동 ${x.work}초 · 앞 휴식 ${x.rest === null ? '-' : `${x.rest}초`}${x.extra ? ' · 추가' : ''}${x.edited ? ' · 고침' : ''}`,
+    );
   }
   if (S.memo) lines.push(`메모: ${S.memo}`);
   return lines.join('\n');

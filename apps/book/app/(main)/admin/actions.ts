@@ -113,7 +113,9 @@ export async function deleteMeeting(formData: FormData) {
   if (id.success) {
     const db = createAdminClient();
     const { data: meeting } = await db.from('book_meetings').select('book_id').eq('id', id.data).maybeSingle();
-    const { data: book } = meeting?.book_id ? await db.from('book_books').select('status').eq('id', meeting.book_id).maybeSingle() : { data: null };
+    const { data: book } = meeting?.book_id
+      ? await db.from('book_books').select('status').eq('id', meeting.book_id).maybeSingle()
+      : { data: null };
     if (!canDeleteMeeting(book?.status)) redirect(`/admin/meetings?error=${encodeURIComponent('지금 읽는 책의 모임은 지울 수 없어요')}`);
   }
   return remove('book_meetings', formData, '/admin/meetings');
@@ -139,19 +141,30 @@ export async function sendTestPush(_prev: FormState & { message?: string }, form
     pushes = [{ memberId: me.id, key: null, title: '[테스트] 📚 독서 모임', body: '테스트 알림이에요. 누르면 홈으로 가요.', url: '/' }];
   } else {
     try {
-      pushes = planPushes({ kind: { type: 'test', case: picked.data, memberId: me.id }, today: todayInSeoul(new Date()), ...(await loadPlanData()) });
+      pushes = planPushes({
+        kind: { type: 'test', case: picked.data, memberId: me.id },
+        today: todayInSeoul(new Date()),
+        ...(await loadPlanData()),
+      });
     } catch (e) {
       console.error('테스트 푸시 데이터 읽기 실패', e);
       return { errors: { form: ['데이터를 읽지 못했어요. 서버 로그를 확인해 주세요'] } };
     }
-    if (pushes.length === 0) return { errors: { form: ['이 케이스를 만들 데이터가 없어요. 다음 모임, 읽는 책, 읽은 책이 필요해요(로컬은 seed:dev)'] } };
+    if (pushes.length === 0)
+      return { errors: { form: ['이 케이스를 만들 데이터가 없어요. 다음 모임, 읽는 책, 읽은 책이 필요해요(로컬은 seed:dev)'] } };
   }
 
   const results = await deliverPushes(pushes);
   const sent = results.reduce((n, r) => n + r.sent, 0);
   const failed = results.reduce((n, r) => n + r.failed, 0);
   if (sent === 0) {
-    return { errors: { form: [failed > 0 ? '보내지 못했어요. 서버 로그를 확인해 주세요' : '알림을 켠 기기가 없어요. 🔔에서 이 기기의 알림을 먼저 켜 주세요'] } };
+    return {
+      errors: {
+        form: [
+          failed > 0 ? '보내지 못했어요. 서버 로그를 확인해 주세요' : '알림을 켠 기기가 없어요. 🔔에서 이 기기의 알림을 먼저 켜 주세요',
+        ],
+      },
+    };
   }
   return { ok: true, message: `${sent}개 기기로 보냈어요` };
 }

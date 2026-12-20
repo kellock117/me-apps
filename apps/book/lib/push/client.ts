@@ -11,7 +11,8 @@ export type PushStatus = 'loading' | 'unsupported' | 'needs-install' | 'denied' 
 const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /** 휴대폰·태블릿(iOS 또는 Android). 첫 접속 알림 안내창은 이런 기기에서만 띄운다. */
 export const isMobile = () => isIos() || /Android/.test(navigator.userAgent);
-const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+const isStandalone = () =>
+  window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 /** VAPID 공개 키(base64url)를 구독 요청이 받는 바이트로 바꾼다. */
 function keyToBytes(base64Url: string): Uint8Array<ArrayBuffer> {
@@ -40,7 +41,9 @@ export async function enablePush(publicKey: string): Promise<{ status: PushStatu
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') return { status: permission === 'denied' ? 'denied' : 'off' };
     const reg = await navigator.serviceWorker.ready;
-    const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(publicKey) }));
+    const sub =
+      (await reg.pushManager.getSubscription()) ??
+      (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(publicKey) }));
     const res = await savePushSubscription(sub.toJSON());
     return res.ok ? { status: 'on' } : { error: res.error };
   } catch {

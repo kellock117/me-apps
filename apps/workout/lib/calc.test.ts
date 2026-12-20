@@ -1,16 +1,44 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildPlan, canStart, currentItemIndex, dur, flagsOf, hm, newSet, parseTimeValue, restOf, summarize, timeValue, workoutDate,
-  type Session, type SetRec,
+  buildPlan,
+  canStart,
+  currentItemIndex,
+  dur,
+  flagsOf,
+  hm,
+  newSet,
+  parseTimeValue,
+  restOf,
+  summarize,
+  timeValue,
+  workoutDate,
+  type Session,
+  type SetRec,
 } from './calc';
 
 /** 서울 시각 → epoch ms (테스트 입력을 읽기 쉽게) */
 const kst = (iso: string): number => Date.parse(`${iso}+09:00`);
 
 /** 끝난 세트 */
-const done = (id: string, a: string, b: string, reps = 10): SetRec => ({ ...newSet(reps, false, id), st: 'done', start: kst(a), end: kst(b) });
+const done = (id: string, a: string, b: string, reps = 10): SetRec => ({
+  ...newSet(reps, false, id),
+  st: 'done',
+  start: kst(a),
+  end: kst(b),
+});
 
-const session = (items: Session['items']): Session => ({ v: 1, id: 's1', part: 'lower', items, ended: null, review: false, saved: false, memo: '', note: '', open: {} });
+const session = (items: Session['items']): Session => ({
+  v: 1,
+  id: 's1',
+  part: 'lower',
+  items,
+  ended: null,
+  review: false,
+  saved: false,
+  memo: '',
+  note: '',
+  open: {},
+});
 
 describe('workoutDate: 새벽 5시 전 시작은 전날', () => {
   it('04:59는 전날, 05:00는 당일', () => {
@@ -44,7 +72,11 @@ describe('시각 표시와 입력', () => {
 
 describe('휴식과 합계', () => {
   const S = session([
-    { n: '템포 스쿼트', unit: '회', sets: [done('a', '2026-11-10T10:00:00', '2026-11-10T10:00:40'), done('b', '2026-11-10T10:02:10', '2026-11-10T10:02:50')] },
+    {
+      n: '템포 스쿼트',
+      unit: '회',
+      sets: [done('a', '2026-11-10T10:00:00', '2026-11-10T10:00:40'), done('b', '2026-11-10T10:02:10', '2026-11-10T10:02:50')],
+    },
     { n: '한 다리 힙 브릿지', unit: '회', sets: [done('c', '2026-11-10T10:04:20', '2026-11-10T10:05:00')] },
   ]);
   it('휴식 = 이전 세트 끝 → 이번 세트 시작 (종목이 바뀌어도 이어서 센다)', () => {
@@ -63,18 +95,33 @@ describe('휴식과 합계', () => {
   it('끝나지 않은 세트(plan)는 합계에 넣지 않고, 추가 세트는 "전부" 판정에 영향이 없다', () => {
     const plan = newSet(10, false, 'p');
     const extra = { ...newSet(10, true, 'x') };
-    expect(summarize(session([{ n: '템포 스쿼트', unit: '회', sets: [done('a', '2026-11-10T10:00:00', '2026-11-10T10:00:30'), plan] }]), 0).full).toBe(false);
-    expect(summarize(session([{ n: '템포 스쿼트', unit: '회', sets: [done('a', '2026-11-10T10:00:00', '2026-11-10T10:00:30'), extra] }]), 0).full).toBe(true);
+    expect(
+      summarize(session([{ n: '템포 스쿼트', unit: '회', sets: [done('a', '2026-11-10T10:00:00', '2026-11-10T10:00:30'), plan] }]), 0).full,
+    ).toBe(false);
+    expect(
+      summarize(session([{ n: '템포 스쿼트', unit: '회', sets: [done('a', '2026-11-10T10:00:00', '2026-11-10T10:00:30'), extra] }]), 0)
+        .full,
+    ).toBe(true);
   });
   it('flagsOf: 휴식 30분 초과·음수, 운동 10분 초과를 표시한다', () => {
-    const long = session([{ n: '템포 스쿼트', unit: '회', sets: [done('a', '2026-11-10T10:00:00', '2026-11-10T10:00:30'), done('b', '2026-11-10T10:40:00', '2026-11-10T10:51:00')] }]);
+    const long = session([
+      {
+        n: '템포 스쿼트',
+        unit: '회',
+        sets: [done('a', '2026-11-10T10:00:00', '2026-11-10T10:00:30'), done('b', '2026-11-10T10:40:00', '2026-11-10T10:51:00')],
+      },
+    ]);
     const f = flagsOf(summarize(long, kst('2026-11-10T11:00:00')));
     expect(f.map((x) => x.text)).toEqual(['휴식 39:30', '운동 11:00']);
   });
 });
 
 describe('순서 잠금 canStart / currentItemIndex', () => {
-  const mk = (a: SetRec[], b: SetRec[]) => session([{ n: '템포 스쿼트', unit: '회', sets: a }, { n: '한 다리 힙 브릿지', unit: '회', sets: b }]);
+  const mk = (a: SetRec[], b: SetRec[]) =>
+    session([
+      { n: '템포 스쿼트', unit: '회', sets: a },
+      { n: '한 다리 힙 브릿지', unit: '회', sets: b },
+    ]);
   it('앞 세트를 끝내야 다음 세트가 열린다', () => {
     const S = mk([newSet(10, false, 'a'), newSet(10, false, 'b')], [newSet(10, false, 'c')]);
     expect(canStart(S, 0, 0)).toBe(true);
@@ -92,7 +139,11 @@ describe('순서 잠금 canStart / currentItemIndex', () => {
     expect(currentItemIndex(S)).toBe(1);
   });
   it('모두 끝나면 currentItemIndex는 -1', () => {
-    expect(currentItemIndex(mk([done('a', '2026-11-10T10:00:00', '2026-11-10T10:00:30')], [done('c', '2026-11-10T10:02:00', '2026-11-10T10:02:30')]))).toBe(-1);
+    expect(
+      currentItemIndex(
+        mk([done('a', '2026-11-10T10:00:00', '2026-11-10T10:00:30')], [done('c', '2026-11-10T10:02:00', '2026-11-10T10:02:30')]),
+      ),
+    ).toBe(-1);
   });
 });
 
@@ -106,7 +157,18 @@ describe('buildPlan: 지난 기록에서 예정 세트 만들기', () => {
     expect(items[3]!.sets.map((s) => s.reps)).toEqual([15, 15, 15]);
   });
   it('지난 기록이 있으면 그 세트 수·횟수를 따른다 (횟수 0은 기본값)', () => {
-    const items = buildPlan('lower', { '불가리안 스플릿 스쿼트': [{ n: 1, r: 12 }, { n: 2, r: 12 }, { n: 3, r: 0 }, { n: 4, r: 10 }] }, id);
+    const items = buildPlan(
+      'lower',
+      {
+        '불가리안 스플릿 스쿼트': [
+          { n: 1, r: 12 },
+          { n: 2, r: 12 },
+          { n: 3, r: 0 },
+          { n: 4, r: 10 },
+        ],
+      },
+      id,
+    );
     expect(items[0]!.sets.map((s) => s.reps)).toEqual([12, 12, 8, 10]);
     expect(items[1]!.sets).toHaveLength(3);
   });

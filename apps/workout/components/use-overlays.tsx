@@ -91,7 +91,12 @@ export function useOverlays(): Overlays {
                 {t.btn}
               </button>
             )}
-            <button type="button" className="tclose" aria-label="알림 닫기" onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}>
+            <button
+              type="button"
+              className="tclose"
+              aria-label="알림 닫기"
+              onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
+            >
               ✕
             </button>
           </div>

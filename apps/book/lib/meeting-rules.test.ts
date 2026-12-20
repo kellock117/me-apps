@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { canDeleteMeeting, canFinishMeeting, canRecordMeeting, meetingDateError, nextMeetingDateError, neighborDates, RECORD_NOT_YET_MESSAGE } from './meeting-rules';
+import {
+  canDeleteMeeting,
+  canFinishMeeting,
+  canRecordMeeting,
+  meetingDateError,
+  nextMeetingDateError,
+  neighborDates,
+  RECORD_NOT_YET_MESSAGE,
+} from './meeting-rules';
 
 describe('canRecordMeeting: 기록하기는 모임 날짜 당일부터', () => {
   it('오늘이 모임 날짜보다 이르면 못 한다(하루 전도)', () => {
@@ -142,6 +150,8 @@ describe('nextMeetingDateError: 완료 뒤 새 모임 날짜', () => {
   });
 
   it('끝나는 모임과 같거나 이르면 거절(모임 날짜가 오늘보다 늦은 경우)', () => {
-    expect(nextMeetingDateError({ today: '2026-12-10', finishingDate: '2026-12-10', date: '2026-12-10' })).toBe('앞 모임보다 늦은 날짜여야 해요');
+    expect(nextMeetingDateError({ today: '2026-12-10', finishingDate: '2026-12-10', date: '2026-12-10' })).toBe(
+      '앞 모임보다 늦은 날짜여야 해요',
+    );
   });
 });

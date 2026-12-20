@@ -12,7 +12,9 @@ export default async function WhoPage({ searchParams }: { searchParams: Promise<
   return (
     <>
       <h1 className="mb-2 font-serif text-3xl font-bold">나는 누구?</h1>
-      <p className="mb-8 text-muted">이름을 한 번 고르면 평점 같은 입력에 이 이름이 기본으로 들어가요. 위쪽 동그라미를 누르면 바꿀 수 있어요.</p>
+      <p className="mb-8 text-muted">
+        이름을 한 번 고르면 평점 같은 입력에 이 이름이 기본으로 들어가요. 위쪽 동그라미를 누르면 바꿀 수 있어요.
+      </p>
       <ul className="space-y-3">
         {active.map((m) => (
           <li key={m.id}>

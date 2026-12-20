@@ -18,7 +18,14 @@ const ok = {
 
 describe('bookFieldsSchema', () => {
   it('정상 입력', () => {
-    expect(bookFieldsSchema.parse(ok)).toMatchObject({ title: '데미안', authors: ['헤르만 헤세'], isbn13: '9788937460449', pages: 448, genre: '소설', description: null });
+    expect(bookFieldsSchema.parse(ok)).toMatchObject({
+      title: '데미안',
+      authors: ['헤르만 헤세'],
+      isbn13: '9788937460449',
+      pages: 448,
+      genre: '소설',
+      description: null,
+    });
   });
   it('쪽수는 필수: 비어 있으면 "쪽수를 입력해 주세요"', () => {
     const r = bookFieldsSchema.safeParse({ ...ok, pages: '' });
@@ -35,7 +42,16 @@ describe('bookFieldsSchema', () => {
     expect(bookFieldsSchema.safeParse({ ...ok, genre: '없는장르' }).success).toBe(false);
   });
   it('직접 입력은 제목, 쪽수, 장르만 있어도 된다', () => {
-    const r = bookFieldsSchema.parse({ ...ok, authors: '', translators: '', publisher: '', publishedDate: '', isbn13: '', coverUrl: '', infoSource: 'manual' });
+    const r = bookFieldsSchema.parse({
+      ...ok,
+      authors: '',
+      translators: '',
+      publisher: '',
+      publishedDate: '',
+      isbn13: '',
+      coverUrl: '',
+      infoSource: 'manual',
+    });
     expect(r).toMatchObject({ authors: [], isbn13: null, coverUrl: null, publishedDate: null });
   });
   it('ISBN·표지 주소·출처·날짜 검증', () => {

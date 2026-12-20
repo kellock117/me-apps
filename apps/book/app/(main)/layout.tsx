@@ -21,7 +21,9 @@ export default async function MainLayout({ children }: { children: React.ReactNo
           </Link>
           <GuestLogin />
         </header>
-        <p className="mx-auto max-w-md px-4 pt-2 text-xs text-muted">읽기 전용으로 보는 중이에요. 멤버 이름은 가려져 있고, 로그인하면 모두 보여요.</p>
+        <p className="mx-auto max-w-md px-4 pt-2 text-xs text-muted">
+          읽기 전용으로 보는 중이에요. 멤버 이름은 가려져 있고, 로그인하면 모두 보여요.
+        </p>
         <main className="mx-auto w-full max-w-md px-4 pb-28 pt-4">{children}</main>
         <TabBar />
       </>
@@ -43,12 +45,12 @@ export default async function MainLayout({ children }: { children: React.ReactNo
         <div className="flex items-center gap-1">
           <NoticeBell notices={notices} push={vapidPublicKey ? { publicKey: vapidPublicKey, savedEndpoints } : null} />
           <Link
-          href="/who"
-          aria-label={`${me.name}님으로 보는 중. 누르면 이름을 바꿀 수 있어요`}
-          className="flex size-11 items-center justify-center rounded-full text-base font-bold text-white"
-          style={{ backgroundColor: me.color }}
-        >
-          {initialOf(me.name)}
+            href="/who"
+            aria-label={`${me.name}님으로 보는 중. 누르면 이름을 바꿀 수 있어요`}
+            className="flex size-11 items-center justify-center rounded-full text-base font-bold text-white"
+            style={{ backgroundColor: me.color }}
+          >
+            {initialOf(me.name)}
           </Link>
         </div>
       </header>

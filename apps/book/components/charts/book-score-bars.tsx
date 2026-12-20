@@ -13,7 +13,15 @@ export type BookBars = {
 };
 
 /** C2: 책별 멤버 별점 묶음 막대 + 평균 표시선. 막대를 누르거나 올리면 정확한 값이 아래에 나온다. 축은 항상 0~5. */
-export function BookScoreBars({ rows, members, linkTitles = true }: { rows: BookBars[]; members: { id: string; name: string; color: string }[]; linkTitles?: boolean }) {
+export function BookScoreBars({
+  rows,
+  members,
+  linkTitles = true,
+}: {
+  rows: BookBars[];
+  members: { id: string; name: string; color: string }[];
+  linkTitles?: boolean;
+}) {
   const [readout, setReadout] = useState('막대를 누르면 정확한 값이 보여요');
   if (rows.length === 0) return <Insufficient>아직 평점을 받은 책이 없어요</Insufficient>;
   return (
@@ -60,7 +68,13 @@ export function BookScoreBars({ rows, members, linkTitles = true }: { rows: Book
                   )}
                 </button>
               ))}
-              {r.avg !== null && <span aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 bg-ink" style={{ left: `${(r.avg / 5) * 100}%` }} />}
+              {r.avg !== null && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-y-0 w-0.5 bg-ink"
+                  style={{ left: `${(r.avg / 5) * 100}%` }}
+                />
+              )}
             </div>
           </div>
         ))}

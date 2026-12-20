@@ -1,0 +1,14 @@
+{
+  "singleQuote": true,
+  "printWidth": 140,
+  "ignorePatterns": [
+    "**/*.md",
+    "**/*.json",
+    "**/*.css",
+    "**/*.yml",
+    "**/*.yaml",
+    "supabase/**",
+    "pnpm-lock.yaml",
+    "**/next-env.d.ts"
+  ]
+}

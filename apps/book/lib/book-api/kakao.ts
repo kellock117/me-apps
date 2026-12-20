@@ -16,7 +16,10 @@ export type KakaoDocument = {
 
 /** "데미안(초판본)(1919년 …)" → "데미안". 괄호 부제와 " - 부제"를 뗀다. 다 떼면 비게 되면 원래 제목을 쓴다. */
 export function cleanTitle(raw: string): string {
-  const base = raw.split(' - ')[0]!.replace(/\s*[(（].*$/, '').trim();
+  const base = raw
+    .split(' - ')[0]!
+    .replace(/\s*[(（].*$/, '')
+    .trim();
   return base || raw.trim();
 }
 

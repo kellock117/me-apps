@@ -28,7 +28,10 @@ export function canDeleteMeeting(bookStatus: string | null | undefined): boolean
 }
 
 /** 회차 번호 기준으로 앞 모임과 뒤 모임의 날짜. 없으면 null. */
-export function neighborDates(meetings: { id: string; number: number; date: string }[], id: string): { prev: string | null; next: string | null } {
+export function neighborDates(
+  meetings: { id: string; number: number; date: string }[],
+  id: string,
+): { prev: string | null; next: string | null } {
   const me = meetings.find((m) => m.id === id);
   if (!me) return { prev: null, next: null };
   const before = meetings.filter((m) => m.number < me.number).sort((a, b) => b.number - a.number)[0];
@@ -41,7 +44,13 @@ export function neighborDates(meetings: { id: string; number: number; date: stri
  * - 현재 모임: 오늘 이후(오늘 포함)이고 앞 모임보다 늦어야 한다.
  * - 지난 모임: 앞 모임보다 늦고 뒤 모임보다 이르면 된다(오늘과 비교하지 않는다).
  */
-export function meetingDateError(input: { today: string; date: string; isCurrent: boolean; prev: string | null; next: string | null }): string | null {
+export function meetingDateError(input: {
+  today: string;
+  date: string;
+  isCurrent: boolean;
+  prev: string | null;
+  next: string | null;
+}): string | null {
   const { today, date, isCurrent, prev, next } = input;
   if (isCurrent && date < today) return '지금 모임은 오늘 이후 날짜로만 바꿀 수 있어요';
   if (prev !== null && date <= prev) return '앞 모임보다 늦은 날짜여야 해요';

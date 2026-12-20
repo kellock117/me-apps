@@ -34,7 +34,10 @@ export async function GET(request: Request) {
 
     const { data: files, error: listErr } = await db.storage.from(BACKUP_BUCKET).list('', { limit: 1000 });
     if (listErr) throw new Error(`목록 읽기 실패: ${listErr.message}`);
-    const old = expiredBackups((files ?? []).map((f) => f.name), now);
+    const old = expiredBackups(
+      (files ?? []).map((f) => f.name),
+      now,
+    );
     if (old.length > 0) {
       const { error: rmErr } = await db.storage.from(BACKUP_BUCKET).remove(old);
       if (rmErr) throw new Error(`오래된 백업 삭제 실패: ${rmErr.message}`);

@@ -127,7 +127,10 @@ async function browserCheck(app, origin, { serviceWorker }) {
       const ok = await page.evaluate(async () => {
         try {
           await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
-          const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 15_000))]);
+          const reg = await Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 15_000)),
+          ]);
           return !!reg.active;
         } catch {
           return false;

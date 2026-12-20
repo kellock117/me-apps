@@ -28,7 +28,9 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   const att = attendanceRate(id, s.meetings, s.attendees, today);
   const avg = memberAverage(s.ratings, id);
   const gen = generosityIndex(s.ratings, id);
-  const mine = data.ratings.filter((r) => r.member_id === id).map((r) => ({ ...r, score: Number(r.score), title: bookById.get(r.book_id)?.title ?? '' }));
+  const mine = data.ratings
+    .filter((r) => r.member_id === id)
+    .map((r) => ({ ...r, score: Number(r.score), title: bookById.get(r.book_id)?.title ?? '' }));
   const top = mine.length ? mine.reduce((a, b) => (b.score > a.score ? b : a)) : null;
   const low = mine.length ? mine.reduce((a, b) => (b.score < a.score ? b : a)) : null;
   const matrix = tasteMatrix(s.members, s.ratings);
@@ -64,11 +66,17 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           <Card className="space-y-2 text-sm">
             <p>
               <span className="text-muted">가장 높게</span>{' '}
-              <Link href={`/books/${top.book_id}`} className="font-medium underline-offset-2 hover:underline">{top.title}</Link> ★ {fmtScore(top.score)}
+              <Link href={`/books/${top.book_id}`} className="font-medium underline-offset-2 hover:underline">
+                {top.title}
+              </Link>{' '}
+              ★ {fmtScore(top.score)}
             </p>
             <p>
               <span className="text-muted">가장 낮게</span>{' '}
-              <Link href={`/books/${low.book_id}`} className="font-medium underline-offset-2 hover:underline">{low.title}</Link> ★ {fmtScore(low.score)}
+              <Link href={`/books/${low.book_id}`} className="font-medium underline-offset-2 hover:underline">
+                {low.title}
+              </Link>{' '}
+              ★ {fmtScore(low.score)}
             </p>
           </Card>
         ) : (
@@ -83,9 +91,14 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           <ul className="space-y-2">
             {selected.map((b) => (
               <li key={b.id}>
-                <Link href={`/books/${b.id}`} className="flex min-h-12 items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-2">
+                <Link
+                  href={`/books/${b.id}`}
+                  className="flex min-h-12 items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-2"
+                >
                   <span className="truncate font-medium">{b.title}</span>
-                  <span className="shrink-0 text-xs text-muted">{b.status === 'done' ? '읽음' : b.status === 'reading' ? '읽는 중' : '위시'}</span>
+                  <span className="shrink-0 text-xs text-muted">
+                    {b.status === 'done' ? '읽음' : b.status === 'reading' ? '읽는 중' : '위시'}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -95,7 +108,11 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
 
       <Section title="멤버와의 취향 거리">
         <Card>
-          <TasteGrid members={matrix.members.map((m) => ({ id: m.id, name: m.name, color: memberById.get(m.id)?.color ?? '#888' }))} cells={matrix.cells} highlightId={id} />
+          <TasteGrid
+            members={matrix.members.map((m) => ({ id: m.id, name: m.name, color: memberById.get(m.id)?.color ?? '#888' }))}
+            cells={matrix.cells}
+            highlightId={id}
+          />
         </Card>
       </Section>
 
@@ -108,7 +125,10 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
               <li key={r.id} className="rounded-2xl border border-line bg-surface p-4">
                 <p className="whitespace-pre-wrap break-words">{r.review}</p>
                 <p className="mt-1 text-sm text-muted">
-                  <Link href={`/books/${r.book_id}`} className="underline-offset-2 hover:underline">{r.title}</Link> · ★ {fmtScore(r.score)}
+                  <Link href={`/books/${r.book_id}`} className="underline-offset-2 hover:underline">
+                    {r.title}
+                  </Link>{' '}
+                  · ★ {fmtScore(r.score)}
                 </p>
               </li>
             ))}

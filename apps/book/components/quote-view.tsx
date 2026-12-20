@@ -45,13 +45,17 @@ export function QuoteView({ initial }: { initial: DailyQuote }) {
           <p className="text-sm text-muted">{quote.book.authors.join(', ') || '저자 정보 없음'}</p>
           {quote.book.selectorName && <p className="text-sm text-muted">선정 {quote.book.selectorName}</p>}
           <p className="text-sm tabular-nums">
-            <span aria-hidden className="text-star">★</span> {fmtScore(quote.book.avg)}{' '}
-            <span className="text-muted">{quote.book.n > 0 ? `(${quote.book.n}명)` : '평점 없음'}</span>
+            <span aria-hidden className="text-star">
+              ★
+            </span>{' '}
+            {fmtScore(quote.book.avg)} <span className="text-muted">{quote.book.n > 0 ? `(${quote.book.n}명)` : '평점 없음'}</span>
           </p>
         </div>
       </div>
 
-      <blockquote className="mt-5 whitespace-pre-wrap break-words border-l-4 border-accent pl-4 font-serif text-lg leading-relaxed">{quote.text}</blockquote>
+      <blockquote className="mt-5 whitespace-pre-wrap break-words border-l-4 border-accent pl-4 font-serif text-lg leading-relaxed">
+        {quote.text}
+      </blockquote>
       <p className="mt-2 pl-5 text-sm text-muted">— {quote.memberName}</p>
 
       {failed && (
@@ -62,13 +66,21 @@ export function QuoteView({ initial }: { initial: DailyQuote }) {
 
       <div className="mt-6 flex items-center justify-between gap-3">
         {quote.total > 1 ? (
-          <button type="button" disabled={pending} onClick={next} className="min-h-11 rounded-xl border border-line px-4 text-sm font-medium disabled:opacity-60">
+          <button
+            type="button"
+            disabled={pending}
+            onClick={next}
+            className="min-h-11 rounded-xl border border-line px-4 text-sm font-medium disabled:opacity-60"
+          >
             다른 문장
           </button>
         ) : (
           <span />
         )}
-        <Link href={`/books/${quote.book.id}`} className="flex min-h-11 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink">
+        <Link
+          href={`/books/${quote.book.id}`}
+          className="flex min-h-11 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink"
+        >
           책 보러 가기
         </Link>
       </div>

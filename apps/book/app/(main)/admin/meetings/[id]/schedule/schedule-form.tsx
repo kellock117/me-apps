@@ -15,14 +15,25 @@ export function ScheduleForm({ id, date }: { id: string; date: string }) {
         <label htmlFor="date" className="mb-2 block text-sm font-medium">
           모임 날짜
         </label>
-        <input id="date" name="date" type="date" defaultValue={state.value ?? date} className={input} aria-invalid={state.error ? true : undefined} />
+        <input
+          id="date"
+          name="date"
+          type="date"
+          defaultValue={state.value ?? date}
+          className={input}
+          aria-invalid={state.error ? true : undefined}
+        />
         {state.error && (
           <p role="alert" className="mt-2 text-sm font-medium text-danger">
             {state.error}
           </p>
         )}
       </div>
-      <button type="submit" disabled={pending} className="min-h-12 w-full rounded-xl bg-accent px-4 text-base font-semibold text-accent-ink disabled:opacity-60">
+      <button
+        type="submit"
+        disabled={pending}
+        className="min-h-12 w-full rounded-xl bg-accent px-4 text-base font-semibold text-accent-ink disabled:opacity-60"
+      >
         {pending ? '저장 중…' : '날짜 저장'}
       </button>
     </form>

@@ -37,10 +37,7 @@ export async function saveRating(_prev: RateState, formData: FormData): Promise<
   // (책, 멤버)당 1개. 다시 내면 덮어쓴다
   const { error } = await db
     .from('book_ratings')
-    .upsert(
-      { book_id: input.bookId, member_id: me.id, score: input.score, review: input.review },
-      { onConflict: 'book_id,member_id' },
-    );
+    .upsert({ book_id: input.bookId, member_id: me.id, score: input.score, review: input.review }, { onConflict: 'book_id,member_id' });
   if (error) return { errors: { form: ['저장하지 못했어요. 잠시 뒤에 다시 해 주세요'] }, values };
 
   // 내 문장은 통째로 덮어쓴다: 새 목록을 순서대로 넣고(같은 순서는 갱신), 남는 뒤쪽 순서는 지운다. 모두 비우면 전부 지워진다.
@@ -50,7 +47,12 @@ export async function saveRating(_prev: RateState, formData: FormData): Promise<
     const { error: qErr } = await db.from('book_quotes').upsert(rows, { onConflict: 'book_id,member_id,ord' });
     if (qErr) return { errors: { form: ['저장하지 못했어요. 잠시 뒤에 다시 해 주세요'] }, values };
   }
-  const { error: delErr } = await db.from('book_quotes').delete().eq('book_id', input.bookId).eq('member_id', me.id).gte('ord', input.quotes.length);
+  const { error: delErr } = await db
+    .from('book_quotes')
+    .delete()
+    .eq('book_id', input.bookId)
+    .eq('member_id', me.id)
+    .gte('ord', input.quotes.length);
   if (delErr) return { errors: { form: ['저장하지 못했어요. 잠시 뒤에 다시 해 주세요'] }, values };
 
   revalidatePath('/', 'layout'); // 브라우저 라우터 캐시를 비워 바로 새 데이터를 보여 준다

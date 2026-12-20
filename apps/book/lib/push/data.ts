@@ -15,9 +15,15 @@ export async function loadPlanData(): Promise<Omit<PlanInput, 'kind' | 'today'>>
     readAllPages('members', (a, b) => db.from('book_members').select('id,name,rotation_order,status').order('id').range(a, b)),
     readAllPages('books', (a, b) => db.from('book_books').select('id,title,pages,status,selected_by').order('id').range(a, b)),
     readAllPages('meetings', (a, b) => db.from('book_meetings').select('id,number,date,book_id').order('id').range(a, b)),
-    readAllPages('ratings', (a, b) => db.from('book_ratings').select('book_id,member_id,score').order('book_id').order('member_id').range(a, b)),
-    readAllPages('progress', (a, b) => db.from('book_reading_progress').select('book_id,member_id,week,pages').order('book_id').order('member_id').order('week').range(a, b)),
-    readAllPages('dismissed', (a, b) => db.from('book_notice_dismissals').select('member_id,key').order('member_id').order('key').range(a, b)),
+    readAllPages('ratings', (a, b) =>
+      db.from('book_ratings').select('book_id,member_id,score').order('book_id').order('member_id').range(a, b),
+    ),
+    readAllPages('progress', (a, b) =>
+      db.from('book_reading_progress').select('book_id,member_id,week,pages').order('book_id').order('member_id').order('week').range(a, b),
+    ),
+    readAllPages('dismissed', (a, b) =>
+      db.from('book_notice_dismissals').select('member_id,key').order('member_id').order('key').range(a, b),
+    ),
     readAllPages('sent', (a, b) => db.from('book_push_sent').select('member_id,key').order('member_id').order('key').range(a, b)),
   ]);
 
@@ -26,7 +32,13 @@ export async function loadPlanData(): Promise<Omit<PlanInput, 'kind' | 'today'>>
 
   return {
     members: members.map((m) => ({ id: m.id, name: m.name, rotationOrder: m.rotation_order, status: m.status as 'active' | 'pending' })),
-    books: books.map((b) => ({ id: b.id, title: b.title, pages: b.pages, status: b.status as 'wishlist' | 'reading' | 'done', selectedBy: b.selected_by })),
+    books: books.map((b) => ({
+      id: b.id,
+      title: b.title,
+      pages: b.pages,
+      status: b.status as 'wishlist' | 'reading' | 'done',
+      selectedBy: b.selected_by,
+    })),
     meetings: meetings.map((m) => ({ id: m.id, number: m.number, date: m.date, bookId: m.book_id })),
     ratings: ratings.map((r) => ({ bookId: r.book_id, memberId: r.member_id, score: Number(r.score) })),
     progress: progress.map((p) => ({ bookId: p.book_id, memberId: p.member_id, week: p.week, pages: p.pages })),
