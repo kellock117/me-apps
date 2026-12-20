@@ -50,16 +50,13 @@ test.each([
   expect(bash(cmd)).toBeNull();
 });
 
-test.each([
-  '/repo/.env',
-  '/repo/apps/book/.env.local',
-  '.env.production',
-  '/repo/.private/memo.md',
-  'apps/x/.private/a.json',
-])('비밀 파일 쓰기는 막는다: %s', (p) => {
-  expect(write(p)?.reason).toContain('비밀 파일');
-  expect(write(p, 'Edit')).not.toBeNull();
-});
+test.each(['/repo/.env', '/repo/apps/book/.env.local', '.env.production', '/repo/.private/memo.md', 'apps/x/.private/a.json'])(
+  '비밀 파일 쓰기는 막는다: %s',
+  (p) => {
+    expect(write(p)?.reason).toContain('비밀 파일');
+    expect(write(p, 'Edit')).not.toBeNull();
+  },
+);
 
 test.each(['/repo/.env.example', '/repo/apps/book/app/page.tsx', '/repo/README.md', '/repo/.privately/a.md', '/repo/CLAUDE.md'])(
   '일반 파일 쓰기는 통과한다: %s',

@@ -80,7 +80,9 @@ export function checkToolUse(input: HookInput): HookBlock {
   if (FILE_TOOLS.has(name)) {
     const path = typeof ti.file_path === 'string' ? ti.file_path : typeof ti.notebook_path === 'string' ? ti.notebook_path : '';
     if (path && isSecretPath(path)) {
-      return { reason: `차단: ${path}은(는) 비밀 파일(.env*, .private/)이라 쓰지 않습니다. 필요한 값은 사용자에게 직접 넣어 달라고 하세요.` };
+      return {
+        reason: `차단: ${path}은(는) 비밀 파일(.env*, .private/)이라 쓰지 않습니다. 필요한 값은 사용자에게 직접 넣어 달라고 하세요.`,
+      };
     }
   }
   return null;
