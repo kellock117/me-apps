@@ -4,7 +4,7 @@
 
 ## 무엇
 - `src/rules.ts`의 `RULES`에 있는 규칙을 `apps/`·`packages/`의 `.ts`·`.tsx` 전부에 적용하고, 위반이 있으면 `파일:줄 [규칙] 메시지`를 출력하고 종료 코드 1로 끝납니다.
-- 지금 규칙은 하나입니다: **server-action-guard** — `'use server'` 파일의 export 함수는 `requireSite` · `getCurrentMember` · `isAdmin` 중 하나를 불러야 합니다. 이유는 CLAUDE.md "읽기 전용 공개"(proxy는 POST를 구분하지 않아 방어선이 액션 안의 확인뿐).
+- 규칙은 둘입니다. **destructive-migration**(#98) — `supabase/migrations/` 새 파일(버전 20261220000000 이상)의 drop·rename·truncate는 `-- 선행 배포: #PR번호` 주석이 있어야 합니다(`docs/adr/0003-destructive-migration-two-step.md`). 이전 이력은 소급하지 않습니다. **server-action-guard** — `'use server'` 파일의 export 함수는 `requireSite` · `getCurrentMember` · `isAdmin` 중 하나를 불러야 합니다. 이유는 CLAUDE.md "읽기 전용 공개"(proxy는 POST를 구분하지 않아 방어선이 액션 안의 확인뿐).
 
 ## 어떻게 동작하나
 - `src/server-action-guard.ts`: 주석·문자열을 가린 텍스트(`mask.ts`)에서 0열에서 시작하는 함수 선언마다 다음 선언 전까지를 그 함수의 범위로 봅니다. 범위에서 가드를 부르거나, 같은 파일의 도우미(예: `requireAdmin`)를 거쳐 닿으면 통과합니다.

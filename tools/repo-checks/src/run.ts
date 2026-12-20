@@ -1,4 +1,4 @@
-// 저장소 검사 실행기: apps/·packages/ 의 소스를 읽어 RULES를 적용하고, 위반이 있으면 종료 코드 1로 끝난다.
+// 저장소 검사 실행기: apps/·packages/ 의 소스와 supabase/migrations/ 의 SQL을 읽어 RULES를 적용하고, 위반이 있으면 종료 코드 1로 끝난다.
 // 쓰는 곳: CI `verify`(deploy.yml)와 로컬 `pnpm repo:check`. 규칙 자체는 rules.ts, 여기는 파일 읽기와 출력만 한다.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { checkFile } from './rules';
 
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
-const SCAN_DIRS = ['apps', 'packages'];
+const SCAN_DIRS = ['apps', 'packages', 'supabase/migrations'];
 const SKIP_DIRS = new Set(['node_modules', '.next', '.turbo', 'dist']);
-const SOURCE = /\.(?:ts|tsx)$/;
+const SOURCE = /\.(?:ts|tsx|sql)$/;
 
 function* walk(dir: string): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
