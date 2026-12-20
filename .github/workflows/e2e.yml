@@ -39,7 +39,8 @@ jobs:
           echo "바뀐 파일:"; echo "$changed"
           # 문서(docs/ 아래, 또는 루트의 *.md)만 바뀌었으면 건너뛴다. 코드·설정·워크플로가 하나라도 있으면 돈다.
           # apps/book/content/*.md는 /rules 화면이 그리는 앱 콘텐츠라 문서로 치지 않는다(루트 *.md만 센다).
-          if [ -n "$changed" ] && ! echo "$changed" | grep -qvE '^docs/|^[^/]+\.md$'; then
+          other=$(echo "$changed" | grep -vE '^docs/' | grep -vE '^[^/]+[.]md$' || true)
+          if [ -n "$changed" ] && [ -z "$other" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "### E2E 건너뜀: 문서만 바뀐 PR" >> "$GITHUB_STEP_SUMMARY"
           else
