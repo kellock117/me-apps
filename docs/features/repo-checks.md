@@ -10,6 +10,7 @@
 - `src/server-action-guard.ts`: 주석·문자열을 가린 텍스트(`mask.ts`)에서 0열에서 시작하는 함수 선언마다 다음 선언 전까지를 그 함수의 범위로 봅니다. 범위에서 가드를 부르거나, 같은 파일의 도우미(예: `requireAdmin`)를 거쳐 닿으면 통과합니다.
 - 허용 목록(`ALLOWED_UNGUARDED`)은 (파일 경로, 함수 이름) 쌍으로 코드에 박혀 있습니다: book·workout `login`, book `adminLogin`·`adminLogout`, book `chooseMember`(who), book `getDailyQuote`(오늘의 문장 읽기). 같은 이름이라도 다른 파일이면 위반입니다. 항목마다 `reason`이 있습니다.
 - 규칙 추가: `(file, text) => Violation[]` 함수를 만들어 `RULES`에 한 줄 더합니다. 자기가 볼 파일이 아니면 빈 목록을 돌려줍니다(경로·내용으로 판단).
+- Claude Code 훅 판정(`claude-hook.ts`)도 이 패키지에 있지만 규칙(RULES)이 아니라 별도입니다: `docs/features/claude-hooks.md`.
 - 테스트는 `src/*.test.ts`(vitest)이고 `turbo test`에 포함됩니다. 실행기는 `pnpm repo:check`(= `pnpm --filter @me/repo-checks check`)이고 `deploy.yml`의 `verify`에서도 돕니다.
 
 ## 특이사항
