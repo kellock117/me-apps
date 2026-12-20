@@ -46,7 +46,7 @@
 - 날짜는 Asia/Seoul. 새벽 5시 전 시작은 전날로 센다.
 
 ## 검증
-- 커밋 전 `pnpm lint`와 `pnpm turbo typecheck test build`가 통과해야 한다(린트 `docs/features/lint.md`).
+- 커밋 전 `pnpm lint`와 `pnpm turbo typecheck test build`가 통과해야 한다(린트 `docs/features/lint.md`). 커밋 때는 스테이지된 파일에 서식·린트 훅이 돈다(`pnpm install`이 설치, `docs/features/git-hooks.md`).
 - 패키지 매니저는 pnpm 10.18.3(corepack). npm/yarn을 쓰지 않는다.
 - 커밋·PR은 사용자 확인 후에만. push는 시키기 전에는 하지 않는다. `git add`는 파일을 지정하고 `commit -a`는 쓰지 않는다(함께 커밋하려던 게 아닌 변경이 딸려 들어간다).
 

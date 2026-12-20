@@ -11,7 +11,8 @@
     "check": "turbo run typecheck test build",
     "smoke": "node scripts/smoke.mjs",
     "docs:check": "node scripts/check-docs.mjs",
-    "repo:check": "pnpm --filter @me/repo-checks check"
+    "repo:check": "pnpm --filter @me/repo-checks check",
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
     "oxfmt": "^0.83.0",
