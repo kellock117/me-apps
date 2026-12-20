@@ -29,3 +29,6 @@ tools/*/.claude-plugin/types/
 # E2E(Playwright) 실행 결과
 test-results/
 playwright-report/
+
+# 회고: 사용자 개인 기록(공개 저장소에 올리지 않음)
+docs/회고_*.md
