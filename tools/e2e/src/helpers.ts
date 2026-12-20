@@ -87,7 +87,10 @@ export async function dbPatch(table: string, query: string, body: Record<string,
 export async function dbDelete(table: string, query: string): Promise<void> {
   if (!query.trim()) throw new Error('dbDelete에는 조건이 꼭 필요해요');
   const { url, key } = dbEnv();
-  const res = await fetch(`${url}/rest/v1/${table}?${query}`, { method: 'DELETE', headers: { apikey: key, Authorization: `Bearer ${key}` } });
+  const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
+    method: 'DELETE',
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
   if (!res.ok) throw new Error(`${table} 삭제 실패: HTTP ${res.status} ${await res.text()}`);
 }
 
