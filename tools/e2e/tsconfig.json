@@ -1,0 +1,6 @@
+{
+  "extends": "@me/config/tsconfig.base.json",
+  // Playwright가 ESM으로 불러오므로 상대 import에 .ts를 붙인다
+  "compilerOptions": { "allowImportingTsExtensions": true },
+  "include": ["src", "tests", "playwright.config.ts"]
+}

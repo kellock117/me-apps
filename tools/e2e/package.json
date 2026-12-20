@@ -1,0 +1,17 @@
+{
+  "name": "@me/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "E2E(Playwright): 빌드한 두 앱을 띄우고 로컬 Supabase의 시험 데이터로 화면 흐름을 확인한다. 설정·헬퍼는 다른 시나리오(#104, #105)가 같이 쓴다.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@me/config": "workspace:*",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2"
+  }
+}
