@@ -1,12 +1,12 @@
 /**
  * E2E 시나리오가 함께 쓰는 헬퍼. 새 시나리오(#104 모임 완료→선정, #105 모든 페이지·데이터 표시)도 여기서 가져다 쓴다.
  * - 화면 흐름은 Playwright 브라우저(`page`)로, 헤더·쓰기 시도처럼 화면 없이 보는 것은 `request`로 확인한다.
- * - DB는 읽기 전용 헬퍼(`dbRows`)로만 본다. 시험이 DB 상태를 바꿨는지 확인하는 용도다.
+ * - DB는 `dbRows`로 읽는다. DB를 바꾸는 시나리오(#104)만 `dbPatch`·`dbDelete`로 준비·정리한다(다른 시나리오가 시험 데이터를 믿으므로 끝나면 되돌린다).
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, type APIRequestContext, type APIResponse, type Page } from '@playwright/test';
-import { appUrl, dbEnv, PASSWORDS, type AppId } from './env.ts';
+import { ADMIN_PASSWORD, appUrl, dbEnv, PASSWORDS, type AppId } from './env.ts';
 
 /** 시험 데이터(apps/book/scripts/seed-dev.ts)의 고정 id. 책 가·나·다는 읽은 책, 라는 읽는 중, 마는 읽고 싶은 책. */
 export const SEED_BOOKS = {
@@ -64,12 +64,45 @@ export async function postAction(
   });
 }
 
-/** 로컬 DB 표의 행을 읽는다(읽기 전용). `query`는 PostgREST 쿼리 문자열(예: `select=id&status=eq.done`). */
+/** 로컬 DB 표의 행을 읽는다. `query`는 PostgREST 쿼리 문자열(예: `select=id&status=eq.done`). */
 export async function dbRows<T = Record<string, unknown>>(table: string, query = 'select=*'): Promise<T[]> {
   const { url, key } = dbEnv();
   const res = await fetch(`${url}/rest/v1/${table}?${query}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
   if (!res.ok) throw new Error(`${table} 읽기 실패: HTTP ${res.status}`);
   return (await res.json()) as T[];
+}
+
+/** 로컬 DB 행을 고친다(PostgREST PATCH). `query`는 대상 조건(예: `id=eq.…`). 시나리오의 준비·정리 전용. */
+export async function dbPatch(table: string, query: string, body: Record<string, unknown>): Promise<void> {
+  const { url, key } = dbEnv();
+  const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
+    method: 'PATCH',
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${table} 수정 실패: HTTP ${res.status} ${await res.text()}`);
+}
+
+/** 로컬 DB 행을 지운다(PostgREST DELETE). 조건 없는 호출은 막는다. 시나리오의 정리 전용. */
+export async function dbDelete(table: string, query: string): Promise<void> {
+  if (!query.trim()) throw new Error('dbDelete에는 조건이 꼭 필요해요');
+  const { url, key } = dbEnv();
+  const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
+    method: 'DELETE',
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!res.ok) throw new Error(`${table} 삭제 실패: HTTP ${res.status} ${await res.text()}`);
+}
+
+/**
+ * book 관리자 로그인. 먼저 `login(page, 'book')`으로 사이트에 로그인하고 "나는 누구"에서 멤버를 고른 상태여야 한다.
+ * 끝나면 관리자 쿠키가 남는다(12시간). 관리자 로그인도 IP당 10분 10회 제한이다.
+ */
+export async function loginAdmin(page: Page): Promise<void> {
+  await page.goto(appUrl('book', '/admin'));
+  await page.locator('input[type="password"]').fill(ADMIN_PASSWORD);
+  await page.getByRole('button', { name: '관리 화면 열기' }).click();
+  await expect(page.getByRole('button', { name: '잠그기' })).toBeVisible();
 }
 
 /**
