@@ -1,0 +1,21 @@
+#!/bin/sh
+# 커밋 전 훅. 스테이지된 파일에만 서식(oxfmt --check)과 린트(oxlint)를 돌려, 위반이 있으면 커밋을 막는다.
+# 설치: `pnpm install`의 prepare 스크립트가 `core.hooksPath`를 이 폴더로 맞춘다. 설명은 docs/features/git-hooks.md.
+# 주의: 급할 때만 `git commit --no-verify`로 건너뛴다. CI verify가 같은 린트를 다시 돌린다.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+# 삭제된 파일은 뺀다(ACMR). 줄바꿈 대신 NUL로 받아 공백이 든 경로도 안전하다.
+files=$(git diff --cached --name-only --diff-filter=ACMR -z -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.cjs' '*.mts' '*.cts' | tr '\0' '\n')
+[ -z "$files" ] && exit 0
+
+# 서식 → 린트 순서. 서식 위반은 `pnpm exec oxfmt <파일>`로 고친 뒤 다시 `git add` 한다.
+# `.oxfmtrc.json`의 ignorePatterns에 걸린 파일은 oxfmt가 알아서 건너뛴다.
+echo "pre-commit: 스테이지된 파일 서식 검사"
+printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 pnpm exec oxfmt --check --no-error-on-unmatched-pattern || {
+  echo "서식 위반: 위 파일에 \`pnpm exec oxfmt <파일>\`을 돌리고 다시 git add 하세요." >&2
+  exit 1
+}
+
+echo "pre-commit: 스테이지된 파일 린트"
+printf '%s\n' "$files" | tr '\n' '\0' | xargs -0 pnpm exec oxlint --type-aware --deny-warnings --no-error-on-unmatched-pattern
