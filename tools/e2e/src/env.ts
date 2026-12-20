@@ -16,6 +16,9 @@ export const PORTS: Record<AppId, number> = { book: 4200, workout: 4201 };
 /** 시험용 비밀번호. 로컬 일회용 DB에만 쓰이는 값이고 실제 비밀번호가 아니다. */
 export const PASSWORDS = { book: 'e2e-book-password', workout: 'e2e-workout-password' } as const;
 
+/** book 관리자 화면(/admin…)을 여는 두 번째 비밀번호. 시험용 값이다. */
+export const ADMIN_PASSWORD = 'e2e-admin-password';
+
 /** 앱 주소. `appUrl('book', '/books')` */
 export function appUrl(app: AppId, path = '/'): string {
   return `http://localhost:${PORTS[app]}${path}`;

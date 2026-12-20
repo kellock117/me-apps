@@ -6,7 +6,7 @@
  * CI: .github/workflows/e2e.yml
  */
 import { defineConfig } from '@playwright/test';
-import { dbEnv, PASSWORDS, PORTS } from './src/env.ts';
+import { ADMIN_PASSWORD, dbEnv, PASSWORDS, PORTS } from './src/env.ts';
 
 const { url, key } = dbEnv();
 
@@ -16,6 +16,7 @@ const serverEnv = {
   SUPABASE_SECRET_KEY: key,
   SITE_PASSWORD: PASSWORDS.book,
   WORKOUT_PASSWORD: PASSWORDS.workout,
+  ADMIN_PASSWORD,
   CRON_SECRET: 'e2e-cron-secret',
 };
 
