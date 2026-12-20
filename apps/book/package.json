@@ -14,7 +14,8 @@
     "backfill:book-info": "tsx --env-file=.env.local scripts/backfill-book-info.ts",
     "seed:dev": "tsx --env-file=.env.local scripts/seed-dev.ts",
     "verify:finish-select": "tsx --env-file=.env.local scripts/verify-finish-select.ts",
-    "restore": "tsx --env-file=.env.local scripts/restore.ts"
+    "restore": "tsx --env-file=.env.local scripts/restore.ts",
+    "rehearsal": "tsx --env-file=.env.local scripts/restore-rehearsal.ts"
   },
   "dependencies": {
     "@me/core": "workspace:*",
