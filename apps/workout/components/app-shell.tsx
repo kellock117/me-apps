@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * 운동 앱의 클라이언트 진입점. 탭(근육 지도 / 운동 기록)을 나누고, 기록 상태(use-workout)를 한곳에서 들고 있다.
+ * 운동 앱의 클라이언트 진입점. 탭(근육 지도 / 운동 기록하기 / 이전 운동 기록)을 나누고, 기록 상태(use-workout)와 가져오기 상태(use-run-import)를 한곳에서 들고 있다.
  * 그래서 지도 탭으로 갔다 와도 타이머와 진행 중인 운동이 그대로다.
  *
  * guest(읽기 전용으로 들어온 사람)는 근육 지도만 보인다. 기록 화면은 아예 그리지 않고, 우측 상단에 로그인 버튼이 뜬다.
@@ -14,8 +14,11 @@ import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@/lib/calc';
 import { MAP_ENTRIES, type Part } from '@/lib/exercises';
+import type { RunRow } from '@/lib/runs';
+import History from './history';
 import Logger from './logger';
 import { useOverlays } from './use-overlays';
+import { useRunImport } from './use-run-import';
 import { useWorkout, type PrevInfo } from './use-workout';
 import type { Tab } from './top-bar';
 
@@ -30,14 +33,17 @@ const DEFAULT_ENTRY = MAP_ENTRIES[1]!.key;
 export default function AppShell({
   serverDraft,
   prevByPart,
+  runs,
   guest = false,
 }: {
   serverDraft: Session | null;
   prevByPart: Record<Part, PrevInfo>;
+  runs: RunRow[];
   guest?: boolean;
 }) {
   const overlays = useOverlays();
   const w = useWorkout({ serverDraft, prevByPart, ui: overlays });
+  const runImport = useRunImport();
   const [tab, setTab] = useState<Tab>(guest ? 'map' : 'log');
   const [mapEntry, setMapEntry] = useState(DEFAULT_ENTRY);
   const [help, setHelp] = useState(false);
@@ -49,7 +55,7 @@ export default function AppShell({
       const t = localStorage.getItem(TAB_KEY);
       const m = localStorage.getItem(MAP_KEY);
       if (m && MAP_ENTRIES.some((e) => e.key === m)) setMapEntry(m);
-      if (!guest && (!w.S || w.S.saved)) setTab(t === 'map' ? 'map' : 'log');
+      if (!guest && (!w.S || w.S.saved)) setTab(t === 'map' || t === 'history' ? t : 'log');
     } catch {
       /* 저장소가 막혀 있으면 기본값 */
     }
@@ -77,9 +83,12 @@ export default function AppShell({
     <>
       {tab === 'map' || guest ? (
         <MuscleMapView tab={tab} onTab={changeTab} onHelp={onHelp} entryKey={mapEntry} onEntry={changeEntry} guest={guest} />
+      ) : tab === 'history' ? (
+        <History runs={runs} tab={tab} onTab={changeTab} onHelp={onHelp} />
       ) : (
         <Logger
           w={w}
+          runImport={runImport}
           tab={tab}
           onTab={changeTab}
           onHelp={onHelp}

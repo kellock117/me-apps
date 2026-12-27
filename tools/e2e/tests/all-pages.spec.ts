@@ -247,6 +247,6 @@ async function expectOpensWorkout(page: Page) {
   const res = await page.goto(appUrl('workout', '/'));
   expect(res?.status()).toBe(200);
   expect(new URL(page.url()).pathname).toBe('/');
-  // 로그인하면 게스트에게 없는 "운동 기록" 탭이 열린다(top-bar.tsx)
-  await expect(page.getByRole('tab', { name: '운동 기록' })).toBeVisible();
+  // 로그인하면 게스트에게 없는 "운동 기록하기" 탭이 열린다(top-bar.tsx)
+  await expect(page.getByRole('tab', { name: '운동 기록하기' })).toBeVisible();
 }

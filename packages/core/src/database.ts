@@ -568,6 +568,43 @@ export type Database = {
         };
         Relationships: [];
       };
+      workout_runs: {
+        Row: {
+          created_at: string;
+          date: string;
+          details: NonNullable<Json>;
+          distance_km: number | null;
+          duration_sec: number;
+          id: string;
+          pace_sec: number | null;
+          source: string;
+          started_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          date: string;
+          details?: NonNullable<Json>;
+          distance_km?: number | null;
+          duration_sec: number;
+          id?: string;
+          pace_sec?: number | null;
+          source: string;
+          started_at: string;
+        };
+        Update: {
+          created_at?: string;
+          date?: string;
+          details?: NonNullable<Json>;
+          distance_km?: number | null;
+          duration_sec?: number;
+          id?: string;
+          pace_sec?: number | null;
+          source?: string;
+          started_at?: string;
+        };
+        Relationships: [];
+      };
       workout_sessions: {
         Row: {
           created_at: string;
