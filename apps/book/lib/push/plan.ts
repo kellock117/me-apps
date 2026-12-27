@@ -94,8 +94,8 @@ function weeklyBody(notices: Notice[]): string {
       : '';
   const ratePhrase = rate[0] ? `『${rate[0].title}』${rate.length > 1 ? ` 외 ${rate.length - 1}권` : ''} 별점` : '';
 
-  if (progressPhrase && ratePhrase) return `${progressPhrase}와 ${ratePhrase}을 아직 안 남겼어요`;
-  if (progressPhrase) return `${progressPhrase}를 아직 안 적었어요`;
+  if (progressPhrase && ratePhrase) return `${progressPhrase}를 적고 ${ratePhrase}도 남겨 주세요`;
+  if (progressPhrase) return `${progressPhrase}를 적어 주세요`;
   return `${ratePhrase}을 아직 안 남겼어요`;
 }
 
