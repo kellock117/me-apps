@@ -15,7 +15,7 @@
  * 화면이 꺼졌다 켜져도, 탭이 멈췄다 풀려도 시간이 틀어지지 않는다.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { finishWorkout, saveDraft } from '@/app/(main)/actions';
+import { finishWorkout, refreshRuns, saveDraft } from '@/app/(main)/actions';
 import {
   buildPlan,
   canStart,
@@ -465,6 +465,8 @@ export function useWorkout({ serverDraft, prevByPart, ui }: UseWorkoutArgs) {
       if (res.ok) {
         setSaveMsg(null);
         mutate((n) => (n.saved = true));
+        // 이전 운동 기록에 바로 보이게. 저장은 끝났으니 실패해도 조용히 넘어간다(다음에 열면 보인다)
+        void refreshRuns().catch(() => {});
       } else setSaveMsg({ cls: 'err', text: `${res.error} 다시 눌러도 겹치지 않아요.` });
     } catch (err) {
       setSaveMsg({ cls: 'err', text: saveErrorMessage(err) });

@@ -14,7 +14,7 @@ button{font:inherit;color:inherit}
 .top{display:flex;align-items:center;gap:10px}
 .tabs{display:flex;gap:4px;flex:1;min-width:0;background:var(--track);border-radius:10px;padding:3px}
 .tabs button{flex:auto;white-space:nowrap;border:0;background:transparent;border-radius:8px;padding:7px 4px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tabs button[aria-selected="true"],.tabs button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .help{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:16px;font-weight:700;cursor:pointer}
 .pick{display:flex;gap:8px;align-items:stretch}
 .sel{position:relative;flex:1;min-width:0}
@@ -67,6 +67,10 @@ h2{font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--muted);margin
 .part[disabled]{opacity:.5;cursor:wait}
 .small{font-size:12.5px;color:var(--muted);margin:0}
 .runs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.entry{width:100%;text-align:left;cursor:pointer}
+.entry:hover{border-color:var(--accent)}
+.back{align-self:flex-start;padding:4px 12px}
+.memo{white-space:pre-wrap}
 .file{font-size:13.5px;color:var(--muted);max-width:100%}
 .file::file-selector-button{font:inherit;font-weight:500;color:var(--accent-ink);background:var(--accent);border:0;border-radius:10px;padding:11px 16px;margin-right:10px;cursor:pointer}
 .file:disabled{opacity:.5}
@@ -126,8 +130,10 @@ h2{font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--muted);margin
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media (max-width:460px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
-.tile small{display:block;color:var(--muted);font-size:12px}
-.tile b{font-size:18px;font-variant-numeric:tabular-nums}
+.tile small,.tile dt{display:block;color:var(--muted);font-size:12px}
+.tile b,.tile dd{font-size:18px;font-variant-numeric:tabular-nums}
+dl.grid4{margin:0}
+.tile dd{margin:0;font-weight:700}
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 .tbl td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 .tbl td:last-child{text-align:right;white-space:nowrap}

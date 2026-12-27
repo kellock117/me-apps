@@ -14,6 +14,7 @@ import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@/lib/calc';
 import { MAP_ENTRIES, type Part } from '@/lib/exercises';
+import type { StrengthRow } from '@/lib/history';
 import type { RunRow } from '@/lib/runs';
 import History from './history';
 import Logger from './logger';
@@ -34,11 +35,13 @@ export default function AppShell({
   serverDraft,
   prevByPart,
   runs,
+  workouts,
   guest = false,
 }: {
   serverDraft: Session | null;
   prevByPart: Record<Part, PrevInfo>;
   runs: RunRow[];
+  workouts: StrengthRow[];
   guest?: boolean;
 }) {
   const overlays = useOverlays();
@@ -84,7 +87,7 @@ export default function AppShell({
       {tab === 'map' || guest ? (
         <MuscleMapView tab={tab} onTab={changeTab} onHelp={onHelp} entryKey={mapEntry} onEntry={changeEntry} guest={guest} />
       ) : tab === 'history' ? (
-        <History runs={runs} tab={tab} onTab={changeTab} onHelp={onHelp} />
+        <History runs={runs} workouts={workouts} tab={tab} onTab={changeTab} onHelp={onHelp} />
       ) : (
         <Logger
           w={w}

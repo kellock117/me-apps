@@ -83,6 +83,17 @@ export async function dbPatch(table: string, query: string, body: Record<string,
   if (!res.ok) throw new Error(`${table} 수정 실패: HTTP ${res.status} ${await res.text()}`);
 }
 
+/** 로컬 DB에 행을 넣는다(PostgREST POST). 시나리오의 준비 전용이고, 넣은 행은 끝나면 `dbDelete`로 지운다. */
+export async function dbInsert(table: string, rows: Record<string, unknown>[]): Promise<void> {
+  const { url, key } = dbEnv();
+  const res = await fetch(`${url}/rest/v1/${table}`, {
+    method: 'POST',
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(rows),
+  });
+  if (!res.ok) throw new Error(`${table} 넣기 실패: HTTP ${res.status} ${await res.text()}`);
+}
+
 /** 로컬 DB 행을 지운다(PostgREST DELETE). 조건 없는 호출은 막는다. 시나리오의 정리 전용. */
 export async function dbDelete(table: string, query: string): Promise<void> {
   if (!query.trim()) throw new Error('dbDelete에는 조건이 꼭 필요해요');

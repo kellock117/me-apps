@@ -36,7 +36,7 @@ export interface RunInput {
 /** 서버 액션 본문 기본 한도(1MB)보다 작게. 넘는 건은 보내지 않고 실패로 알린다. */
 export const MAX_RUN_BYTES = 900_000;
 
-/** 목록에 보여 주는 값(상세 jsonb는 빼고 읽는다) */
+/** 목록·상세에 보여 주는 값. 상세 jsonb는 통째로 읽지 않고 칼로리·고도 값만 꺼낸다(경로·샘플은 화면에 가지 않는다) */
 export interface RunRow {
   id: string;
   date: string;
@@ -44,6 +44,9 @@ export interface RunRow {
   durationSec: number;
   distanceKm: number | null;
   paceSec: number | null;
+  activeKcal: number | null;
+  basalKcal: number | null;
+  elevationM: number | null;
 }
 
 /** 시간이 겹치는 기록(이중 기록 의심)의 시작 시각들. 합치지 않고 표시만 한다. */

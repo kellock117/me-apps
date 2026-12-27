@@ -44,7 +44,7 @@ test('가져오면 러닝 목록에 뜨고, 다시 올려도 늘지 않는다', 
   expect(await myRuns()).toHaveLength(2);
 
   await page.getByRole('tab', { name: '이전 운동 기록' }).click();
-  const list = page.getByRole('list', { name: '러닝 기록' });
+  const list = page.getByRole('list', { name: '운동 기록' });
   const item = list.getByRole('listitem').filter({ hasText: '2031.03.02' });
   await expect(item).toHaveCount(2);
   await expect(item.first()).toContainText('0.50 km'); // 최신순
