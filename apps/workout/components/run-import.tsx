@@ -39,7 +39,7 @@ export default function RunImport({ run }: { run: ReturnType<typeof useRunImport
           <div className="msg ok">
             {state.result.total === 0
               ? '파일에 달리기 기록이 없어요.'
-              : `새로 넣음 ${state.result.added}건 · 건너뜀 ${state.result.skipped}건${state.result.failed.length ? ` · 실패 ${state.result.failed.length}건` : ''}`}
+              : `새로 넣음 ${state.result.added}건 · 건너뜀 ${state.result.skipped}건 · 수기 기록 덮음 ${state.result.replaced}건${state.result.failed.length ? ` · 실패 ${state.result.failed.length}건` : ''}`}
           </div>
         )}
       </div>

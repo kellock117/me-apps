@@ -4,6 +4,7 @@
 - 기능별 특이사항은 앱 전용이면 [`docs/book/features/`](book/features/)·[`docs/workout/features/`](workout/features/), 두 앱 이상이 쓰거나 도구면 [`docs/features/`](features/)에 있다. 여기에는 여러 기능에 걸친 것만 둔다.
 
 ## 환경·도구
+- `pnpm e2e`는 포트(4200·4201)와 로컬 DB를 모든 worktree가 같이 쓴다. 다른 worktree가 돌리는 중이면 `already used`로 멈춘다. 시작 전에 `lsof -nP -iTCP:4200 -sTCP:LISTEN`으로 확인한다. 2026-12-27에 `meeting-finish`가 한 번 시간 초과로 실패하고 다시 돌리면 통과했다(같은 DB를 동시에 쓴 탓인지는 `[미확인]`).
 - 새로 배포하면 열려 있던 옛 화면의 서버 액션 호출이 "Failed to find Server Action"으로 실패할 수 있다(Next `server-actions.md`의 Deployment considerations). 배포 워크플로가 `.next/cache`를 되살리지 않아 배포할 때마다 action ID가 바뀔 것으로 보인다(로컬 재현: 캐시를 지운 빌드는 코드가 같아도 바뀜, 같은 `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`를 주면 안 바뀜. Vercel에 이 키가 있는지는 확인 안 함). 키는 고정하지 않기로 함(D76). 운동 앱 저장은 이때 "새 버전"이라고 안내한다(`lib/save-error.ts`, 그 코드가 없는 옛 화면은 "네트워크가 불안정해요"). 앱을 완전히 껐다 다시 열면 기기 기록으로 저장된다. 2026-12-27 운동 중 배포 때 겪음. 운동 시간에는 운동 앱 배포를 피한다.
 - corepack이 pnpm 12를 읽지 못해(`pnpm.cjs` 없음) pnpm 10.18.3으로 고정했다. 루트 `package.json`의 `packageManager`.
 - pnpm이 esbuild 빌드 스크립트를 막아서 `pnpm.onlyBuiltDependencies: ["esbuild"]`를 둔다(tsx가 필요로 함).
