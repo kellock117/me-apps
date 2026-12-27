@@ -35,7 +35,16 @@ const getDismissedKeys = cache(async (memberId: string): Promise<string[]> => {
 export async function getMyNotices(memberId: string) {
   const [{ data, s, today }, dismissed] = await Promise.all([getView(), getDismissedKeys(memberId)]);
   const progress = data.reading_progress.map((r) => ({ bookId: r.book_id, memberId: r.member_id, week: r.week }));
-  return pendingNotices({ books: s.books, meetings: s.meetings, ratings: s.ratings, progress, memberId, today, dismissed });
+  return pendingNotices({
+    books: s.books,
+    meetings: s.meetings,
+    attendees: s.attendees,
+    ratings: s.ratings,
+    progress,
+    memberId,
+    today,
+    dismissed,
+  });
 }
 
 /**

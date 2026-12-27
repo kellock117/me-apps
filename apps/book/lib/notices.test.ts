@@ -9,6 +9,7 @@ const meeting = (n: number, date: string, bookId: string): StatsMeeting => ({ id
 const base: NoticeInput = {
   books: [book('d', 'done'), book('r', 'reading')],
   meetings: [meeting(1, '2026-11-07', 'd'), meeting(2, '2026-12-05', 'r')],
+  attendees: [{ meetingId: 'm1', memberId: 'me' }],
   ratings: [],
   progress: [],
   memberId: 'me',
@@ -84,5 +85,25 @@ describe('pendingNotices: 내가 할 일(평점·진도) 알림', () => {
 
   it('아직 열린 주차가 없으면 진도 알림이 없다', () => {
     expect(keys({ today: '2026-11-10' }).filter((k) => k.startsWith('progress'))).toEqual([]);
+  });
+
+  describe('합류 전 책', () => {
+    // old(10-01 모임) → d(11-07) → r(12-05). 'me'는 d 모임에 처음 왔다
+    const joined: Partial<NoticeInput> = {
+      books: [book('old', 'done'), book('d', 'done'), book('new', 'done')],
+      meetings: [meeting(0, '2026-10-01', 'old'), meeting(1, '2026-11-07', 'd'), meeting(3, '2026-11-14', 'new')],
+    };
+
+    it('처음 참석한 모임보다 앞선 책은 알리지 않고, 그 책과 뒤 책은 알린다(빠진 모임 포함)', () => {
+      expect(keys(joined).sort()).toEqual(['rate:d', 'rate:new']);
+    });
+
+    it('참석 기록이 하나도 없으면 별점 알림이 없다', () => {
+      expect(keys({ ...joined, attendees: [{ meetingId: 'm1', memberId: 'other' }] })).toEqual([]);
+    });
+
+    it('모임 기록이 없는 읽은 책은 알린다', () => {
+      expect(keys({ books: [book('x', 'done')] })).toEqual(['rate:x']);
+    });
   });
 });

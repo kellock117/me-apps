@@ -26,7 +26,6 @@
 - [ ] (함께) staging과 자동 머지, 테스트 보강: PR마다 staging 서버(브랜치)에 먼저 올려 전체 테스트(핵심 흐름 e2e: 로그인, 평점, 선정, 기록, 백업, DB 함수 검증 포함)를 돌리고, 통과하면 자동 머지한다(마이그레이션 PR은 제외). PR은 작게 나눈다. `/grill-me`로 시작 <!-- id:staging-auto-merge-tests -->
 
 ## 3등급: 목표 직결 (구직 준비 12월 중순~말)
-- [ ] (직접) 푸시 운영 배포 준비: Vercel(book) 환경 변수에 `VAPID_PUBLIC_KEY`·`VAPID_PRIVATE_KEY`·`VAPID_SUBJECT` 추가, `CRON_SECRET` 있는지 확인, 첫 main 머지 때 GitHub Actions `production` 승인으로 마이그레이션 2개(`book_push_subscriptions`, `book_push_sent`) 적용, 터널 주소로 설치한 홈 화면 앱 삭제 뒤 운영 주소로 다시 설치해 알림이 오는지 확인(`docs/book/features/push.md`) <!-- id:push-prod-prep -->
 - [ ] (직접) iPhone 실기기에서 운동 앱 확인: 화면 잠금·백그라운드 후 타이머, 1:30 삑 소리, 시간·횟수 입력(`docs/workout/features/workout.md` 미검증 항목) <!-- id:workout-device-check -->
 - [ ] (함께) 지표 기준선 측정: 백업 복원 소요 시간, Lighthouse, 테스트 수·커버리지, `npm audit`. 값은 `docs/reference/`에 기록한다 <!-- id:metrics-baseline -->
 - [ ] (함께) admin 통합 대시보드: 백업 상태 등(백업 미러 선행) <!-- id:admin-dashboard -->
@@ -38,6 +37,5 @@
 - [ ] (함께) `docs/TODO.md`·`DONE.md` 줄 형식 검사를 `pnpm check`에 넣기: 우선순위 mod의 `parseTodo`/`parseDone`을 재사용해 id 누락·형식 오류를 잡는다. `/grill-me`로 시작 <!-- id:todo-format-check -->
 
 ## 5등급: 아이디어
-- [ ] (함께) 알림: Web Push, 모임 리마인더, health check. PWA 완성도 뒤, health check는 admin 대시보드와 겹친다 <!-- id:notifications -->
 - [ ] (함께) 운동 세션 요약 view(`workout_session_summary`) <!-- id:workout-session-summary -->
 - [ ] (직접) 허브 페이지(두 앱 진입점) 여부 <!-- id:hub-page -->

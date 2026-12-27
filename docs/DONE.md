@@ -1,6 +1,8 @@
 # 끝낸 것
 
 `docs/TODO.md`에서 끝난 항목을 여기로 옮긴다. 형식: `- [x] YYYY-MM-DD (P등급·누가) 내용 <!-- id:... -->`. 새 항목은 위에 쓴다. 등급, 누가, id는 되돌릴 때 쓴다. 2026-11-15까지의 옛 줄은 `(P등급)`뿐이라 누가가 없고, 되돌릴 때 `(함께)`로 본다.
+- [x] 2026-12-21 (P5·함께) 알림: Web Push, 모임 리마인더, health check. PWA 완성도 뒤, health check는 admin 대시보드와 겹친다 <!-- id:notifications -->
+- [x] 2026-12-21 (P3·직접) 푸시 운영 배포 준비: Vercel(book) 환경 변수에 `VAPID_PUBLIC_KEY`·`VAPID_PRIVATE_KEY`·`VAPID_SUBJECT` 추가, `CRON_SECRET` 있는지 확인, 첫 main 머지 때 GitHub Actions `production` 승인으로 마이그레이션 2개(`book_push_subscriptions`, `book_push_sent`) 적용, 터널 주소로 설치한 홈 화면 앱 삭제 뒤 운영 주소로 다시 설치해 알림이 오는지 확인(`docs/book/features/push.md`) <!-- id:push-prod-prep -->
 - [x] 2026-12-20 (P1·함께) 모임 완료 흐름: 모임 기록에서 완료를 표시하고 다음 모임 날짜와 책을 정하는 관리자 흐름(스펙 #79, PR #86~#91). 운영 화면에서 완료→선정을 직접 눌러 확인하지는 않음 <!-- id:meeting-complete-flow -->
 - [x] 2026-12-10 (P3·직접) 워크아웃 게스트 화면 재확인: 팝업 → `/login` 링크로 바꾼 뒤 화면 <!-- id:workout-guest-check -->
 - [x] 2026-12-10 (P3·직접) iPhone 홈 화면 추가(PWA) 동작 확인 <!-- id:pwa-install-check -->

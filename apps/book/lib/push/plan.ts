@@ -12,7 +12,7 @@ import { fmtMonthDayWeekday } from '../format';
 import { pendingNotices, type Notice } from '../notices';
 import { currentWeek, previousMeetingDate, weekSchedule } from '../reading-progress';
 import { planMeeting, type MeetingPlanKind } from './plan-meeting';
-import type { StatsBook, StatsMeeting, StatsMember, StatsRating } from '../stats';
+import type { StatsAttendee, StatsBook, StatsMeeting, StatsMember, StatsRating } from '../stats';
 
 /** 보낼 푸시 하나. key가 null이면 보낸 기록에 남기지 않는다(관리자 테스트). */
 export type PlannedPush = { memberId: string; key: string | null; title: string; body: string; url: string };
@@ -47,6 +47,7 @@ export type PlanInput = {
   members: StatsMember[];
   books: StatsBook[];
   meetings: StatsMeeting[];
+  attendees: StatsAttendee[];
   ratings: StatsRating[];
   /** pages = 그 주차까지의 누적 쪽수 */
   progress: { bookId: string; memberId: string; week: number; pages: number }[];
@@ -118,6 +119,7 @@ function planWeekly(input: PlanInput): PlannedPush[] {
       const notices = pendingNotices({
         books: input.books,
         meetings: input.meetings,
+        attendees: input.attendees,
         ratings: input.ratings,
         progress: input.progress,
         memberId: m.id,
