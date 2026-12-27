@@ -69,5 +69,14 @@ export const runImportSchema = z.object({
 
 export type RunImportInput = z.infer<typeof runImportSchema>;
 
+/** 수기로 넣는 달리기. 날짜와 페이스는 서버에서 계산한다. */
+export const runManualSchema = z.object({
+  startedAt: ms,
+  durationSec: z.number().int().min(1).max(604_800),
+  distanceKm: z.number().min(0.01).max(1_000),
+});
+
+export type RunManualInput = z.infer<typeof runManualSchema>;
+
 /** 임시 저장(draft)은 화면 상태를 통째로 받는다. 내용 모양은 화면이 책임지고, 여기서는 크기만 제한한다. */
 export const MAX_DRAFT_BYTES = 200_000;

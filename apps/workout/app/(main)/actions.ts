@@ -6,9 +6,9 @@
  */
 import { requireSite } from '@me/core/server/require-site';
 import { refresh } from 'next/cache';
-import { deleteDraft, insertImportedRun, putDraft, saveSession } from '@/lib/data';
+import { deleteDraft, insertImportedRun, insertManualRun, putDraft, saveSession } from '@/lib/data';
 import { APP_ID, PASSWORD_ENV } from '@/lib/site';
-import { finishSchema, MAX_DRAFT_BYTES, runImportSchema } from '@/lib/validation';
+import { finishSchema, MAX_DRAFT_BYTES, runImportSchema, runManualSchema } from '@/lib/validation';
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -41,7 +41,7 @@ export async function finishWorkout(input: unknown): Promise<ActionResult> {
   }
 }
 
-export type ImportResult = { ok: true; result: 'added' | 'skipped' } | { ok: false; error: string };
+export type ImportResult = { ok: true; result: 'added' | 'skipped' | 'replaced' } | { ok: false; error: string };
 
 /** 가져온 달리기 한 건을 저장한다(요청 하나에 한 건). */
 export async function importRun(input: unknown): Promise<ImportResult> {
@@ -59,4 +59,20 @@ export async function importRun(input: unknown): Promise<ImportResult> {
 export async function refreshRuns(): Promise<void> {
   await requireSite(APP_ID, PASSWORD_ENV);
   refresh();
+}
+
+export type ManualResult = { ok: true; result: 'added' | 'exists' } | { ok: false; error: string };
+
+/** 수기로 넣은 달리기를 저장한다. 같은 달리기가 이미 있으면 저장하지 않고 'exists'. */
+export async function addManualRun(input: unknown): Promise<ManualResult> {
+  await requireSite(APP_ID, PASSWORD_ENV);
+  const parsed = runManualSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: '거리와 시간을 확인해 주세요' };
+  try {
+    const result = await insertManualRun(parsed.data);
+    if (result === 'added') refresh();
+    return { ok: true, result };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : '저장에 실패했어요' };
+  }
 }
