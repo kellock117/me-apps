@@ -5,8 +5,9 @@
 import 'server-only';
 import { createAdminClient } from '@me/core/server/supabase';
 import { workoutDate, type PrevSets, type Session } from './calc';
+import type { RunRow } from './runs';
 import type { Part } from './exercises';
-import type { FinishInput } from './validation';
+import type { FinishInput, RunImportInput } from './validation';
 
 /** 임시 저장은 한 줄(id='current')만 쓴다 */
 const DRAFT_ID = 'current';
@@ -102,4 +103,55 @@ export async function saveSession(input: FinishInput): Promise<void> {
     })),
   );
   if (e2) throw new Error(`세트 저장에 실패했어요: ${e2.message}`);
+}
+
+/**
+ * 가져온 달리기 한 건을 넣는다. 같은 시작 시각의 가져온 기록이 있으면 덮지 않고 'skipped'.
+ * 날짜와 페이스는 서버에서 계산한다. (유일 인덱스가 부분 인덱스라 upsert 대신 insert의 중복 오류로 가른다)
+ */
+export async function insertImportedRun(run: RunImportInput): Promise<'added' | 'skipped'> {
+  const { error } = await createAdminClient()
+    .from('workout_runs')
+    .insert({
+      source: 'import',
+      date: workoutDate(run.startedAt),
+      started_at: new Date(run.startedAt).toISOString(),
+      duration_sec: run.durationSec,
+      distance_km: run.distanceKm,
+      pace_sec: run.distanceKm ? Math.round(run.durationSec / run.distanceKm) : null,
+      details: run.details,
+    });
+  if (!error) return 'added';
+  if (error.code === '23505') return 'skipped';
+  throw new Error(`달리기 저장에 실패했어요: ${error.message}`);
+}
+
+/** PostgREST는 한 번에 1000행까지만 준다 */
+const PAGE = 1000;
+
+/** 모든 달리기를 최신순으로. 상세(경로 등)는 읽지 않는다. */
+export async function listRuns(): Promise<RunRow[]> {
+  const db = createAdminClient();
+  const rows: RunRow[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await db
+      .from('workout_runs')
+      .select('id, date, started_at, duration_sec, distance_km, pace_sec')
+      .order('date', { ascending: false })
+      .order('started_at', { ascending: false })
+      .order('id')
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(`달리기 기록을 읽지 못했어요: ${error.message}`);
+    for (const r of data) {
+      rows.push({
+        id: r.id,
+        date: r.date,
+        startedAt: Date.parse(r.started_at),
+        durationSec: r.duration_sec,
+        distanceKm: r.distance_km,
+        paceSec: r.pace_sec,
+      });
+    }
+    if (data.length < PAGE) return rows;
+  }
 }

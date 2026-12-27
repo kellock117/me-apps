@@ -25,7 +25,7 @@ import { ALL_BACKUP_TABLES, LEGACY_TABLE_RENAMES } from '@me/core/backup-tables'
 /** 접두사가 붙기 전 옛 이름으로 되돌린다(새 이름 → 옛 이름). */
 const OLD_NAME_OF = Object.fromEntries(Object.entries(LEGACY_TABLE_RENAMES).map(([old, now]) => [now, old]));
 /** 옛 백업에는 없던(나중에 생긴) 표. 옛 형식 백업에서 뺀다. */
-const LATER_TABLES = ['book_quotes', 'book_reading_progress', 'book_notice_dismissals', 'workout_sessions', 'workout_sets'];
+const LATER_TABLES = ['book_quotes', 'book_reading_progress', 'book_notice_dismissals', 'workout_sessions', 'workout_sets', 'workout_runs'];
 
 function connect() {
   const url = process.env.SUPABASE_URL;
@@ -48,6 +48,12 @@ async function addRehearsalRows(db: ReturnType<typeof connect>) {
     db.from('book_meeting_attendees').upsert({ meeting_id: meeting.id, member_id: member.id }, { onConflict: 'meeting_id,member_id' }),
     db.from('book_interests').upsert({ book_id: book.id, member_id: member.id }, { onConflict: 'book_id,member_id' }),
     db.from('workout_sessions').upsert({ id: sessionId, date: '2026-01-01', part: '시험' }, { onConflict: 'id' }),
+    db
+      .from('workout_runs')
+      .upsert(
+        { id: sessionId, source: 'import', date: '2026-01-01', started_at: '2026-01-01T00:00:00Z', duration_sec: 600 },
+        { onConflict: 'id' },
+      ),
     db.from('book_notice_dismissals').upsert({ member_id: member.id, key: `progress:${sessionId}:1` }, { onConflict: 'member_id,key' }),
   ];
   for (const r of await Promise.all(steps)) if (r.error) throw new Error(`시험 행 넣기 실패: ${r.error.message}`);

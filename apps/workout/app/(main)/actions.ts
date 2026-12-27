@@ -5,9 +5,10 @@
  * (서버 액션은 주소로 직접 호출될 수 있어서 proxy.ts만 믿지 않는다).
  */
 import { requireSite } from '@me/core/server/require-site';
-import { deleteDraft, putDraft, saveSession } from '@/lib/data';
+import { refresh } from 'next/cache';
+import { deleteDraft, insertImportedRun, putDraft, saveSession } from '@/lib/data';
 import { APP_ID, PASSWORD_ENV } from '@/lib/site';
-import { finishSchema, MAX_DRAFT_BYTES } from '@/lib/validation';
+import { finishSchema, MAX_DRAFT_BYTES, runImportSchema } from '@/lib/validation';
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -38,4 +39,24 @@ export async function finishWorkout(input: unknown): Promise<ActionResult> {
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : '저장에 실패했어요' };
   }
+}
+
+export type ImportResult = { ok: true; result: 'added' | 'skipped' } | { ok: false; error: string };
+
+/** 가져온 달리기 한 건을 저장한다(요청 하나에 한 건). */
+export async function importRun(input: unknown): Promise<ImportResult> {
+  await requireSite(APP_ID, PASSWORD_ENV);
+  const parsed = runImportSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: '저장할 수 없는 값이 있어요' };
+  try {
+    return { ok: true, result: await insertImportedRun(parsed.data) };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : '저장에 실패했어요' };
+  }
+}
+
+/** 가져오기가 끝나면 한 번만 부른다. 화면의 러닝 목록을 새로 읽게 한다. */
+export async function refreshRuns(): Promise<void> {
+  await requireSite(APP_ID, PASSWORD_ENV);
+  refresh();
 }

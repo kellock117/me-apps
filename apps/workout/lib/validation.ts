@@ -36,5 +36,38 @@ export const finishSchema = z
 
 export type FinishInput = z.infer<typeof finishSchema>;
 
+const sec = z.number().int().min(-86_400).max(604_800);
+const finite = z.number();
+
+/** 가져온 달리기 한 건. 상세 모양은 lib/runs.ts의 RunDetails와 같다(모르는 값은 버린다). */
+export const runImportSchema = z.object({
+  startedAt: ms,
+  durationSec: z.number().int().min(0).max(604_800),
+  distanceKm: z.number().min(0).max(10_000).nullable(),
+  details: z.object({
+    elapsedSec: sec,
+    samples: z
+      .array(z.tuple([sec, sec, finite]))
+      .max(100_000)
+      .optional(),
+    events: z
+      .array(z.tuple([z.string().max(40), sec, sec.nullable()]))
+      .max(10_000)
+      .optional(),
+    route: z
+      .array(z.tuple([sec.nullable(), finite.min(-90).max(90), finite.min(-180).max(180), finite.nullable(), finite.nullable()]))
+      .max(100_000)
+      .optional(),
+    elevationM: finite.optional(),
+    temperatureC: finite.optional(),
+    humidityPct: finite.optional(),
+    activeKcal: finite.optional(),
+    basalKcal: finite.optional(),
+    indoor: z.boolean().optional(),
+  }),
+});
+
+export type RunImportInput = z.infer<typeof runImportSchema>;
+
 /** 임시 저장(draft)은 화면 상태를 통째로 받는다. 내용 모양은 화면이 책임지고, 여기서는 크기만 제한한다. */
 export const MAX_DRAFT_BYTES = 200_000;

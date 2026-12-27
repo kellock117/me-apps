@@ -35,6 +35,7 @@
 - [ ] (함께) 경제 앱 추가(보안·테스트가 안정된 뒤. 구직 이후 권장) <!-- id:money-app -->
 - [ ] (함께) `workout-log` SKILL.md(아티팩트 기준)와 작업로그를 웹앱 기준으로 갱신 <!-- id:workout-log-skill -->
 - [ ] (함께) `docs/TODO.md`·`DONE.md` 줄 형식 검사를 `pnpm check`에 넣기: 우선순위 mod의 `parseTodo`/`parseDone`을 재사용해 id 누락·형식 오류를 잡는다. `/grill-me`로 시작 <!-- id:todo-format-check -->
+- [ ] (직접) Nike 데이터 요청(nike.com → Account Settings → Privacy → Download Your Data)하고 달리기 GPS 경로가 들어 있는지 확인 <!-- id:nike-data-request -->
 
 ## 5등급: 아이디어
 - [ ] (함께) 운동 세션 요약 view(`workout_session_summary`) <!-- id:workout-session-summary -->

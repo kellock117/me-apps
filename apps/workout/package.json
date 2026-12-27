@@ -9,7 +9,8 @@
     "start": "next start",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "import:notion": "tsx --env-file=.env.local scripts/import-notion.ts"
+    "import:notion": "tsx --env-file=.env.local scripts/import-notion.ts",
+    "check:export": "tsx scripts/check-export.ts"
   },
   "dependencies": {
     "@me/core": "workspace:*",

@@ -95,6 +95,7 @@ export function dropLegacyMeetingQuestions(backup: Backup): Backup {
 export const WORKOUT_TABLES: readonly TableSpec[] = [
   { name: 'workout_sessions', conflictKey: 'id' },
   { name: 'workout_sets', conflictKey: 'session_id,ord,set_no' },
+  { name: 'workout_runs', conflictKey: 'id' },
 ];
 
 /** 크론이 매일 백업하는 전체 표. 앱을 추가하면 여기에 이어 붙인다. */

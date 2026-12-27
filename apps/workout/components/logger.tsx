@@ -4,7 +4,7 @@
  * 운동 기록 화면. 상태와 동작은 use-workout 훅이 갖고, 이 파일은 그리기만 한다.
  *
  * 화면은 네 가지 중 하나다.
- *  1) 시작 전(S 없음)     — 상체/하체 고르기
+ *  1) 시작 전(S 없음)     — 상체/하체/달리기 고르기. 달리기는 가져오기 화면(run-import.tsx)
  *  2) 진행 중             — 종목 카드 + 세트 줄. 세트마다 + 로 시작, ✓ 로 끝. 그 사이 시간이 휴식으로 계산된다.
  *  3) 검토(S.review)      — 합계·확인해 볼 값·메모 → 저장
  *  4) 저장 완료(S.saved)  — 새 운동 시작
@@ -28,14 +28,17 @@ import {
   type SetRec,
 } from '@/lib/calc';
 import { exercisesOf, findExercise, PART_LABEL, PARTS, shortName } from '@/lib/exercises';
+import RunImport from './run-import';
 import { IconCheck, IconChevron, IconLock, IconPlus, IconTrash, IconUndo } from './icons';
 import { TopBar, type Tab } from './top-bar';
+import type { useRunImport } from './use-run-import';
 import type { useWorkout } from './use-workout';
 
 type W = ReturnType<typeof useWorkout>;
 
 interface Props {
   w: W;
+  runImport: ReturnType<typeof useRunImport>;
   tab: Tab;
   onTab: (t: Tab) => void;
   onHelp: () => void;
@@ -300,13 +303,21 @@ function StatLine({ S, now }: { S: Session; now: number }) {
 
 /* ───────────── 화면 본체 ───────────── */
 
-export default function Logger({ w, tab, onTab, onHelp, onMap }: Props) {
+export default function Logger({ w, runImport, tab, onTab, onHelp, onMap }: Props) {
   const { S, now } = w;
   const [copyText, setCopyText] = useState<string | null>(null);
   const copyRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => copyRef.current?.select(), [copyText]);
 
   // 1) 시작 전
+  if (!S && runImport.open) {
+    return (
+      <div className="wrap">
+        <TopBar tab={tab} onTab={onTab} onHelp={onHelp} />
+        <RunImport run={runImport} />
+      </div>
+    );
+  }
   if (!S) {
     return (
       <div className="wrap">
@@ -324,6 +335,10 @@ export default function Logger({ w, tab, onTab, onHelp, onMap }: Props) {
                 </small>
               </button>
             ))}
+            <button type="button" className="part" onClick={() => runImport.setOpen(true)}>
+              <b>달리기</b>
+              <small>건강 앱 내보내기 가져오기</small>
+            </button>
           </div>
           <p className="small">세트마다 + 로 시작하고 ✓ 로 끝내요. 그 사이 시간이 휴식으로 계산돼요.</p>
         </div>
