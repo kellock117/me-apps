@@ -45,7 +45,7 @@ test('가져오면 러닝 목록에 뜨고, 다시 올려도 늘지 않는다', 
   expect(await myRuns()).toHaveLength(2);
 
   await page.getByRole('tab', { name: '이전 운동 기록' }).click();
-  const list = page.getByRole('list', { name: '러닝 기록' });
+  const list = page.getByRole('list', { name: '운동 기록' });
   const item = list.getByRole('listitem').filter({ hasText: '2031.03.02' });
   await expect(item).toHaveCount(2);
   await expect(item.first()).toContainText('0.50 km'); // 최신순
@@ -93,7 +93,7 @@ test('수기 입력은 확인 뒤 저장하고, 가져오기가 가장 가까운
   await saved();
   // 저장하면 러닝 목록이 바로 새로 읽힌다
   await page.getByRole('tab', { name: '이전 운동 기록' }).click();
-  await expect(page.getByRole('list', { name: '러닝 기록' })).toContainText('7.00 km');
+  await expect(page.getByRole('list', { name: '운동 기록' })).toContainText('7.00 km');
   await page.getByRole('tab', { name: '운동 기록하기' }).click();
 
   // 07:00은 아래 가져오기 기록과 같은 시작 시각이지만 거리가 달라 따로 남는다

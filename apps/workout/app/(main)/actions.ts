@@ -55,7 +55,7 @@ export async function importRun(input: unknown): Promise<ImportResult> {
   }
 }
 
-/** 가져오기가 끝나면 한 번만 부른다. 화면의 러닝 목록을 새로 읽게 한다. */
+/** 가져오기가 끝나거나 근력 운동을 저장한 뒤 한 번만 부른다. 화면의 이전 운동 기록을 새로 읽게 한다. */
 export async function refreshRuns(): Promise<void> {
   await requireSite(APP_ID, PASSWORD_ENV);
   refresh();
