@@ -11,10 +11,13 @@ import type { PlanInput } from './plan';
 export async function loadPlanData(): Promise<Omit<PlanInput, 'kind' | 'today'>> {
   const db = createAdminClient();
   // 표마다 PostgREST 상한(1000행)에서 잘리지 않게 끝까지 이어 읽는다. 정렬은 기본 키 순으로 고정해 페이지가 겹치거나 빠지지 않게 한다.
-  const [members, books, meetings, ratings, progress, dismissed, sent] = await Promise.all([
+  const [members, books, meetings, attendees, ratings, progress, dismissed, sent] = await Promise.all([
     readAllPages('members', (a, b) => db.from('book_members').select('id,name,rotation_order,status').order('id').range(a, b)),
     readAllPages('books', (a, b) => db.from('book_books').select('id,title,pages,status,selected_by').order('id').range(a, b)),
     readAllPages('meetings', (a, b) => db.from('book_meetings').select('id,number,date,book_id').order('id').range(a, b)),
+    readAllPages('attendees', (a, b) =>
+      db.from('book_meeting_attendees').select('meeting_id,member_id').order('meeting_id').order('member_id').range(a, b),
+    ),
     readAllPages('ratings', (a, b) =>
       db.from('book_ratings').select('book_id,member_id,score').order('book_id').order('member_id').range(a, b),
     ),
@@ -40,6 +43,7 @@ export async function loadPlanData(): Promise<Omit<PlanInput, 'kind' | 'today'>>
       selectedBy: b.selected_by,
     })),
     meetings: meetings.map((m) => ({ id: m.id, number: m.number, date: m.date, bookId: m.book_id })),
+    attendees: attendees.map((a) => ({ meetingId: a.meeting_id, memberId: a.member_id })),
     ratings: ratings.map((r) => ({ bookId: r.book_id, memberId: r.member_id, score: Number(r.score) })),
     progress: progress.map((p) => ({ bookId: p.book_id, memberId: p.member_id, week: p.week, pages: p.pages })),
     dismissed: dismissedByMember,

@@ -50,3 +50,6 @@
 
 ## 이 레포 첫 rpc 사용 (2026-12-09)
 - `book_finish_and_select`가 이 레포에서 `db.rpc`를 쓰는 첫 Postgres 함수다(supabase-js에는 다중 문 트랜잭션이 없어서). 함수는 service 키만 실행하게 `revoke`한다(새 함수는 기본으로 anon에도 열려 있다). 결정은 [ADR 0005](book/adr/0005-finish-select-in-db-function.md), 로컬 확인은 `pnpm --filter book verify:finish-select`.
+
+## 책 검색 (카카오)
+- 카카오 책 검색의 `contents`(→ 책 소개)는 255자 안팎에서 문장 중간에 끊긴다. 2026-12-27 『멋진 신세계』·『1984』 검색 결과에서 확인했다(147~271자). 화면이 자르는 것이 아니므로, 전체 소개가 필요하면 관리 화면에서 "책 소개"를 직접 고친다(3000자까지).

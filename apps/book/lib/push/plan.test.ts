@@ -25,6 +25,8 @@ const base = (over: Partial<PlanInput> = {}): PlanInput => ({
     { id: 'm1', number: 2, date: '2026-11-15', bookId: 'done' },
     { id: 'm2', number: 3, date: '2026-12-13', bookId: 'now' },
   ],
+  // A, B는 첫 모임부터 참석
+  attendees: [A, B, C].map((memberId) => ({ meetingId: 'm0', memberId })),
   // A는 둘 다 끝냄(별점 + 진도), B는 아무것도 안 함
   ratings: [
     { bookId: 'old', memberId: A, score: 4 },
@@ -274,5 +276,13 @@ describe('planPushes · 모임 당일', () => {
     });
     expect(t('meetingday-done')[0]).toMatchObject({ key: null, body: '오늘 만나요', url: '/meetings#m-m2' });
     expect(planPushes(day({ kind: { type: 'test', case: 'meetingday-done', memberId: B }, meetings: [] }))).toEqual([]);
+  });
+});
+
+describe('planPushes · 합류 전 책', () => {
+  it('처음 참석한 모임보다 앞선 책의 별점은 푸시 본문에 없다', () => {
+    const [push] = planPushes(base({ ratings: [], attendees: [{ meetingId: 'm1', memberId: B }] })).filter((p) => p.memberId === B);
+    expect(push!.body).toContain('『끝낸 책』 별점');
+    expect(push!.body).not.toContain('외 1권');
   });
 });

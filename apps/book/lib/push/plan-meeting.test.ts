@@ -12,6 +12,7 @@ const base = (over: Partial<PlanInput> = {}): PlanInput => ({
   ],
   books: [{ id: 'now', title: '읽는 책', pages: 300, status: 'reading', selectedBy: null }],
   meetings: [{ id: 'm2', number: 3, date: '2026-12-13', bookId: 'now' }],
+  attendees: [],
   ratings: [],
   progress: [],
   dismissed: {},
