@@ -74,7 +74,7 @@ async function main() {
   );
   must(await db.from('book_ratings').upsert(meetingRatings, { onConflict: 'book_id,member_id' }), '모임 책 평점');
 
-  // 읽는 중 책 진도: 첫 멤버만 1·2주차를 적어 둔다(나머지는 주차 알림에 "진도를 아직 안 적었어요"가 뜬다)
+  // 읽는 중 책 진도: 첫 멤버만 1·2주차를 적어 둔다(나머지는 주차 알림에 "진도를 적어 주세요"가 뜬다)
   must(
     await db.from('book_reading_progress').upsert(
       [1, 2].map((week) => ({ book_id: BOOKS[3].id, member_id: members[0]!.id, week, pages: week * 60 })),

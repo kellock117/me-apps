@@ -111,7 +111,7 @@ describe('planPushes · 본문 다섯 모양과 이동', () => {
 
   it('진도만: 그 책 상세로', () => {
     const p = forMember(planPushes(base({ progress: [] })), A)!;
-    expect(p.body).toBe('『읽는 책』 2주차 진도를 아직 안 적었어요');
+    expect(p.body).toBe('『읽는 책』 2주차 진도를 적어 주세요');
     expect(p.url).toBe('/books/now#progress');
   });
 
@@ -132,7 +132,7 @@ describe('planPushes · 본문 다섯 모양과 이동', () => {
   it('진도와 별점이 둘 다면 한 문장, 홈에서 할 일 모달 강제', () => {
     const ratings = base().ratings.filter((r) => !(r.memberId === B && r.bookId === 'done'));
     const p = forMember(planPushes(base({ ratings })), B)!;
-    expect(p.body).toBe('『읽는 책』 2주차 진도와 『끝낸 책』 별점을 아직 안 남겼어요');
+    expect(p.body).toBe('『읽는 책』 2주차 진도를 적고 『끝낸 책』 별점도 남겨 주세요');
     expect(p.url).toBe('/?todo=1');
   });
 
@@ -145,7 +145,7 @@ describe('planPushes · 본문 다섯 모양과 이동', () => {
   it('멤버마다 자기 할 일로 계산한다', () => {
     const pushes = planPushes(base());
     expect(forMember(pushes, A)!.body).toContain('다 적었어요');
-    expect(forMember(pushes, B)!.body).toContain('진도를 아직 안 적었어요');
+    expect(forMember(pushes, B)!.body).toContain('진도를 적어 주세요');
   });
 });
 
@@ -183,10 +183,10 @@ describe('planPushes · 관리자 테스트 케이스', () => {
 
   it('실제 데이터에 케이스 모양을 강제한다(이미 다 적은 멤버여도)', () => {
     expect(test('weekly-none')[0]).toMatchObject({ body: '진도·별점 다 적었어요. 이번 주도 함께 읽어요', url: '/' });
-    expect(test('weekly-progress')[0]).toMatchObject({ body: '『읽는 책』 1주차 진도를 아직 안 적었어요', url: '/books/now#progress' });
+    expect(test('weekly-progress')[0]).toMatchObject({ body: '『읽는 책』 1주차 진도를 적어 주세요', url: '/books/now#progress' });
     expect(test('weekly-rate')[0]).toMatchObject({ body: '『끝낸 책』 별점을 아직 안 남겼어요', url: '/rate?book=done' });
     expect(test('weekly-rate-many')[0]).toMatchObject({ body: '『끝낸 책』 외 1권 별점을 아직 안 남겼어요', url: '/?todo=1' });
-    expect(test('weekly-both')[0]).toMatchObject({ body: '『읽는 책』 1주차 진도와 『끝낸 책』 별점을 아직 안 남겼어요', url: '/?todo=1' });
+    expect(test('weekly-both')[0]).toMatchObject({ body: '『읽는 책』 1주차 진도를 적고 『끝낸 책』 별점도 남겨 주세요', url: '/?todo=1' });
   });
 
   it('D-1 케이스는 내일 모임 제목이다', () => {
