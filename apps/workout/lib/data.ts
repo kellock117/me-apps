@@ -5,6 +5,7 @@
 import 'server-only';
 import { createAdminClient } from '@me/core/server/supabase';
 import { workoutDate, type PrevSets, type Session } from './calc';
+import type { StrengthRow } from './history';
 import { closestRun, type RunRow } from './runs';
 import type { Part } from './exercises';
 import type { FinishInput, RunImportInput, RunManualInput } from './validation';
@@ -168,14 +169,18 @@ export async function insertManualRun(run: RunManualInput): Promise<'added' | 'e
 /** PostgREST는 한 번에 1000행까지만 준다 */
 const PAGE = 1000;
 
-/** 모든 달리기를 최신순으로. 상세(경로 등)는 읽지 않는다. */
+const numberOrNull = (v: unknown): number | null => (typeof v === 'number' ? v : null);
+
+/** 모든 달리기를 최신순으로. 상세는 칼로리·고도 값만 읽는다(경로·샘플은 읽지 않는다). */
 export async function listRuns(): Promise<RunRow[]> {
   const db = createAdminClient();
   const rows: RunRow[] = [];
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await db
       .from('workout_runs')
-      .select('id, date, started_at, duration_sec, distance_km, pace_sec')
+      .select(
+        'id, date, started_at, duration_sec, distance_km, pace_sec, active_kcal:details->activeKcal, basal_kcal:details->basalKcal, elevation_m:details->elevationM',
+      )
       .order('date', { ascending: false })
       .order('started_at', { ascending: false })
       .order('id')
@@ -189,6 +194,48 @@ export async function listRuns(): Promise<RunRow[]> {
         durationSec: r.duration_sec,
         distanceKm: r.distance_km,
         paceSec: r.pace_sec,
+        activeKcal: numberOrNull(r.active_kcal),
+        basalKcal: numberOrNull(r.basal_kcal),
+        elevationM: numberOrNull(r.elevation_m),
+      });
+    }
+    if (data.length < PAGE) return rows;
+  }
+}
+
+const time = (v: string | null): number | null => (v === null ? null : Date.parse(v));
+
+/** 모든 근력 운동을 세트와 함께(#136). 정렬은 화면 쪽(mergeHistory)이 한다. 세트는 운동에 끼워 읽어 1000행 한도를 운동 수로만 센다. */
+export async function listWorkouts(): Promise<StrengthRow[]> {
+  const db = createAdminClient();
+  const rows: StrengthRow[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await db
+      .from('workout_sessions')
+      .select('id, part, date, started_at, ended_at, finished, memo, workout_sets(exercise, ord, set_no, reps, unit, started_at, ended_at)')
+      .order('id')
+      .order('ord', { referencedTable: 'workout_sets' })
+      .order('set_no', { referencedTable: 'workout_sets' })
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(`운동 기록을 읽지 못했어요: ${error.message}`);
+    for (const w of data) {
+      rows.push({
+        id: w.id,
+        part: w.part as Part,
+        date: w.date,
+        startedAt: time(w.started_at),
+        endedAt: time(w.ended_at),
+        finished: w.finished,
+        memo: w.memo,
+        sets: w.workout_sets.map((s) => ({
+          exercise: s.exercise,
+          ord: s.ord,
+          setNo: s.set_no,
+          reps: s.reps,
+          unit: s.unit,
+          startedAt: time(s.started_at),
+          endedAt: time(s.ended_at),
+        })),
       });
     }
     if (data.length < PAGE) return rows;
