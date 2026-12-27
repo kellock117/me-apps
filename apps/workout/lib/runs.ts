@@ -67,3 +67,31 @@ export const paceText = (paceSec: number | null): string =>
   paceSec === null ? '-' : `${Math.floor(paceSec / 60)}'${String(paceSec % 60).padStart(2, '0')}"`;
 
 export const distanceText = (km: number | null): string => (km === null ? '-' : `${km.toFixed(2)} km`);
+
+/** 거리 차이가 이 값(km) 이하면 같은 달리기다(경계 포함) */
+export const SAME_RUN_KM = 0.1;
+/** 0.1km 경계가 부동소수점 오차(1.1 - 1.0 > 0.1)로 빠지지 않게 하는 여유 */
+const EPSILON_KM = 1e-9;
+
+export type MatchRun = Pick<RunRow, 'date' | 'startedAt' | 'distanceKm'>;
+
+/**
+ * 수기·가져온 기록 대조(#137): 날짜가 같고 거리 차이가 0.1km 이내인 후보 중 거리가 가장 가까운 하나.
+ * 거리 차이가 같으면 시작 시각이 더 가까운 것. 거리가 없는 기록은 어느 것과도 같지 않다.
+ */
+export function closestRun<T extends MatchRun>(run: MatchRun, candidates: T[]): T | null {
+  const km = run.distanceKm;
+  if (km === null) return null;
+  const gap = (c: T) => Math.abs((c.distanceKm ?? Infinity) - km);
+  const late = (c: T) => Math.abs(c.startedAt - run.startedAt);
+  const same = candidates.filter((c) => c.date === run.date && gap(c) <= SAME_RUN_KM + EPSILON_KM);
+  return same.sort((a, b) => (Math.abs(gap(a) - gap(b)) > EPSILON_KM ? gap(a) - gap(b) : late(a) - late(b)))[0] ?? null;
+}
+
+/** 입력한 날짜(YYYY-MM-DD)와 시각(HH:MM)을 서울 시각의 epoch ms로. 비었거나 없는 날짜면 null. */
+export function seoulTime(date: string, time: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return null;
+  const t = Date.parse(`${date}T${time}:00+09:00`);
+  // 2월 30일처럼 다음 달로 넘어가는 날짜는 거른다
+  return Number.isNaN(t) || new Date(t + 9 * 3_600_000).toISOString().slice(0, 10) !== date ? null : t;
+}

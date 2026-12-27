@@ -14,6 +14,8 @@ import { MAX_RUN_BYTES, overlapping, type RunInput } from '@/lib/runs';
 export interface ImportDone {
   added: number;
   skipped: number;
+  /** 수기 기록을 덮은 수 */
+  replaced: number;
   /** 저장하지 못한 기록의 시작 시각 */
   failed: number[];
   /** 시간이 겹치는 기록(이중 기록 의심)의 시작 시각 */
@@ -48,7 +50,7 @@ export function useRunImport() {
       return;
     }
 
-    const result: ImportDone = { added: 0, skipped: 0, failed: [], overlaps: overlapping(runs), total: runs.length };
+    const result: ImportDone = { added: 0, skipped: 0, replaced: 0, failed: [], overlaps: overlapping(runs), total: runs.length };
     try {
       for (const [i, { startedAt, durationSec, distanceKm, details }] of runs.entries()) {
         setState({ step: 'saving', done: i, total: runs.length });

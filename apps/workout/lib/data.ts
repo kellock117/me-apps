@@ -6,9 +6,9 @@ import 'server-only';
 import { createAdminClient } from '@me/core/server/supabase';
 import { workoutDate, type PrevSets, type Session } from './calc';
 import type { StrengthRow } from './history';
-import type { RunRow } from './runs';
+import { closestRun, type RunRow } from './runs';
 import type { Part } from './exercises';
-import type { FinishInput, RunImportInput } from './validation';
+import type { FinishInput, RunImportInput, RunManualInput } from './validation';
 
 /** 임시 저장은 한 줄(id='current')만 쓴다 */
 const DRAFT_ID = 'current';
@@ -106,25 +106,64 @@ export async function saveSession(input: FinishInput): Promise<void> {
   if (e2) throw new Error(`세트 저장에 실패했어요: ${e2.message}`);
 }
 
+/** 그날의 달리기(대조용). `source`를 주면 그 출처만. */
+async function runsOn(date: string, source?: 'manual') {
+  let query = createAdminClient().from('workout_runs').select('id, date, started_at, distance_km').eq('date', date);
+  if (source) query = query.eq('source', source);
+  const { data, error } = await query;
+  if (error) throw new Error(`달리기 기록을 읽지 못했어요: ${error.message}`);
+  return data.map((r) => ({ id: r.id, date: r.date, startedAt: Date.parse(r.started_at), distanceKm: r.distance_km }));
+}
+
+/** 저장할 행. 날짜와 페이스는 서버에서 계산한다. */
+const runRow = (run: { startedAt: number; durationSec: number; distanceKm: number | null }) => ({
+  date: workoutDate(run.startedAt),
+  started_at: new Date(run.startedAt).toISOString(),
+  duration_sec: run.durationSec,
+  distance_km: run.distanceKm,
+  pace_sec: run.distanceKm ? Math.round(run.durationSec / run.distanceKm) : null,
+});
+
 /**
  * 가져온 달리기 한 건을 넣는다. 같은 시작 시각의 가져온 기록이 있으면 덮지 않고 'skipped'.
- * 날짜와 페이스는 서버에서 계산한다. (유일 인덱스가 부분 인덱스라 upsert 대신 insert의 중복 오류로 가른다)
+ * 같은 달리기인 수기 기록이 있으면 가장 가까운 하나를 가져온 값으로 덮고 'replaced'(덮인 행은 'import'가 되어 다시 덮이지 않는다).
+ * (유일 인덱스가 부분 인덱스라 upsert 대신 중복 오류로 가른다)
  */
-export async function insertImportedRun(run: RunImportInput): Promise<'added' | 'skipped'> {
-  const { error } = await createAdminClient()
+export async function insertImportedRun(run: RunImportInput): Promise<'added' | 'skipped' | 'replaced'> {
+  const db = createAdminClient();
+  const row = { source: 'import', ...runRow(run), details: run.details };
+
+  // 이미 가져온 기록이면 수기 기록을 건드리기 전에 끝낸다
+  const { data: imported, error: readError } = await db
     .from('workout_runs')
-    .insert({
-      source: 'import',
-      date: workoutDate(run.startedAt),
-      started_at: new Date(run.startedAt).toISOString(),
-      duration_sec: run.durationSec,
-      distance_km: run.distanceKm,
-      pace_sec: run.distanceKm ? Math.round(run.durationSec / run.distanceKm) : null,
-      details: run.details,
-    });
+    .select('id')
+    .eq('source', 'import')
+    .eq('started_at', row.started_at)
+    .limit(1);
+  if (readError) throw new Error(`달리기 기록을 읽지 못했어요: ${readError.message}`);
+  if (imported.length) return 'skipped';
+
+  const target = closestRun({ date: row.date, startedAt: run.startedAt, distanceKm: run.distanceKm }, await runsOn(row.date, 'manual'));
+  if (target) {
+    const { data, error } = await db.from('workout_runs').update(row).eq('id', target.id).eq('source', 'manual').select('id');
+    if (error?.code === '23505') return 'skipped';
+    if (error) throw new Error(`달리기 저장에 실패했어요: ${error.message}`);
+    if (data.length) return 'replaced';
+  }
+
+  const { error } = await db.from('workout_runs').insert(row);
   if (!error) return 'added';
   if (error.code === '23505') return 'skipped';
   throw new Error(`달리기 저장에 실패했어요: ${error.message}`);
+}
+
+/** 수기 달리기를 넣는다. 같은 달리기인 기록(출처 무관)이 있으면 넣지 않고 'exists'. */
+export async function insertManualRun(run: RunManualInput): Promise<'added' | 'exists'> {
+  const row = { source: 'manual', ...runRow(run) };
+  if (closestRun({ date: row.date, startedAt: run.startedAt, distanceKm: run.distanceKm }, await runsOn(row.date))) return 'exists';
+  const { error } = await createAdminClient().from('workout_runs').insert(row);
+  if (error) throw new Error(`달리기 저장에 실패했어요: ${error.message}`);
+  return 'added';
 }
 
 /** PostgREST는 한 번에 1000행까지만 준다 */
