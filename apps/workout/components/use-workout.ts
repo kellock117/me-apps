@@ -33,6 +33,7 @@ import {
   type Session,
 } from '@/lib/calc';
 import { findExercise, PART_LABEL, shortName, type Part } from '@/lib/exercises';
+import { playBeep, resumeContext, unlockContext } from '@/lib/rest-audio';
 import type { Overlays } from './use-overlays';
 
 const LS_KEY = 'workout-session-v1';
@@ -141,6 +142,7 @@ export function useWorkout({ serverDraft, prevByPart, ui }: UseWorkoutArgs) {
   useEffect(() => {
     const onVis = () => {
       if (!document.hidden && latest.current && !latest.current.saved && firstStart(latest.current)) keepAwake();
+      if (!document.hidden && actx.current) resumeContext(actx.current);
       setNow(Date.now());
     };
     document.addEventListener('visibilitychange', onVis);
@@ -152,38 +154,31 @@ export function useWorkout({ serverDraft, prevByPart, ui }: UseWorkoutArgs) {
     try {
       const nav = navigator as Navigator & { audioSession?: { type: string } };
       if (nav.audioSession) nav.audioSession.type = 'ambient'; // 다른 앱 음악을 끊지 않게
-      if (!actx.current) {
+      actx.current = unlockContext(actx.current, () => {
         const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-        if (C) actx.current = new C();
-      }
-      if (actx.current?.state === 'suspended') void actx.current.resume();
+        return C ? new C() : null;
+      });
     } catch {
       /* 소리 없이 계속 */
     }
   }, []);
-  const beep = useCallback(() => {
+  const beep = useCallback((): boolean => {
     const ctx = actx.current;
-    if (!ctx || document.hidden) return;
+    if (!ctx || document.hidden) return false;
     try {
-      if (ctx.state === 'suspended') void ctx.resume();
-      const t = ctx.currentTime;
-      for (const d of [0, 0.25]) {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = 'sine';
-        o.frequency.value = 880;
-        g.gain.setValueAtTime(0.0001, t + d);
-        g.gain.exponentialRampToValueAtTime(0.4, t + d + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.18);
-        o.connect(g);
-        g.connect(ctx.destination);
-        o.start(t + d);
-        o.stop(t + d + 0.2);
-      }
+      return playBeep(ctx);
     } catch {
-      /* 소리 없이 계속 */
+      return false; // 소리 없이 계속
     }
   }, []);
+
+  /* 앱이 다시 로드됐거나 오디오가 멈춘 뒤에는 아무 곳이나 누르면 다시 풀린다(운동 중에만) */
+  useEffect(() => {
+    if (!active) return;
+    const events = ['pointerup', 'click'] as const;
+    events.forEach((e) => document.addEventListener(e, unlockAudio, true));
+    return () => events.forEach((e) => document.removeEventListener(e, unlockAudio, true));
+  }, [active, unlockAudio]);
 
   /* 휴식이 1:30이 되는 순간(1:30~1:35 사이 한 번) 삑 */
   useEffect(() => {
@@ -192,8 +187,7 @@ export function useWorkout({ serverDraft, prevByPart, ui }: UseWorkoutArgs) {
     if (!le) return;
     const r = (now - le) / 1000;
     if (r >= BEEP_AT_SEC && r < BEEP_AT_SEC + 5 && beeped.current !== le) {
-      beeped.current = le;
-      beep();
+      if (beep()) beeped.current = le; // 못 울렸으면 1:35까지 매초 다시 시도
     }
   }, [now, S, beep]);
 
