@@ -34,6 +34,7 @@ import {
 } from '@/lib/calc';
 import { findExercise, PART_LABEL, shortName, type Part } from '@/lib/exercises';
 import { playBeep, resumeContext, unlockContext } from '@/lib/rest-audio';
+import { saveErrorMessage } from '@/lib/save-error';
 import type { Overlays } from './use-overlays';
 
 const LS_KEY = 'workout-session-v1';
@@ -465,8 +466,8 @@ export function useWorkout({ serverDraft, prevByPart, ui }: UseWorkoutArgs) {
         setSaveMsg(null);
         mutate((n) => (n.saved = true));
       } else setSaveMsg({ cls: 'err', text: `${res.error} 다시 눌러도 겹치지 않아요.` });
-    } catch {
-      setSaveMsg({ cls: 'err', text: '네트워크가 불안정해요. 잠시 뒤 다시 눌러 주세요. 기록은 이 기기에 그대로 남아 있어요.' });
+    } catch (err) {
+      setSaveMsg({ cls: 'err', text: saveErrorMessage(err) });
     }
     setSaving(false);
   };
