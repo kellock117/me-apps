@@ -7,7 +7,7 @@ PR마다 GitHub Actions 러너에서 로컬 Supabase(Docker)를 띄우고, 마�
 - 재사용 단계: `.github/actions/local-supabase/action.yml` (composite action). 호출하는 job이 `actions/checkout` 뒤에 `- uses: ./.github/actions/local-supabase` 한 줄만 쓰면 된다. pnpm·Node 설치부터 해 주므로 호출 job은 따로 준비할 게 없다.
 - 끝나면 같은 job의 다음 단계에서 `SUPABASE_URL`, `SUPABASE_SECRET_KEY`(앱이 쓰는 이름 그대로)로 로컬 DB에 접근한다. `apps/book/.env.local`도 만들어 둔다(`seed:dev` 요구).
 - 확인 명령: `node scripts/check-local-supabase.mjs`. 표 8개의 행 수를 읽어 마이그레이션과 시험 데이터가 들어갔는지 본다.
-- 단독 실행·측정용 워크플로: `.github/workflows/local-supabase.yml` (PR마다). `deploy.yml`의 verify → supabase → vercel 순서와 production 승인과는 독립이다.
+- 단독 실행·측정용 워크플로: `.github/workflows/local-supabase.yml` (PR마다). `deploy.yml`의 verify → db-plan → supabase → vercel 순서와 마이그레이션 승인과는 독립이다.
 - `supabase/seed.sql`은 실명 때문에 레포에 없다. 단계가 `seed.example.sql`(가짜 이름)을 복사해 쓴다.
 - 시작은 `supabase start` 하나다. 빈 DB에 마이그레이션과 seed.sql이 모두 적용되므로 `db reset`은 따로 안 한다.
 - 앱이 안 쓰는 서비스(studio, imgproxy, mailpit, edge-runtime, logflare, vector, realtime)는 띄우지 않아 시간을 줄인다(`exclude` 입력).
@@ -27,7 +27,7 @@ PR #106의 CI 실행 1회(2026-12-16, ubuntu-latest, 이미지 받기 포함). `
 ## verify에 넣을지, 별도 job으로 둘지
 **별도 job으로 둔다.** 이유:
 1. 1분은 `verify`(약 1분 20초)에 더해도 감당할 수준이라 시간 때문에 못 넣는 건 아니다.
-2. 그래도 `verify`는 main 보호의 필수 검사이고 `deploy.yml`의 `supabase`·`vercel`이 `needs: verify`로 기다린다. Docker 이미지 받기는 네트워크에 따라 흔들리는데, 그 실패가 곧 모든 배포 차단이 된다.
+2. 그래도 `verify`는 main 보호의 필수 검사이고 `deploy.yml`의 `db-plan`이 `needs: verify`로 기다리고 `supabase`·`vercel`이 그 뒤에 돈다. Docker 이미지 받기는 네트워크에 따라 흔들리는데, 그 실패가 곧 모든 배포 차단이 된다.
 3. 이 단계의 주 사용처는 E2E(#103)와 복원 리허설(#102)이다. 각자 job이 이 단계를 부르므로, `verify`에도 넣으면 같은 부팅을 두 번 하게 된다.
 4. 지금은 필수 검사가 아니다(보호 규칙의 필수 목록에 `verify`만 있다). E2E(#103)는 이 단계를 쓰는 별도 `e2e` job으로 만들었다(`docs/features/e2e.md`). 필수 검사에 올릴지는 거기서 다룬다.
 

@@ -1,7 +1,7 @@
 name: CI & Deploy
 
 # 모노레포 배포 흐름
-#   verify(전체 검사) → supabase(DB 마이그레이션, 모든 앱 공용) → vercel(앱별로, 바뀐 앱만)
+#   verify(전체 검사) → db-plan(적용할 마이그레이션 확인) → supabase(있을 때만, 승인 뒤 적용) → vercel(앱별로, 바뀐 앱만)
 # 앱을 추가하면 아래 vercel 잡의 matrix에 한 줄을 더한다 (docs/ADDING-AN-APP.md).
 
 on:
@@ -48,12 +48,13 @@ jobs:
       # 저장소 검사: 'use server' 파일의 export에 로그인 확인이 있는지 등(tools/repo-checks, docs/features/repo-checks.md).
       - run: pnpm repo:check
 
-  # 2) DB 마이그레이션: main에서만, "production" 환경 승인 규칙을 따른다. (DB 하나를 모든 앱이 함께 쓴다)
-  supabase:
+  # 2) 적용할 마이그레이션이 있는지 확인: main에서만. 아무것도 바꾸지 않아 승인 없이 돈다.
+  db-plan:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: verify
     runs-on: ubuntu-latest
-    environment: production
+    outputs:
+      pending: ${{ steps.plan.outputs.pending }}
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -66,14 +67,45 @@ jobs:
           version: 3.6.0
       - run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: 적용될 마이그레이션 미리보기
-        run: supabase db push --remote --dry-run
+        id: plan
+        shell: bash
+        run: |
+          out=$(supabase db push --remote --dry-run 2>&1) || { echo "$out"; exit 1; }
+          echo "$out"
+          # "up to date"라고 할 때만 넘어간다. CLI 문구가 바뀌면 승인에서 멈추는 쪽으로 틀린다.
+          if grep -q "Remote database is up to date" <<<"$out"; then
+            echo "pending=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "pending=true" >> "$GITHUB_OUTPUT"
+            { echo "### 승인하면 적용될 마이그레이션"; echo '```'; echo "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # 3) DB 마이그레이션: 적용할 것이 있을 때만 돌고, "production-db" 환경의 승인을 기다린다. (DB 하나를 모든 앱이 함께 쓴다)
+  # 환경이 없으면 GitHub이 승인 규칙 없이 새로 만든다. 이름을 바꿀 때는 환경을 먼저 만든다(docs/NOTES.md).
+  supabase:
+    needs: db-plan
+    if: needs.db-plan.outputs.pending == 'true'
+    runs-on: ubuntu-latest
+    environment: production-db
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # CLI 버전은 로컬 Supabase 재사용 단계(.github/actions/local-supabase)와 같은 값으로 고정한다.
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 3.6.0
+      - run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: 마이그레이션 적용
         run: supabase db push --remote --yes
 
-  # 3) 웹 배포: 앱마다 Vercel 프로젝트가 따로다. 마이그레이션이 끝난 뒤, 그 앱(또는 공용 패키지)이 바뀐 경우에만 올린다.
+  # 4) 웹 배포: 앱마다 Vercel 프로젝트가 따로다. 마이그레이션이 끝난 뒤, 그 앱(또는 공용 패키지)이 바뀐 경우에만 올린다.
   vercel:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: supabase
+    # 마이그레이션이 없으면 supabase 잡이 건너뛰어지므로 조건을 직접 쓴다. 확인 실패·승인 거절 때는 배포하지 않는다.
+    needs: [db-plan, supabase]
+    if: ${{ !cancelled() && needs.db-plan.result == 'success' && (needs.supabase.result == 'success' || needs.supabase.result == 'skipped') }}
     runs-on: ubuntu-latest
     environment: production
     strategy:
