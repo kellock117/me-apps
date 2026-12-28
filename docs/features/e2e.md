@@ -20,11 +20,17 @@ Docker를 켜고 루트에서:
 ```bash
 pnpm e2e
 ```
-`scripts/e2e.mjs`가 순서대로 한다: 로컬 Supabase 확인(없으면 `supabase start`, 처음엔 이미지를 받느라 몇 분) → 시험 데이터 주입(`seed:dev`, 멱등) → 두 앱 빌드 → Chromium 확인 → Playwright 실행. 끝나도 Supabase는 끄지 않는다(다음이 빠르다). 끄려면 `npx supabase stop`.
+`scripts/e2e.mjs`가 순서대로 한다: 차례 기다리기(아래 「겹쳐 돌리기」) → 로컬 Supabase 확인(없으면 `supabase start`, 처음엔 이미지를 받느라 몇 분) → 시험 데이터 주입(`seed:dev`, 멱등) → 두 앱 빌드 → Chromium 확인 → Playwright 실행. 끝나도 Supabase는 끄지 않는다(다음이 빠르다). 끄려면 `npx supabase stop`.
 - 빌드를 건너뛰려면(코드를 안 바꿨을 때): `pnpm e2e --no-build`. 뒤의 인자는 Playwright에 넘어간다(`pnpm e2e --no-build guest`, `--headed`, `--debug`).
 - 직접 돌리려면: Supabase와 빌드를 준비하고 `SUPABASE_URL`·`SUPABASE_SECRET_KEY`를 준 뒤 `pnpm --filter @me/e2e e2e`. 두 값이 없거나 로컬 주소가 아니면 설정이 던지며 멈춘다(운영 DB를 건드리지 않게).
-- 앱은 포트 4200(book)·4201(workout)에 뜬다. 이미 떠 있는 서버는 재사용하지 않는다(오래된 빌드가 섞이는 것을 막으려고). 포트가 쓰이고 있으면 실패한다.
+- 앱은 포트 4200(book)·4201(workout)에 뜬다. 이미 떠 있는 서버는 재사용하지 않는다(오래된 빌드가 섞이는 것을 막으려고). `pnpm e2e`는 포트가 빌 때까지 기다리고, `pnpm --filter @me/e2e e2e`로 직접 돌리면 실패한다.
 - 실패하면 `tools/e2e/test-results/`에 trace가 남는다: `pnpm --filter @me/e2e exec playwright show-trace <trace.zip>`.
+
+## 겹쳐 돌리기 (worktree 여러 곳)
+앱 포트(4200·4201)와 로컬 DB를 모든 worktree가 같이 쓴다. 그래서 `pnpm e2e`는 시작할 때 차례를 기다린다. 기다리는 동안 누가 포트를 쓰는지 보는 `lsof` 명령을 한 번 찍는다.
+- **잠금은 로컬 포트 4199다.** 실행 중인 `pnpm e2e`가 끝날 때까지 쥔다. 잠금 파일이 아니라서 Ctrl+C·`kill -9`로 죽어도 OS가 풀어 준다. 30분을 넘기면 실패한다. (D86)
+- **잠금을 잡은 뒤 4200·4201이 빌 때까지 더 기다린다.** 강제 종료 뒤 남은 앱 서버, 직접 돌린 Playwright, 잠금이 없는 옛 스크립트를 든 worktree 때문이다. 10분을 넘기면 실패한다. 남은 프로세스는 자동으로 죽이지 않는다.
+- **막지 못하는 것**: 직접 돌리는 `pnpm --filter @me/e2e e2e`, `seed:dev`, `db reset`은 잠금을 안 본다. 옛 스크립트의 실행이 아직 시험 데이터 주입·빌드 중이면 포트가 비어 있어 알 수 없다. 강제 종료 때 DB를 바꾸는 중이던 자식 프로세스가 남아도 앱 포트를 안 쓰면 기다리지 않는다.
 
 ## CI (`.github/workflows/e2e.yml`)
 - PR마다(그리고 수동 실행) 도는 `e2e` job. 재사용 단계 `.github/actions/local-supabase`로 로컬 Supabase·시험 데이터를 준비하고, 빌드 → Chromium 설치 → `pnpm --filter @me/e2e e2e`. 실패하면 trace를 아티팩트(7일)로 남긴다. 비밀 값은 쓰지 않는다.
@@ -45,7 +51,7 @@ pnpm e2e
 - 화면이 스트리밍 중에 `redirect()`하면 응답은 200이고 주소가 조금 뒤에 바뀐다(예: 읽는 중이 아닌 책의 모임 완료 화면 → `/admin/meetings`). 이럴 땐 `waitForURL`로 기다린다.
 - workout은 시험 데이터를 주입하지 않아(`seed:dev`는 book 전용) 홈의 "데이터가 보이는지"는 보지 못하고, 로그인 후 "운동 기록하기" 탭이 열리는지만 본다. 운동 데이터는 `runs.spec.ts`·`history.spec.ts`·`run-map.spec.ts`가 직접 만들고 지운다.
 - 크론 API(`/api/cron/*`)는 토큰 없는 401만 본다. 토큰을 주면 백업 업로드·푸시 발송이 일어나서 시험에서 부르지 않는다.
-- **DB를 바꾸는 시나리오는 끝나면 되돌린다**(`meeting-finish.spec.ts`의 `afterAll`). 모임 완료는 모임 날짜가 되어야 열려서, 시작 전에 시험 데이터의 현재 모임(91회) 날짜를 오늘로 당기고, 끝나면 새 모임(92회)을 지우고 책 상태·날짜를 시험 데이터대로 돌린다. 읽는 책은 한 권만 가능(`book_books_one_reading_idx`)이라 새 책을 먼저 위시로 내리고 원래 책을 올린다. 같은 DB를 다른 앱·세션이 동시에 쓰면 서로 섞이니 한 번에 하나만 돌린다.
+- **DB를 바꾸는 시나리오는 끝나면 되돌린다**(`meeting-finish.spec.ts`의 `afterAll`). 모임 완료는 모임 날짜가 되어야 열려서, 시작 전에 시험 데이터의 현재 모임(91회) 날짜를 오늘로 당기고, 끝나면 새 모임(92회)을 지우고 책 상태·날짜를 시험 데이터대로 돌린다. 읽는 책은 한 권만 가능(`book_books_one_reading_idx`)이라 새 책을 먼저 위시로 내리고 원래 책을 올린다. 같은 DB를 다른 앱·세션이 동시에 쓰면 서로 섞인다. `pnpm e2e`끼리는 차례를 기다리지만 다른 것은 막지 않는다(위 「겹쳐 돌리기」).
 - **쓰기 막힘 테스트는 액션이 실제로 돌았는지도 본다.** 서버 액션은 그 액션을 가진 화면의 주소로만 호출된다(다른 주소로 보내면 409/400 "없는 액션"). 그래서 `postAction`은 액션을 가진 화면 주소로 보내고, 303 + `Location`(book `/who`, workout `/login`)을 확인한다. 가드를 일부러 빼면 두 테스트가 실패하는 것을 확인했다(변이 시험, 아래의 한계 참고).
 - 서버 액션 id는 빌드마다 바뀐다. `serverActionId`가 `apps/<앱>/.next/server/server-reference-manifest.json`에서 이름으로 찾는다. 그래서 **빌드 뒤에** 돌려야 한다.
 - 로그인 직후 book은 `/`로 갔다가 `/who`로 한 번 더 간다. `login()`은 화면이 가라앉을 때까지(`networkidle`) 기다린다.
@@ -55,6 +61,7 @@ pnpm e2e
 - `tools/e2e`의 스크립트 이름은 `test`가 아니라 `e2e`다. `turbo test`(필수 검사 `verify`)가 이 패키지를 집어 DB 없이 돌리다 실패하는 것을 막으려는 것이다.
 
 ## 확인 기록
+- (2026-12-27) 겹쳐 돌리기: 같은 worktree에서 `pnpm e2e`를 8초 간격으로 두 번 실행했다. 두 번째는 대기 안내를 찍고 첫 번째가 끝난 뒤(3초 뒤) 시작했고 둘 다 26개 통과. Playwright 실행 중 부모를 `kill -9` 하면 잠금은 바로 풀리고, 다음 실행은 남은 서버가 포트를 놓을 때까지 기다렸다 통과했다. 빌드 중 `kill -9` 뒤에도 잠금이 풀렸다. 서로 다른 worktree 두 곳에서는 돌려 보지 않았다(잠금이 기기 전체의 포트라 같게 동작할 것으로 본다 `[추정]`).
 - (2026-12-20) #105 `all-pages.spec.ts`: 로컬 10개 통과. 일부러 시험 데이터를 안 넣는 확인(되돌림): `book_quotes`를 비우면 책 상세 시나리오가 "밑줄 친 문장 안 보임"으로 실패했다. 새 라우트 확인: 빈 `app/zz-tmp/page.tsx`를 만들면 라우트 목록 테스트가 `+ "/zz-tmp"`를 찍으며 실패했다(파일은 지움).
 - (2026-12-20) #104 모임 완료→선정: 로컬 통과. 일부러 흐름을 깨뜨리는 변이 시험(되돌림): `finishAndSelect`가 DB 함수에 끝나는 책 대신 새 책 id를 넘기게 하면(`p_prev_book_id: bookId`) 저장이 거절되어 홈으로 못 가고 시나리오가 실패했다(30초 시간 초과). 원래대로 되돌리면 통과한다.
 - (2026-12-20) 로컬: `pnpm e2e` 12개 통과, 같은 시나리오를 5번 반복해도(50개) 전부 통과. 가드 변이 시험(되돌림): workout `finishWorkout`의 `requireSite()`를 빼면 응답이 303이 아닌 200이 되어 workout 쓰기 테스트가 실패했다. book `saveProgress`는 로그인 확인을 완전히 빼면 타입 오류로 빌드가 안 돼서, 가짜 멤버를 끼워 넣어 확인했고 응답이 303이 아닌 500(TypeError)이 되어 실패했다. 즉 book은 "가드가 없으면 쓰기가 성공하는 것"까지 보인 것이 아니라 "가드의 303 응답이 달라지면 잡는다"까지만 확인했다.
