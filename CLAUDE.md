@@ -62,6 +62,7 @@
 - 화면 흐름은 E2E(Playwright, `tools/e2e`)가 본다. 로컬은 Docker를 켜고 `pnpm e2e`, CI는 PR마다 `e2e` job(문서만 바뀐 PR은 건너뜀). 새 시나리오는 `tools/e2e/tests/`에 spec을 더한다(`docs/features/e2e.md`).
 - 패키지 매니저는 pnpm 10.18.3(corepack). npm/yarn을 쓰지 않는다.
 - 커밋 · PR은 사용자 확인 후에만 한다.
+- PR을 올리면 Auto-fix를 켜고(`set_monitor`) auto-merge를 건다(`gh pr merge <번호> --auto --merge`). PR 승인을 물을 때는 필수 검사를 통과하면 바로 머지·배포된다고 알린다. (D87)
 
 ### 앱 폴더 규칙 (apps/<앱>)
 - `app/` 라우트, `components/` 이 앱 전용 컴포넌트, `lib/` 순수 로직·데이터 접근(테스트 대상), `scripts/` 일회성 도구.
