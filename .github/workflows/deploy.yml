@@ -1,7 +1,7 @@
 name: CI & Deploy
 
 # 모노레포 배포 흐름
-#   verify(전체 검사) → db-plan(적용할 마이그레이션 확인) → supabase(있을 때만, 승인 뒤 적용) → vercel(앱별로, 바뀐 앱만)
+#   verify(전체 검사) + e2e-main(화면 흐름) → db-plan(적용할 마이그레이션 확인) → supabase(있을 때만, 승인 뒤 적용) → vercel(앱별로, 바뀐 앱만) → health(운영 응답 확인)
 # 앱을 추가하면 아래 vercel 잡의 matrix에 한 줄을 더한다 (docs/ADDING-AN-APP.md).
 
 on:
@@ -48,10 +48,16 @@ jobs:
       # 저장소 검사: 'use server' 파일의 export에 로그인 확인이 있는지 등(tools/repo-checks, docs/features/repo-checks.md).
       - run: pnpm repo:check
 
+  # 1-2) main에 합쳐진 결과로 E2E를 다시 돈다(PR은 최신 main 기준이 아니어도 머지된다). verify와 나란히 돈다.
+  # job 이름을 "e2e"로 짓지 않는다: PR에서 건너뛴 job이 필수 검사 "e2e"를 통과시킬 수 있다.
+  e2e-main:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    uses: ./.github/workflows/e2e.yml
+
   # 2) 적용할 마이그레이션이 있는지 확인: main에서만. 아무것도 바꾸지 않아 승인 없이 돈다.
   db-plan:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: verify
+    needs: [verify, e2e-main]
     runs-on: ubuntu-latest
     outputs:
       pending: ${{ steps.plan.outputs.pending }}
@@ -143,3 +149,10 @@ jobs:
         run: vercel build --prod --token="${{ secrets.VERCEL_TOKEN }}"
       - if: steps.changed.outputs.yes == 'true'
         run: vercel deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}"
+
+  # 5) 배포 직후 운영 앱이 응답하는지 확인. 실패하면 실행이 빨갛게 남고 알릴 뿐, 되돌리지 않는다.
+  # 앞의 supabase 잡이 건너뛰어지는 것이 보통이라 조건을 직접 쓴다.
+  health:
+    needs: vercel
+    if: ${{ !cancelled() && needs.vercel.result != 'skipped' }}
+    uses: ./.github/workflows/health-check.yml
