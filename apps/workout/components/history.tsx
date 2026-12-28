@@ -1,15 +1,16 @@
 'use client';
 
 /**
- * "이전 운동 기록" 탭(보기 전용, #136): 러닝·근력을 합친 목록, 필터, 상세.
+ * "이전 운동 기록" 탭(보기 전용, #136): 러닝·근력을 합친 목록, 필터, 달력(#138), 상세.
  * 상세는 새 라우트가 아니라 이 탭 안에서 바꿔 그린다(라우트를 옮기면 진행 중인 운동·타이머 상태가 사라진다).
  */
-import { useState } from 'react';
-import { dur, hm } from '@/lib/calc';
+import { useEffect, useState } from 'react';
+import { dur, hm, workoutDate } from '@/lib/calc';
 import { PART_LABEL } from '@/lib/exercises';
 import {
   calorie,
   dateText,
+  entryDate,
   entryId,
   filterHistory,
   mergeHistory,
@@ -19,6 +20,7 @@ import {
   type StrengthRow,
 } from '@/lib/history';
 import { distanceText, paceText, type RunRow } from '@/lib/runs';
+import HistoryCalendar from './history-calendar';
 import { TopBar, type Tab } from './top-bar';
 
 const FILTERS: [Filter, string][] = [
@@ -46,10 +48,34 @@ export default function History({
 }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [openId, setOpenId] = useState<string | null>(null);
+  // 상세를 열었다 돌아와도 유지하도록 달력 상태는 여기 둔다
+  const [calendar, setCalendar] = useState(false);
+  const [month, setMonth] = useState<string | null>(null);
+  const [picked, setPicked] = useState<{ id: string } | null>(null);
+
+  useEffect(() => {
+    if (!picked) return;
+    const timer = setTimeout(() => setPicked(null), 2000);
+    return () => clearTimeout(timer);
+  }, [picked]);
 
   const all = mergeHistory(runs, workouts);
   const open = all.find((e) => entryId(e) === openId);
   const shown = filterHistory(all, filter);
+
+  /** 달력에서 누른 날짜: 지금 목록의 그날 첫 항목으로 옮기고 잠깐 강조한다 */
+  const goTo = (date: string) => {
+    const target = shown.find((e) => entryDate(e) === date);
+    if (!target) return;
+    setPicked({ id: entryId(target) });
+    document.getElementById(`entry-${entryId(target)}`)?.scrollIntoView({ block: 'start' });
+  };
+
+  const toggleCalendar = () => {
+    // 처음 열 때 한 번만 정한다: 가장 최근 기록의 달, 기록이 없으면 이번 달
+    if (month === null) setMonth((all[0] ? entryDate(all[0]) : workoutDate(Date.now())).slice(0, 7));
+    setCalendar(!calendar);
+  };
 
   const show = (id: string | null) => {
     setOpenId(id);
@@ -82,6 +108,10 @@ export default function History({
         </div>
       </TopBar>
       <div className="log">
+        <button type="button" className="chip back" aria-expanded={calendar} onClick={toggleCalendar}>
+          {calendar ? '달력 닫기' : '달력 열기'}
+        </button>
+        {calendar && month && <HistoryCalendar entries={shown} month={month} onMonth={setMonth} onPick={goTo} />}
         {all.length === 0 ? (
           <p className="lead">아직 운동 기록이 없어요. "운동 기록하기"에서 남길 수 있어요.</p>
         ) : shown.length === 0 ? (
@@ -89,8 +119,12 @@ export default function History({
         ) : (
           <ul className="runs" aria-label="운동 기록">
             {shown.map((e) => (
-              <li key={entryId(e)}>
-                <button type="button" className="head entry" onClick={() => show(entryId(e))}>
+              <li key={entryId(e)} id={`entry-${entryId(e)}`}>
+                <button
+                  type="button"
+                  className={`head entry${picked?.id === entryId(e) ? ' picked' : ''}`}
+                  onClick={() => show(entryId(e))}
+                >
                   <Line entry={e} />
                 </button>
               </li>

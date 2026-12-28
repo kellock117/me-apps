@@ -1,5 +1,6 @@
 /**
  * 이전 운동 기록(#136): 러닝·근력 한 목록, 필터 넷, 러닝·근력 상세, 빈 안내 문구, 근력 저장 뒤 목록 갱신.
+ * 달력(#138): 열고 닫기, 달 옮기기, 날짜별 종류와 필터, 날짜를 눌러 목록의 항목으로 이동.
  * 지어낸 2032년 기록을 DB에 넣고, 끝나면 그 행과 이 시나리오가 저장한 운동만 지운다.
  */
 import { expect, test, type Page } from '@playwright/test';
@@ -165,4 +166,86 @@ test('근력 운동을 저장하면 새로고침 없이 목록에 뜬다', async
   await expect(items(page).filter({ hasText: '중간에 끝냄' }).filter({ hasText: '1세트' })).not.toHaveCount(0);
   await page.getByRole('tab', { name: '운동 기록하기' }).click();
   await expect(page.getByText('저장했어요.')).toBeVisible();
+});
+
+test('달력: 날짜를 누르면 목록의 그날 첫 항목으로 옮긴다', async ({ page }) => {
+  const runAt = (date: string, startedAt = `${date}T07:00:00+09:00`) => ({
+    source: 'import',
+    date,
+    started_at: startedAt,
+    duration_sec: 600,
+    distance_km: 2,
+    pace_sec: 300,
+    details: {},
+  });
+  // 누를 항목 위아래로 여러 건을 둬서 화면이 실제로 스크롤되게 한다
+  const fill = (month: string) => Array.from({ length: 10 }, (_, i) => runAt(`2032-${month}-${11 + i}`));
+  await dbInsert('workout_runs', [
+    ...fill('06'),
+    ...fill('04'),
+    runAt('2032-06-10'),
+    // 새벽 2시에 시작해 전날로 저장된 달리기
+    runAt('2032-06-24', '2032-06-25T02:00:00+09:00'),
+  ]);
+  const session = (id: string, part: string, date: string) => ({
+    id,
+    part,
+    date,
+    started_at: `${date}T20:00:00+09:00`,
+    ended_at: `${date}T20:05:00+09:00`,
+    finished: true,
+    memo: null,
+  });
+  await dbInsert('workout_sessions', [
+    session('s_e2e_cal_upper', 'upper', '2032-06-10'),
+    session('s_e2e_cal_lower', 'lower', '2032-05-15'),
+  ]);
+
+  await page.setViewportSize({ width: 375, height: 700 });
+  await login(page, 'workout');
+  await page.goto(appUrl('workout', '/'));
+  await openHistory(page);
+
+  const calendar = page.getByRole('region', { name: '달력' });
+  const day = (name: string) => calendar.getByRole('button', { name, exact: true });
+  await expect(calendar).toHaveCount(0);
+  await page.getByRole('button', { name: '달력 열기' }).click();
+  // 가장 최근 기록의 달
+  await expect(calendar.getByText('2032년 6월')).toBeVisible();
+  await page.getByRole('button', { name: '달력 닫기' }).click();
+  await expect(calendar).toHaveCount(0);
+  await page.getByRole('button', { name: '달력 열기' }).click();
+
+  await expect(day('6월 10일 러닝, 상체')).toBeVisible();
+  await expect(day('6월 24일 러닝')).toBeVisible();
+  await expect(calendar.getByRole('button', { name: /^6월 25일/ })).toHaveCount(0);
+
+  await calendar.getByRole('button', { name: '이전 달' }).click();
+  await expect(day('5월 15일 하체')).toBeVisible();
+  await calendar.getByRole('button', { name: '다음 달' }).click();
+
+  /** 날짜를 누른 뒤 그 항목이 강조되고, 고정 바에 가리지 않고 화면 안에 있다 */
+  const expectMovedTo = async (text: string) => {
+    const target = items(page).filter({ hasText: text }).getByRole('button');
+    await expect(target).toHaveClass(/picked/);
+    await expect(target).toBeInViewport({ ratio: 1 });
+    const bar = (await page.locator('.bar').boundingBox())!;
+    expect((await target.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  };
+  await day('6월 10일 러닝, 상체').click();
+  await expectMovedTo('2032.06.10 (목) 20:00'); // 그날 두 건 중 목록의 첫 항목(상체)
+
+  // 필터는 달력에도 적용된다
+  await filter(page, '러닝').click();
+  await day('6월 10일 러닝').click();
+  await expectMovedTo('2032.06.10 (목) 7:00');
+  await filter(page, '하체').click();
+  await expect(calendar.getByRole('button', { name: /^6월 \d+일/ })).toHaveCount(0);
+  await calendar.getByRole('button', { name: '이전 달' }).click();
+  await expect(day('5월 15일 하체')).toBeVisible();
+
+  // 상세를 다녀와도 달력과 보던 달이 남는다
+  await items(page).filter({ hasText: '2032.05.15' }).getByRole('button').click();
+  await page.getByRole('button', { name: '← 목록으로' }).click();
+  await expect(calendar.getByText('2032년 5월')).toBeVisible();
 });

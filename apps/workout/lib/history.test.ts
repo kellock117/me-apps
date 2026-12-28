@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { calorie, dateText, entryId, filterHistory, mergeHistory, summarizeStrength, type SavedSet, type StrengthRow } from './history';
+import {
+  calorie,
+  dateText,
+  entryId,
+  filterHistory,
+  kindsByDate,
+  mergeHistory,
+  monthCells,
+  shiftMonth,
+  summarizeStrength,
+  type SavedSet,
+  type StrengthRow,
+} from './history';
 import type { RunRow } from './runs';
 
 const T = Date.parse('2030-01-10T07:00:00+09:00');
@@ -92,5 +104,31 @@ describe('calorie · dateText', () => {
 
   it('날짜에 요일을 붙인다', () => {
     expect(dateText('2026-11-09')).toBe('2026.11.09 (월)');
+  });
+});
+
+describe('달력', () => {
+  it('날짜마다 종류를 러닝·상체·하체 순으로 한 번씩', () => {
+    const map = kindsByDate(
+      mergeHistory([run('a', '2030-01-10', T), run('b', '2030-01-10', T + 1000)], [workout('l', { part: 'lower' }), workout('u')]),
+    );
+    expect([...map]).toEqual([['2030-01-10', ['run', 'upper', 'lower']]]);
+  });
+
+  it('저장된 날짜를 따른다(새벽 2시에 시작해 전날로 저장된 기록은 전날)', () => {
+    const map = kindsByDate(mergeHistory([run('a', '2030-01-09', Date.parse('2030-01-10T02:00:00+09:00'))], []));
+    expect([...map.keys()]).toEqual(['2030-01-09']);
+  });
+
+  it('한 달 칸: 1일의 요일만큼 빈칸, 윤년 2월', () => {
+    const cells = monthCells('2032-02'); // 1일이 일요일
+    expect(cells[0]).toBe('2032-02-01');
+    expect(cells).toHaveLength(29);
+    expect(monthCells('2030-01').slice(0, 3)).toEqual([null, null, '2030-01-01']); // 화요일
+  });
+
+  it('달 옮기기는 해를 넘는다', () => {
+    expect(shiftMonth('2030-01', -1)).toBe('2029-12');
+    expect(shiftMonth('2029-12', 1)).toBe('2030-01');
   });
 });

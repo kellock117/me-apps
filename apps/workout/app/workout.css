@@ -69,6 +69,18 @@ h2{font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--muted);margin
 .runs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .entry{width:100%;text-align:left;cursor:pointer}
 .entry:hover{border-color:var(--accent)}
+.entry.picked{border-color:var(--accent);background:var(--accent-bg)}
+/* 달력에서 옮겨 올 때 고정 바(탭 + 필터)에 가리지 않게 */
+.runs li{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 120px)}
+.cal{padding:8px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.calhead .nav{height:36px}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.calgrid>i{font-style:normal;font-size:12px;color:var(--muted)}
+.calday{display:flex;flex-direction:column;align-items:center;min-height:56px;padding:3px 0;border:1px solid transparent;border-radius:8px;background:none;font-size:13px;line-height:1.3;color:var(--muted)}
+button.calday{color:var(--fg);background:var(--track);font-weight:700;cursor:pointer}
+button.calday:hover{border-color:var(--accent)}
+.calday small{font-size:11px;font-weight:500;color:var(--accent)}
 .back{align-self:flex-start;padding:4px 12px}
 .memo{white-space:pre-wrap}
 .file{font-size:13.5px;color:var(--muted);max-width:100%}
