@@ -136,3 +136,9 @@ test('검사할 수 없는 export 형태(export { }, export default, export *)�
     expect(checkServerActionGuards(PATH, text), line).toHaveLength(1);
   }
 });
+
+test('파일 앞에 블록 주석이 많아도 바로 판정한다', () => {
+  const comments = '/** a * b */\n'.repeat(40);
+  expect(checkServerActionGuards('apps/x/actions.ts', `${comments}export async function save() {}\n`)).toEqual([]);
+  expect(checkServerActionGuards('apps/x/actions.ts', `${comments}'use server';\nexport async function save() {}\n`)).toHaveLength(1);
+});

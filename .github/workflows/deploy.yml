@@ -113,13 +113,12 @@ jobs:
       matrix:
         include:
           - app: book
-            project_secret: VERCEL_PROJECT_ID_BOOK
           - app: workout
-            project_secret: VERCEL_PROJECT_ID_WORKOUT
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       # 프로젝트 id는 앱마다 다른 시크릿을 읽는다. 각 프로젝트의 Root Directory는 apps/<앱>으로 설정해 둔다.
-      VERCEL_PROJECT_ID: ${{ secrets[matrix.project_secret] }}
+      # `secrets[...]`처럼 이름을 만들어 읽으면 모든 시크릿이 러너에 넘어가므로 앱마다 적는다. 빠진 앱은 빈 값이라 배포가 실패한다.
+      VERCEL_PROJECT_ID: ${{ (matrix.app == 'book' && secrets.VERCEL_PROJECT_ID_BOOK) || (matrix.app == 'workout' && secrets.VERCEL_PROJECT_ID_WORKOUT) || '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:

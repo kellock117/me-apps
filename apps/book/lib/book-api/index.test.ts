@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import kakao from './fixtures/kakao-search-1984.json';
 import { searchBooks } from '.';
 
+const isKakao = (u: URL | string) => new URL(u).hostname === 'dapi.kakao.com';
+
 function stubFetch(nlk: () => Response | Promise<Response>) {
-  vi.stubGlobal('fetch', async (u: URL | string) => (String(u).includes('dapi.kakao.com') ? new Response(JSON.stringify(kakao)) : nlk()));
+  vi.stubGlobal('fetch', async (u: URL | string) => (isKakao(u) ? new Response(JSON.stringify(kakao)) : nlk()));
 }
 
 describe('searchBooks', () => {
@@ -47,9 +49,7 @@ describe('searchBooks', () => {
     const calls: string[] = [];
     vi.stubGlobal('fetch', async (u: URL | string) => {
       calls.push(String(u));
-      return String(u).includes('dapi.kakao.com')
-        ? new Response(JSON.stringify(noIsbn))
-        : new Response(JSON.stringify({ docs: [{ PAGE: '448' }] }));
+      return isKakao(u) ? new Response(JSON.stringify(noIsbn)) : new Response(JSON.stringify({ docs: [{ PAGE: '448' }] }));
     });
     const books = await searchBooks('1984');
     expect(books.length).toBeGreaterThan(0);
