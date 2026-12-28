@@ -57,7 +57,8 @@ const CONST_FN_DECL = /^(export\s+)?const\s+(\w+)\s*(?::[^=]+)?=\s*(?:async\b|\(
 const UNSUPPORTED_EXPORT = /^export\s*(?:\{|\*|default\b)/;
 
 function hasUseServer(text: string): boolean {
-  return /^(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*(['"])use server\1/.test(text);
+  // 블록 주석은 겹쳐 읽히지 않는 모양으로 쓴다(`[\s\S]*?`는 주석이 여러 개면 되짚기가 지수로 늘어난다)
+  return /^(?:\s|\/\/[^\n]*\n|\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\/)*(['"])use server\1/.test(text);
 }
 
 function isAllowed(file: string, name: string): boolean {

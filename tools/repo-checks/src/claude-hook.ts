@@ -23,7 +23,7 @@ export function isSecretPath(path: string): boolean {
   return /^\.env/.test(base) && base !== '.env.example';
 }
 
-// 따옴표·백슬래시 없이 쓴 `git ...` 한 덩어리를 본다(; && | 로 이어진 명령은 각각 따로 본다).
+// 하위 명령에 따옴표·백슬래시를 쓰지 않은 `git ...` 한 덩어리를 본다(; && | 로 이어진 명령은 각각 따로 본다).
 const GIT_RULES: { test: (args: string) => boolean; reason: string }[] = [
   {
     test: (a) => /^push\b/.test(a) && /(\s--force\b|\s--force-with-lease\b|\s-[a-zA-Z]*f[a-zA-Z]*\b|\s\+\S)/.test(a),
@@ -33,6 +33,52 @@ const GIT_RULES: { test: (args: string) => boolean; reason: string }[] = [
   { test: (a) => /^clean\b.*\s-[a-zA-Z]*f/.test(a), reason: 'git clean -f는 추적하지 않는 파일을 지웁니다.' },
   { test: (a) => /^branch\b.*\s-D\b/.test(a), reason: 'git branch -D는 머지되지 않은 브랜치를 강제로 지웁니다.' },
 ];
+
+/** 값을 다음 토큰으로 받는 git 전역 옵션. 여기 없는 옵션은 값이 없다고 보고 한 토큰만 건너뛴다. */
+const GIT_VALUE_OPTIONS = new Set([
+  '-C',
+  '-c',
+  '--git-dir',
+  '--work-tree',
+  '--namespace',
+  '--config-env',
+  '--super-prefix',
+  '--attr-source',
+]);
+
+/**
+ * 맨 앞 토큰(따옴표·백슬래시로 묶은 공백 포함)과 뒤의 공백. 짝 없는 따옴표부터는 공백까지 그대로 삼킨다.
+ * 뒤의 `\S*\s*`는 항상 맞으므로 되짚기가 없다.
+ */
+const TOKEN = /^(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s"'\\])*\S*\s*/;
+
+/** 옵션마다 뒤의 토큰 하나를 값으로 보고 건너뛴다. 따옴표를 모르는 대신, 따옴표가 깨진 명령에서도 하위 명령을 찾는다. */
+function looseArgs(rest: string): string {
+  while (/^-\S+\s/.test(rest)) rest = rest.replace(/^-\S+\s+/, '').replace(/^\S+\s+/, '');
+  return rest;
+}
+
+/** 값 받는 옵션만 값을 건너뛴다. `--no-pager` 같은 값 없는 옵션 뒤의 하위 명령을 놓치지 않는다. */
+function exactArgs(rest: string): string {
+  let skipValue = false;
+  while (rest && (skipValue || rest.startsWith('-'))) {
+    const token = TOKEN.exec(rest)![0];
+    skipValue = !skipValue && GIT_VALUE_OPTIONS.has(token.trimEnd());
+    rest = rest.slice(token.length);
+  }
+  return rest;
+}
+
+/**
+ * `git [전역 옵션] <하위 명령> ...`에서 하위 명령부터라고 볼 수 있는 문자열들. git 명령이 아니면 빈 배열.
+ * 두 방식 중 하나라도 규칙에 걸리면 막는다(놓치는 것보다 더 막는 쪽).
+ */
+function gitArgs(segment: string): string[] {
+  const git = /^git\s+/.exec(segment);
+  if (!git) return [];
+  const rest = segment.slice(git[0].length);
+  return [looseArgs(rest), exactArgs(rest)];
+}
 
 /** `supabase db reset`은 로컬 개발용으로 평소에 쓰므로 원격(--linked, --db-url)을 가리킬 때만 막는다. */
 function checkSupabase(segment: string): string | null {
@@ -58,11 +104,9 @@ function checkBash(command: string): string | null {
   }
   for (const raw of command.split(/&&|\|\||;|\||\n/)) {
     const segment = raw.trim().replace(/^(?:\w+=\S+\s+)+/, '');
-    const git = /^git\s+(?:-\S+\s+(?:\S+\s+)?)*(.*)$/.exec(segment);
-    if (git) {
-      const rule = GIT_RULES.find((r) => r.test(git[1] ?? ''));
-      if (rule) return rule.reason;
-    }
+    const args = gitArgs(segment);
+    const rule = GIT_RULES.find((r) => args.some((a) => r.test(a)));
+    if (rule) return rule.reason;
     const sb = checkSupabase(segment);
     if (sb) return sb;
   }
