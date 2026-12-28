@@ -4,6 +4,7 @@
 `.github/workflows/health-check.yml`이 매일 한국 09:30(UTC 00:30)에 두 운영 앱의 `/api/health`를 부릅니다(book.jaewon-choi.dev, workout.jaewon-choi.dev). 스펙은 GitHub 이슈 #92, 이 구현은 #101입니다. 헬스 라우트 자체는 `docs/features/health-and-security-headers.md`입니다.
 
 ## 동작
+- **배포 직후에도 돈다** (D89): `deploy.yml`의 `health` job이 이 워크플로를 불러 vercel 잡 뒤에 확인합니다. 앱이 안 바뀌어 배포를 건너뛴 실행에서도 돕니다.
 - **정상** = HTTP 200이고 본문이 정확히 `{"ok":true}`. 둘 다 정상이면 job 성공.
 - **비정상** = 503, 다른 상태 코드(401·404·307 포함), 20초 시간 초과, 본문 불일치. 하나라도 비정상이면 job 실패. 두 앱 모두 먼저 확인한 뒤 마지막에 실패 처리합니다.
 - 네트워크 오류는 `curl --retry 2`로 두 번까지 다시 시도합니다(5xx도 다시 시도함).

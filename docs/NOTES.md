@@ -34,8 +34,9 @@
 - 운동 원본은 Supabase만. 노션 🏋️ DB는 더 쓰지 않기로 정했다(2026-11-17, DB 자체는 남아 있다).
 
 ## CI
-- `.github/workflows/deploy.yml`: verify(전체 `pnpm turbo typecheck test build`) → db-plan(dry-run) → supabase(db push, 적용할 것이 있을 때만) → vercel(앱 matrix). 비밀 값 없이 도는 verify는 자리표시 env로 빌드한 뒤, `scripts/smoke.mjs`로 빌드된 앱을 띄워 `/login`·PWA 파일·잠금 응답(리다이렉트·401)을 확인한다. DB가 필요한 화면, 서버 액션, 브라우저 동작, 실제 환경 변수는 못 잡는다.
+- `.github/workflows/deploy.yml`: verify(전체 `pnpm turbo typecheck test build`)와 e2e-main(main에서만, `e2e.yml` 재사용) → db-plan(dry-run) → supabase(db push, 적용할 것이 있을 때만) → vercel(앱 matrix) → health(`health-check.yml` 재사용) (D89). 비밀 값 없이 도는 verify는 자리표시 env로 빌드한 뒤, `scripts/smoke.mjs`로 빌드된 앱을 띄워 `/login`·PWA 파일·잠금 응답(리다이렉트·401)을 확인한다. DB가 필요한 화면, 서버 액션, 브라우저 동작, 실제 환경 변수는 못 잡는다.
 - Vercel 잡은 `turbo-ignore <앱>`으로 "그 앱 또는 의존 패키지가 바뀐 경우"만 배포한다. 수동 실행(workflow_dispatch)은 항상 배포한다. 마이그레이션(supabase/)만 바뀐 커밋은 앱을 다시 배포하지 않는다.
+- **main의 e2e가 실패하면 그 커밋은 배포되지 않는다.** 다음 커밋이 테스트만 고치면 `turbo-ignore`가 직전 커밋하고만 비교해 앞의 앱 변경이 배포에서 빠질 수 있다. 실패한 실행을 다시 돌리거나 `CI & Deploy`를 수동 실행한다. 배포 뒤 health 실패는 알리기만 하고 되돌리지 않는다. 응답에 버전이 없어 새 배포가 응답했다는 증거는 아니다.
 - 시크릿 이름이 바뀌었다: 기존 `VERCEL_PROJECT_ID` → `VERCEL_PROJECT_ID_BOOK`. 새로 `VERCEL_PROJECT_ID_WORKOUT`이 필요하다. 머지 전에 GitHub에서 추가해야 한다.
 - 이 워크플로는 아직 GitHub에서 돌려 보지 않았다 (PR을 올려야 verify를 확인할 수 있고, vercel 잡은 main 머지 때만 돈다).
   > ⚠️ 폐기 (2026-11-25): verify는 PR #71부터 GitHub에서 돌고 있다. vercel 잡은 main 머지 때 돈다.
