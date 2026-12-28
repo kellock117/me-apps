@@ -4,6 +4,7 @@
  * "이전 운동 기록" 탭(보기 전용, #136): 러닝·근력을 합친 목록, 필터, 상세.
  * 상세는 새 라우트가 아니라 이 탭 안에서 바꿔 그린다(라우트를 옮기면 진행 중인 운동·타이머 상태가 사라진다).
  */
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { dur, hm } from '@/lib/calc';
 import { PART_LABEL } from '@/lib/exercises';
@@ -20,6 +21,9 @@ import {
 } from '@/lib/history';
 import { distanceText, paceText, type RunRow } from '@/lib/runs';
 import { TopBar, type Tab } from './top-bar';
+
+// 지도 코드(Leaflet)는 경로가 있는 상세를 열 때만 내려받는다
+const RunMap = dynamic(() => import('./run-map'), { ssr: false, loading: () => <div className="map" /> });
 
 const FILTERS: [Filter, string][] = [
   ['all', '전체'],
@@ -166,6 +170,7 @@ function RunDetail({ run }: { run: RunRow }) {
           ...(run.elevationM === null ? [] : [['상승 고도', `${Math.round(run.elevationM)} m`] as [string, string]]),
         ]}
       />
+      {run.hasRoute && <RunMap key={run.id} runId={run.id} />}
     </>
   );
 }

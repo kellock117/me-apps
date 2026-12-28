@@ -69,6 +69,9 @@ export const runImportSchema = z.object({
 
 export type RunImportInput = z.infer<typeof runImportSchema>;
 
+/** 경로를 읽을 달리기의 id */
+export const runIdSchema = z.uuid();
+
 /** 수기로 넣는 달리기. 날짜와 페이스는 서버에서 계산한다. */
 export const runManualSchema = z.object({
   startedAt: ms,

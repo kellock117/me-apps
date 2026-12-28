@@ -6,9 +6,10 @@
  */
 import { requireSite } from '@me/core/server/require-site';
 import { refresh } from 'next/cache';
-import { deleteDraft, insertImportedRun, insertManualRun, putDraft, saveSession } from '@/lib/data';
+import { deleteDraft, getRoute, insertImportedRun, insertManualRun, putDraft, saveSession } from '@/lib/data';
 import { APP_ID, PASSWORD_ENV } from '@/lib/site';
-import { finishSchema, MAX_DRAFT_BYTES, runImportSchema, runManualSchema } from '@/lib/validation';
+import type { LatLng } from '@/lib/runs';
+import { finishSchema, MAX_DRAFT_BYTES, runIdSchema, runImportSchema, runManualSchema } from '@/lib/validation';
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -74,5 +75,23 @@ export async function addManualRun(input: unknown): Promise<ManualResult> {
     return { ok: true, result };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : '저장에 실패했어요' };
+  }
+}
+
+export type RouteResult = { ok: true; points: LatLng[] } | { ok: false };
+
+/**
+ * 러닝 상세의 지도가 부르는 읽기(#139). 서버 컴포넌트가 아니라 액션인 이유: 상세는 라우트가 아니고(D81),
+ * 모든 경로를 첫 화면에 실어 보내지 않으려고 상세를 열 때 한 건만 읽는다(D85).
+ */
+export async function getRunRoute(id: unknown): Promise<RouteResult> {
+  await requireSite(APP_ID, PASSWORD_ENV);
+  const parsed = runIdSchema.safeParse(id);
+  if (!parsed.success) return { ok: false };
+  try {
+    return { ok: true, points: await getRoute(parsed.data) };
+  } catch (e) {
+    console.error(e);
+    return { ok: false };
   }
 }

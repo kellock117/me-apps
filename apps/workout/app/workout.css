@@ -70,6 +70,10 @@ h2{font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--muted);margin
 .entry{width:100%;text-align:left;cursor:pointer}
 .entry:hover{border-color:var(--accent)}
 .back{align-self:flex-start;padding:4px 12px}
+/* 러닝 경로 지도. isolation: Leaflet의 높은 z-index가 상단 바·팝업 위로 올라오지 않게 */
+.map{height:320px;border:1px solid var(--line);border-radius:12px;isolation:isolate}
+/* 타일은 다크 모드에서도 밝아서 선 색은 밝은 테마의 강조색으로 고정한다 */
+.map .route{stroke:#c2410c}
 .memo{white-space:pre-wrap}
 .file{font-size:13.5px;color:var(--muted);max-width:100%}
 .file::file-selector-button{font:inherit;font-weight:500;color:var(--accent-ink);background:var(--accent);border:0;border-radius:10px;padding:11px 16px;margin-right:10px;cursor:pointer}

@@ -6,7 +6,7 @@ import 'server-only';
 import { createAdminClient } from '@me/core/server/supabase';
 import { workoutDate, type PrevSets, type Session } from './calc';
 import type { StrengthRow } from './history';
-import { closestRun, type RunRow } from './runs';
+import { closestRun, routeLatLngs, type LatLng, type RunDetails, type RunRow } from './runs';
 import type { Part } from './exercises';
 import type { FinishInput, RunImportInput, RunManualInput } from './validation';
 
@@ -171,7 +171,7 @@ const PAGE = 1000;
 
 const numberOrNull = (v: unknown): number | null => (typeof v === 'number' ? v : null);
 
-/** 모든 달리기를 최신순으로. 상세는 칼로리·고도 값만 읽는다(경로·샘플은 읽지 않는다). */
+/** 모든 달리기를 최신순으로. 상세는 칼로리·고도 값과 경로의 둘째 점(지도를 그릴 수 있는지)만 읽는다. 좌표는 돌려주지 않는다. */
 export async function listRuns(): Promise<RunRow[]> {
   const db = createAdminClient();
   const rows: RunRow[] = [];
@@ -179,7 +179,7 @@ export async function listRuns(): Promise<RunRow[]> {
     const { data, error } = await db
       .from('workout_runs')
       .select(
-        'id, date, started_at, duration_sec, distance_km, pace_sec, active_kcal:details->activeKcal, basal_kcal:details->basalKcal, elevation_m:details->elevationM',
+        'id, date, started_at, duration_sec, distance_km, pace_sec, active_kcal:details->activeKcal, basal_kcal:details->basalKcal, elevation_m:details->elevationM, second_point:details->route->1',
       )
       .order('date', { ascending: false })
       .order('started_at', { ascending: false })
@@ -197,10 +197,18 @@ export async function listRuns(): Promise<RunRow[]> {
         activeKcal: numberOrNull(r.active_kcal),
         basalKcal: numberOrNull(r.basal_kcal),
         elevationM: numberOrNull(r.elevation_m),
+        hasRoute: Array.isArray(r.second_point),
       });
     }
     if (data.length < PAGE) return rows;
   }
+}
+
+/** 달리기 한 건의 경로. 기록이나 경로가 없으면 빈 배열. 게스트에게 열지 않는다(집 위치가 드러난다). */
+export async function getRoute(id: string): Promise<LatLng[]> {
+  const { data, error } = await createAdminClient().from('workout_runs').select('route:details->route').eq('id', id).maybeSingle();
+  if (error) throw new Error(`달리기 경로를 읽지 못했어요: ${error.message}`);
+  return routeLatLngs((data?.route as unknown as RunDetails['route'] | null) ?? []);
 }
 
 const time = (v: string | null): number | null => (v === null ? null : Date.parse(v));

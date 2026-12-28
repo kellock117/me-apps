@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { workoutDate } from './calc';
-import { closestRun, seoulTime, type MatchRun } from './runs';
+import { closestRun, routeLatLngs, seoulTime, type MatchRun } from './runs';
 
 const run = (distanceKm: number | null, time = '07:00', date = '2031-04-02'): MatchRun => {
   const startedAt = seoulTime(date, time)!;
@@ -39,5 +39,19 @@ describe('seoulTime', () => {
     expect(seoulTime('2031-02-30', '07:00')).toBeNull();
     expect(seoulTime('', '07:00')).toBeNull();
     expect(seoulTime('2031-04-02', '')).toBeNull();
+  });
+});
+
+describe('routeLatLngs', () => {
+  it('위도·경도만 남긴다(시간·고도·속도 제외)', () => {
+    expect(
+      routeLatLngs([
+        [0, 37.5, 126.9, 10, 2.7],
+        [null, 37.6, 127, null, null],
+      ]),
+    ).toEqual([
+      [37.5, 126.9],
+      [37.6, 127],
+    ]);
   });
 });
