@@ -19,7 +19,7 @@ interface Props {
   /** 지금 보는 항목의 key (MAP_ENTRIES[].key) */
   entryKey: string;
   onEntry: (key: string) => void;
-  /** 읽기 전용으로 들어온 사람: 상단바에 "운동 기록" 탭 대신 로그인 버튼이 뜬다 */
+  /** 읽기 전용으로 들어온 사람: 상단바에 "운동 기록하기" 탭이 없고 로그인 버튼이 뜬다 */
   guest?: boolean;
 }
 
