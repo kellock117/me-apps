@@ -127,10 +127,9 @@ test('수기 입력은 확인 뒤 저장하고, 가져오기가 가장 가까운
   expect(await rows()).toEqual(after);
 });
 
-test('게스트에게는 새 탭이 없고, 가져오기 액션을 직접 불러도 저장되지 않는다', async ({ page, request }) => {
+test('게스트에게는 기록하기 탭이 없고, 가져오기 액션을 직접 불러도 저장되지 않는다', async ({ page, request }) => {
   await page.goto(appUrl('workout', '/'));
   await expect(page.getByRole('tab', { name: '근육 지도' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: '이전 운동 기록' })).toHaveCount(0);
   await expect(page.getByRole('tab', { name: '운동 기록하기' })).toHaveCount(0);
 
   const before = await dbRows('workout_runs', 'select=id');

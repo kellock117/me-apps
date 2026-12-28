@@ -242,7 +242,7 @@ test.describe.serial('workout 로그인 후', () => {
   });
 });
 
-/** workout 홈: 로그인하면 게스트용 근육 지도만 보이는 대신 기록 탭이 열린다. */
+/** workout 홈: 로그인하면 게스트에게 없는 기록 탭이 열린다. */
 async function expectOpensWorkout(page: Page) {
   const res = await page.goto(appUrl('workout', '/'));
   expect(res?.status()).toBe(200);

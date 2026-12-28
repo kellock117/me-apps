@@ -5,7 +5,7 @@ import { APP_ID, PASSWORD_ENV } from '@/lib/site';
 /**
  * 사이트 전체 잠금. (Next 16에서 middleware.ts는 proxy.ts로 이름이 바뀌었다.)
  * 이 앱의 서명된 쿠키(site_workout)가 없으면 /login으로 보낸다.
- * 단, 홈(/)은 게스트에게도 연다(근육 지도만 보이고 기록은 못 한다).
+ * 단, 홈(/)은 게스트에게도 연다(근육 지도와 이전 운동 기록만 보이고 기록은 못 한다).
  * WORKOUT_PASSWORD가 없으면 검증이 항상 실패하므로 전부 잠긴다(안전한 쪽으로 실패).
  * 이 검사는 1차 방어선이다. 서버 액션은 주소로 직접 호출될 수 있어 액션에서도 requireSite()를 다시 부른다.
  */
@@ -16,7 +16,7 @@ export function proxy(request: NextRequest) {
 
   const ok = verifySiteToken(APP_ID, request.cookies.get(siteCookieName(APP_ID))?.value, process.env[PASSWORD_ENV]);
   if (!ok) {
-    if (pathname === '/') return NextResponse.next(); // 게스트에게는 홈(근육 지도)만 연다
+    if (pathname === '/') return NextResponse.next(); // 게스트에게는 홈만 연다
     const url = new URL('/login', request.url);
     if (pathname !== '/') url.searchParams.set('next', pathname + search);
     return NextResponse.redirect(url);

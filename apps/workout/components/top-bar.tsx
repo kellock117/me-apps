@@ -2,8 +2,8 @@
  * 화면 위에 고정되는 바: [근육 지도 | 운동 기록하기 | 이전 운동 기록] 탭 + 도움말(?) 버튼, 그 아래 화면별 줄(children).
  * 지도 화면은 운동 선택기를, 기록 화면은 타이머 줄을 children으로 넣는다.
  *
- * guest(로그인 안 한 사람)에게는 "운동 기록하기"·"이전 운동 기록" 탭이 없고, 우측 상단에 로그인 버튼이 뜬다.
- * 로그인하면 원래 보던 화면으로 돌아와 기록 탭이 열린다.
+ * guest(로그인 안 한 사람)에게는 "운동 기록하기" 탭이 없고, 우측 상단에 로그인 버튼이 뜬다.
+ * 로그인하면 원래 보던 주소로 돌아온다(어느 탭이 열리는지는 app-shell이 정한다).
  */
 import { GuestLogin } from '@me/ui/guest-login';
 
@@ -30,15 +30,13 @@ export function TopBar({
             근육 지도
           </button>
           {!guest && (
-            <>
-              <button type="button" role="tab" aria-selected={tab === 'log'} onClick={() => onTab('log')}>
-                운동 기록하기
-              </button>
-              <button type="button" role="tab" aria-selected={tab === 'history'} onClick={() => onTab('history')}>
-                이전 운동 기록
-              </button>
-            </>
+            <button type="button" role="tab" aria-selected={tab === 'log'} onClick={() => onTab('log')}>
+              운동 기록하기
+            </button>
           )}
+          <button type="button" role="tab" aria-selected={tab === 'history'} onClick={() => onTab('history')}>
+            이전 운동 기록
+          </button>
         </div>
         {guest && <GuestLogin />}
         <button type="button" className="help" aria-label="운동 가이드 보기" onClick={onHelp}>

@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * "이전 운동 기록" 탭(보기 전용, #136): 러닝·근력을 합친 목록, 필터, 달력(#138), 상세.
+ * "이전 운동 기록" 탭(보기 전용, #136): 러닝·근력을 합친 목록, 필터, 달력(#138), 상세. 게스트도 본다(#140, 경로 지도는 없음).
  * 상세는 새 라우트가 아니라 이 탭 안에서 바꿔 그린다(라우트를 옮기면 진행 중인 운동·타이머 상태가 사라진다).
  */
 import dynamic from 'next/dynamic';
@@ -43,12 +43,14 @@ export default function History({
   tab,
   onTab,
   onHelp,
+  guest = false,
 }: {
   runs: RunRow[];
   workouts: StrengthRow[];
   tab: Tab;
   onTab: (t: Tab) => void;
   onHelp: () => void;
+  guest?: boolean;
 }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [openId, setOpenId] = useState<string | null>(null);
@@ -89,7 +91,7 @@ export default function History({
   if (open) {
     return (
       <div className="wrap">
-        <TopBar tab={tab} onTab={onTab} onHelp={onHelp} />
+        <TopBar tab={tab} onTab={onTab} onHelp={onHelp} guest={guest} />
         <div className="log">
           <button type="button" className="chip back" onClick={() => show(null)}>
             ← 목록으로
@@ -102,7 +104,7 @@ export default function History({
 
   return (
     <div className="wrap">
-      <TopBar tab={tab} onTab={onTab} onHelp={onHelp}>
+      <TopBar tab={tab} onTab={onTab} onHelp={onHelp} guest={guest}>
         <div className="tabs" role="group" aria-label="필터">
           {FILTERS.map(([key, label]) => (
             <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>
@@ -117,7 +119,7 @@ export default function History({
         </button>
         {calendar && month && <HistoryCalendar entries={shown} month={month} onMonth={setMonth} onPick={goTo} />}
         {all.length === 0 ? (
-          <p className="lead">아직 운동 기록이 없어요. "운동 기록하기"에서 남길 수 있어요.</p>
+          <p className="lead">아직 운동 기록이 없어요.{!guest && ' "운동 기록하기"에서 남길 수 있어요.'}</p>
         ) : shown.length === 0 ? (
           <p className="lead">{FILTERS.find(([key]) => key === filter)![1]} 기록이 없어요.</p>
         ) : (
