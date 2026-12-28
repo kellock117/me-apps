@@ -8,7 +8,7 @@
 |---|---|---|
 | Dependabot | `.github/dependabot.yml` | 월요일 06:00(KST) 주 1회. npm(pnpm)과 github-actions 각각 묶음 PR 하나. 보안 업데이트도 묶음 설정이 있다. |
 | 액션 SHA 고정 | `.github/workflows/*.yml`, `.github/actions/local-supabase/action.yml` | 외부 `uses:`는 전부 `owner/repo@<40자 SHA> # vX.Y.Z`. 로컬 재사용 액션(`./.github/actions/...`)은 SHA가 필요 없다. |
-| 배포 CLI 고정 | `deploy.yml` | `vercel@68.9.0`(최근 성공 배포 로그의 `Vercel CLI 68.9.0`과 같은 값), `supabase/setup-cli`의 CLI는 `3.6.0`(로컬 재사용 단계와 같은 값). 둘 다 `latest`가 아니다. |
+| 배포 CLI 고정 | `deploy.yml` | `turbo@2.11.10`(바뀐 앱 판정, 2026-12-28 고정 당시 잠금 파일의 버전), `vercel@68.9.0`(최근 성공 배포 로그의 `Vercel CLI 68.9.0`과 같은 값), `supabase/setup-cli`의 CLI는 `3.6.0`(로컬 재사용 단계와 같은 값). 둘 다 `latest`가 아니다. |
 | 저장소 보안 설정 | GitHub 저장소 설정(코드 아님) | Dependabot alerts·security updates, CodeQL default setup을 2026-12-28에 켰다(D89). CodeQL은 필수 검사가 아니라 머지를 막지 않는다. |
 | audit 경고 | `.github/workflows/audit.yml` | `pnpm audit --audit-level=moderate`. PR마다 + 주 1회. 취약점이 있어도 job은 성공으로 끝나고 요약(Step Summary)·경고 주석만 남긴다. |
 
@@ -25,7 +25,7 @@
    ```
    `type`이 `tag`(주석 태그)면 한 번 더 따라간다: `gh api repos/<owner>/<repo>/git/tags/<sha> --jq .object.sha`. `commit`이면 그 sha가 답이다.
 3. 새 외부 액션을 추가할 때도 같은 형식(`@SHA # 버전`)으로 쓴다.
-4. `vercel`·`supabase` CLI 버전은 Dependabot이 못 올린다(워크플로 안의 숫자). 올릴 때는 숫자를 바꾸고 PR의 실행(supabase는 `local-supabase`)과 배포 로그로 확인한다.
+4. `deploy.yml`의 `turbo`와 `vercel`·`supabase` CLI 버전은 Dependabot이 못 올린다(워크플로 안의 숫자). 올릴 때는 숫자를 바꾸고 PR의 실행(supabase는 `local-supabase`)과 배포 로그로 확인한다.
 
 ## 특이사항
 - **메이저 버전은 올리지 않고 고정했다.** 쓰던 메이저의 최신 패치로 고정(checkout·setup-node·pnpm/action-setup v4.4.0, supabase/setup-cli v1.7.3). 더 높은 메이저(예: checkout v7)는 Dependabot PR로 검토한다.

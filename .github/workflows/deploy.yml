@@ -128,7 +128,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          fetch-depth: 2 # turbo-ignore가 직전 커밋과 비교한다
+          fetch-depth: 2 # turbo가 직전 커밋(HEAD^1)과 비교한다
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -136,9 +136,16 @@ jobs:
           cache: pnpm
       - name: 이 앱이 바뀌었나 (앱 코드 또는 의존하는 packages/*)
         id: changed
+        env:
+          APP: ${{ matrix.app }}
+        # "안 바뀜"(종료 0)일 때만 건너뛰고, 바뀜(1)·판정 실패(2 등)는 배포한다.
+        # turbo는 없는 패키지 이름에도 0을 내므로 apps/<앱>의 패키지 이름부터 확인한다.
+        # turbo 버전은 고정한다. 올릴 때는 docs/features/supply-chain.md를 따른다.
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "yes=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if npx --yes turbo-ignore ${{ matrix.app }} --fallback=HEAD^1; then echo "yes=false" >> "$GITHUB_OUTPUT"; else echo "yes=true" >> "$GITHUB_OUTPUT"; fi
+          if node -e 'process.exit(require(`./apps/${process.env.APP}/package.json`).name === process.env.APP ? 0 : 1)' \
+            && npx --yes turbo@2.11.10 query affected --packages "$APP" --base HEAD^1 --exit-code
+          then echo "yes=false" >> "$GITHUB_OUTPUT"; else echo "yes=true" >> "$GITHUB_OUTPUT"; fi
       - if: steps.changed.outputs.yes == 'true'
         # CLI 버전은 고정한다(최근 성공 배포가 쓴 버전). 올릴 때: 숫자를 바꾸고 배포 로그로 확인한다 (docs/features/supply-chain.md).
         run: npm i -g vercel@68.9.0

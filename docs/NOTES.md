@@ -35,14 +35,14 @@
 
 ## CI
 - `.github/workflows/deploy.yml`: verify(전체 `pnpm turbo typecheck test build`)와 e2e-main(main에서만, `e2e.yml` 재사용) → db-plan(dry-run) → supabase(db push, 적용할 것이 있을 때만) → vercel(앱 matrix) → health(`health-check.yml` 재사용) (D89). 비밀 값 없이 도는 verify는 자리표시 env로 빌드한 뒤, `scripts/smoke.mjs`로 빌드된 앱을 띄워 `/login`·PWA 파일·잠금 응답(리다이렉트·401)을 확인한다. DB가 필요한 화면, 서버 액션, 브라우저 동작, 실제 환경 변수는 못 잡는다.
-- Vercel 잡은 `turbo-ignore <앱>`으로 "그 앱 또는 의존 패키지가 바뀐 경우"만 배포한다. 수동 실행(workflow_dispatch)은 항상 배포한다. 마이그레이션(supabase/)만 바뀐 커밋은 앱을 다시 배포하지 않는다.
-- **main의 e2e가 실패하면 그 커밋은 배포되지 않는다.** 다음 커밋이 테스트만 고치면 `turbo-ignore`가 직전 커밋하고만 비교해 앞의 앱 변경이 배포에서 빠질 수 있다. 실패한 실행을 다시 돌리거나 `CI & Deploy`를 수동 실행한다. 배포 뒤 health 실패는 알리기만 하고 되돌리지 않는다. 응답에 버전이 없어 새 배포가 응답했다는 증거는 아니다.
+- Vercel 잡은 `turbo query affected --packages <앱> --base HEAD^1`로 "그 앱 또는 의존 패키지가 바뀐 경우"만 배포한다. 수동 실행(workflow_dispatch)은 항상 배포한다. 마이그레이션(supabase/)만 바뀐 커밋은 앱을 다시 배포하지 않는다.
+- **main의 e2e가 실패하면 그 커밋은 배포되지 않는다.** 다음 커밋이 테스트만 고치면 `turbo query affected`가 직전 커밋하고만 비교해 앞의 앱 변경이 배포에서 빠질 수 있다. 실패한 실행을 다시 돌리거나 `CI & Deploy`를 수동 실행한다. 배포 뒤 health 실패는 알리기만 하고 되돌리지 않는다. 응답에 버전이 없어 새 배포가 응답했다는 증거는 아니다.
 - 시크릿 이름이 바뀌었다: 기존 `VERCEL_PROJECT_ID` → `VERCEL_PROJECT_ID_BOOK`. 새로 `VERCEL_PROJECT_ID_WORKOUT`이 필요하다. 머지 전에 GitHub에서 추가해야 한다.
 - 이 워크플로는 아직 GitHub에서 돌려 보지 않았다 (PR을 올려야 verify를 확인할 수 있고, vercel 잡은 main 머지 때만 돈다).
   > ⚠️ 폐기 (2026-11-25): verify는 PR #71부터 GitHub에서 돌고 있다. vercel 잡은 main 머지 때 돈다.
 - **main 보호(2026-11-25)**: 규칙 "main: verify 필수"(ruleset)가 PR을 거치게 하고 `verify` 통과를 머지 조건으로 건다. 지금 값은 `gh api repos/kellock117/me-apps/rulesets`로 본다(여기에 적으면 설정이 바뀔 때 낡는다). 관리자 우회는 2026-11-25에 껐다. 장애 때 직접 푸시해야 하면 규칙의 `bypass_actors`를 잠시 열고 끝나면 비운다. PR을 올린 뒤 `gh pr merge <번호> --auto --merge`를 걸면 verify 통과 때 GitHub이 머지한다. 마이그레이션이 든 PR은 머지 뒤 `production-db` 승인 단계에서 기다린다(D80). 승인 규칙이 실제로 걸려 있는지는 `gh api repos/kellock117/me-apps/environments/production-db`로 본다. 규칙은 확인했다: verify가 실패한 PR은 auto-merge를 걸어도 `BLOCKED`로 열려 있었다.
 - **마이그레이션 승인(2026-12-27, D80)**: Supabase GitHub 연동의 운영 자동 적용은 꺼 둔다. 켜져 있으면 승인 전에 DB가 바뀐다(그동안 그랬던 것으로 보임 `[추정]`: CI의 `db push`에는 늘 적용할 것이 없었다). 워크플로가 없는 환경 이름을 참조하면 GitHub이 규칙 없이 만든다(`production`은 규칙이 없어 한 번도 멈추지 않았다).
-- 승인을 기다리는 동안 다음 main 배포는 줄을 서고, 대기 중인 것은 하나만 남는다. `turbo-ignore`는 직전 커밋하고만 비교해서 취소·거절된 실행의 앱 변경이 빠질 수 있다. 그때는 `CI & Deploy`를 수동 실행(workflow_dispatch)한다.
+- 승인을 기다리는 동안 다음 main 배포는 줄을 서고, 대기 중인 것은 하나만 남는다. `turbo query affected`는 직전 커밋하고만 비교해서 취소·거절된 실행의 앱 변경이 빠질 수 있다. 그때는 `CI & Deploy`를 수동 실행(workflow_dispatch)한다.
 - `db:types`는 임시 파일(`database.ts.tmp`)에 쓴 뒤 옮긴다. 예전 방식(`> database.ts`)은 `supabase` 실행이 실패하면 파일을 빈 파일로 만들었다(이번에 실제로 겪음, git으로 복구). 생성 결과는 줄 모양이 지금 파일과 다르지만 내용은 같다. 확인: 직접 쓴 workout 3개 테이블 타입이 생성본과 열·null 여부가 모두 일치했다.
 - 로컬 Supabase는 Docker Desktop을 켜야 한다 (`open -a Docker`). 이미지가 캐시돼 있으면 `supabase start`가 1분 안에 끝난다.
 - `next dev`가 `AGENTS.md`를 자동 생성/재생성한다. 각 앱 next.config에 `agentRules: false`를 두어 앱 폴더에는 만들지 않게 했다. 루트 `AGENTS.md`(CLAUDE.md가 `@AGENTS.md`로 읽음)만 커밋한다.
