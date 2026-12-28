@@ -1,5 +1,5 @@
 /**
- * "이전 운동 기록"의 계산(순수 함수, #136): 러닝과 근력을 한 목록으로 합치고, 거르고, 근력 한 건을 요약한다.
+ * "이전 운동 기록"의 계산(순수 함수, #136·#138): 러닝과 근력을 한 목록으로 합치고, 거르고, 근력 한 건을 요약하고, 달력 한 달을 만든다.
  * 화면·DB를 모른다(history.test.ts로 고정).
  *
  * 주의: 저장된 근력 기록은 calc.ts의 summarize를 쓰지 않는다. 그쪽은 시각 없는 세트를 버려서 옛 기록의 횟수가 사라진다.
@@ -38,6 +38,8 @@ export type Entry = { kind: 'run'; run: RunRow } | { kind: 'strength'; workout: 
 export type Filter = 'all' | 'run' | Part;
 
 export const entryId = (e: Entry): string => (e.kind === 'run' ? e.run.id : e.workout.id);
+/** 기록의 날짜. 새벽 5시 전 시작은 저장할 때 이미 전날이 돼 있다 */
+export const entryDate = (e: Entry): string => rowOf(e).date;
 const rowOf = (e: Entry): { date: string; startedAt: number | null } => (e.kind === 'run' ? e.run : e.workout);
 
 /** 최신순: 날짜 → 시작 시각. 시각이 없는 기록은 같은 날짜 안에서 뒤로 간다. */
@@ -54,6 +56,38 @@ export function mergeHistory(runs: RunRow[], workouts: StrengthRow[]): Entry[] {
 
 export const filterHistory = (entries: Entry[], filter: Filter): Entry[] =>
   filter === 'all' ? entries : entries.filter((e) => (e.kind === 'run' ? filter === 'run' : e.workout.part === filter));
+
+/** 달력에 표시하는 종류 */
+export type Kind = 'run' | Part;
+
+const KIND_ORDER: Kind[] = ['run', 'upper', 'lower'];
+
+/** 날짜 → 그날 한 운동 종류(겹치면 한 번, 러닝·상체·하체 순) */
+export function kindsByDate(entries: Entry[]): Map<string, Kind[]> {
+  const found = new Map<string, Set<Kind>>();
+  for (const e of entries) {
+    const kinds = found.get(entryDate(e)) ?? new Set<Kind>();
+    found.set(entryDate(e), kinds.add(e.kind === 'run' ? 'run' : e.workout.part));
+  }
+  return new Map([...found].map(([date, kinds]) => [date, KIND_ORDER.filter((k) => kinds.has(k))]));
+}
+
+/** 'YYYY-MM'의 달력 칸: 1일의 요일(일요일 시작)만큼 null, 그 뒤 날짜('YYYY-MM-DD') */
+export function monthCells(month: string): (string | null)[] {
+  const first = new Date(`${month}-01T00:00:00Z`);
+  const days = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  return [
+    ...Array.from<null>({ length: first.getUTCDay() }).fill(null),
+    ...Array.from({ length: days }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`),
+  ];
+}
+
+/** 'YYYY-MM'에서 delta달 옮긴 달 */
+export function shiftMonth(month: string, delta: number): string {
+  const d = new Date(`${month}-01T00:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + delta);
+  return d.toISOString().slice(0, 7);
+}
 
 export interface StrengthSummary {
   /** 종목별 횟수. 지금 목록에서 뺀 종목도 저장된 이름 그대로 */
