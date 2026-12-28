@@ -63,6 +63,7 @@
 - 패키지 매니저는 pnpm 10.18.3(corepack). npm/yarn을 쓰지 않는다.
 - 커밋 · PR은 사용자 확인 후에만 한다.
 - PR을 올리면 Auto-fix를 켜고(`set_monitor`) auto-merge를 건다(`gh pr merge <번호> --auto --merge`). PR 승인을 물을 때는 필수 검사를 통과하면 바로 머지·배포된다고 알린다. (D87)
+- Auto-fix가 테스트나 CI 설정(`.github/`, `tools/repo-checks`)을 고쳐야 통과하는 경우에는 고치기 전에 묻는다. 테스트를 건너뛰거나 느슨하게 만들어 통과시키지 않는다. (D88)
 
 ### 앱 폴더 규칙 (apps/<앱>)
 - `app/` 라우트, `components/` 이 앱 전용 컴포넌트, `lib/` 순수 로직·데이터 접근(테스트 대상), `scripts/` 일회성 도구.

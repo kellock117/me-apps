@@ -33,7 +33,7 @@ pnpm e2e
 - **막지 못하는 것**: 직접 돌리는 `pnpm --filter @me/e2e e2e`, `seed:dev`, `db reset`은 잠금을 안 본다. 옛 스크립트의 실행이 아직 시험 데이터 주입·빌드 중이면 포트가 비어 있어 알 수 없다. 강제 종료 때 DB를 바꾸는 중이던 자식 프로세스가 남아도 앱 포트를 안 쓰면 기다리지 않는다.
 
 ## CI (`.github/workflows/e2e.yml`)
-- PR마다(그리고 수동 실행) 도는 `e2e` job. 재사용 단계 `.github/actions/local-supabase`로 로컬 Supabase·시험 데이터를 준비하고, 빌드 → Chromium 설치 → `pnpm --filter @me/e2e e2e`. 실패하면 trace를 아티팩트(7일)로 남긴다. 비밀 값은 쓰지 않는다.
+- PR마다(그리고 수동 실행) 도는 `e2e` job. main 배포 때는 `deploy.yml`의 `e2e-main`이 이 워크플로를 불러 합쳐진 결과를 다시 확인하고, 실패하면 배포하지 않는다(문서만 바뀌어도 돈다) (D89). 재사용 단계 `.github/actions/local-supabase`로 로컬 Supabase·시험 데이터를 준비하고, 빌드 → Chromium 설치 → `pnpm --filter @me/e2e e2e`. 실패하면 trace를 아티팩트(7일)로 남긴다. 비밀 값은 쓰지 않는다.
 - **문서만 바뀐 PR은 건너뛴다.** 바뀐 파일이 모두 `docs/` 아래이거나 루트의 `*.md`면(`apps/book/content/*.md`는 `/rules` 화면이 그리는 앱 콘텐츠라 문서로 치지 않는다) 뒤 단계를 건너뛰고 job은 성공으로 끝난다. workflow를 `paths-ignore`로 막지 않는 이유: job이 아예 생기지 않으면 필수 검사가 "대기 중"으로 남아 머지가 막힌다. 건너뛴 job은 성공이라 필수 검사를 통과한다. 수동 실행은 항상 돈다.
 - **머지를 막으려면** main 보호 규칙의 필수 검사에 `e2e`를 더해야 한다(저장소 설정이라 코드로는 못 한다). 등록 전까지는 실패해도 머지를 못 막는다. 등록 상태는 아래 "확인 기록"에 적는다.
 

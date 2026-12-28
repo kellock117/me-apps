@@ -2,12 +2,14 @@
 # - 실패하면 GitHub이 실패 알림 메일을 보낸다(받는 사람 규칙은 docs/features/health-check.md).
 # - 정상 = HTTP 200 이고 본문이 {"ok":true}. 503, 다른 상태 코드, 시간 초과, 본문 불일치는 모두 실패다.
 # - 수동 실행(workflow_dispatch)의 path 입력으로 없는 주소(예: /api/no-such)를 주면 실패 경로를 시험할 수 있다.
+# - 배포 직후에도 deploy.yml이 이 파일을 불러(workflow_call) 한 번 확인한다.
 # - 푸시 알림 실패 감시는 범위 밖이다(스펙 #92). 설명: docs/features/health-check.md
 name: health-check
 
 on:
   schedule:
     - cron: '30 0 * * *' # UTC 00:30 = 한국 09:30
+  workflow_call:
   workflow_dispatch:
     inputs:
       path:
