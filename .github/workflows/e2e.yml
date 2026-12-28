@@ -59,7 +59,7 @@ jobs:
           WORKOUT_PASSWORD: build-placeholder
       - name: Chromium 설치
         if: steps.scope.outputs.skip != 'true'
-        run: pnpm --filter @me/e2e exec playwright install --with-deps chromium
+        run: pnpm --filter @me/e2e exec playwright install --only-shell chromium
       # SUPABASE_URL·SUPABASE_SECRET_KEY는 local-supabase 단계가 환경 변수로 넣어 두었다
       - name: E2E 실행
         if: steps.scope.outputs.skip != 'true'
