@@ -26,6 +26,7 @@ const run = (id: string, date: string, startedAt: number): RunRow => ({
   activeKcal: null,
   basalKcal: null,
   elevationM: null,
+  hasRoute: false,
 });
 
 const set = (exercise: string, ord: number, setNo: number, from: number | null, to: number | null, reps = 10): SavedSet => ({
